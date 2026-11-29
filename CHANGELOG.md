@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.4 (2026-11-29)
+
+- Uploads open to invited founding builders on staging; an uninvited upload prints how to join the waitlist (`upload-not-invited`).
+- The guide's founding-builder sections say how to get invited and where the live share links are.
+- Re-uploading a deleted shard prints its staging link beside its preview link.
+
 ## v0.9.3 (2026-11-27)
 
 - Use shard-format 0.82.8 to match offline memory estimates to cooked textures and raw images.
