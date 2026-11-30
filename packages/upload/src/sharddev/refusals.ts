@@ -250,6 +250,9 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
   { id: 'upload-not-signed-in', anchor: 'upload-not-signed-in', steps: ['upload', 'delete'],
     match: /sign in with your email/u,
     fix: 'Run `wildshard login <email>` (or `wildshard upload` and type your email), open the mailed link, then upload again.' },
+  // J540, meta OPEN-UPLOADS OU4: three zones an email; a new version of one replaces it
+  { id: 'upload-zone-cap', anchor: 'upload-zone-cap', steps: ['upload'], match: /zone cap: an email may have/u,
+    fix: 'Upload a new version of one of your zones instead, or take one down with `wildshard delete <slug>`.' },
   { id: 'upload-refused', anchor: 'upload-refused', steps: ['upload'],
     fix: 'Read the reason: a format refusal means build again (`wildshard build`); a server refusal names what it wants.' },
   // lint, besides the rules below

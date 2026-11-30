@@ -121,6 +121,7 @@ describe('the refusal table (SA21)', () => {
     // J540, OPEN-UPLOADS OU1: api-server's upload gate, word for word.
     const unproven = "/api/shardfiles/uploads answered 403: this account's email is not proven yet, so it may not upload (J540): sign in with your email: run wildshard login, or wildshard upload and enter your email when it asks";
     expect(refusalNote('upload', unproven).rule).toBe('upload-not-signed-in');
+    expect(refusalNote('upload', 'commit answered 403: zone cap: an email may have 3 zones and this one has 3 (J540); upload a new version of one of them, or delete one with wildshard delete <slug>').rule).toBe('upload-zone-cap');
     expect(refusalNote('upload', 'commit answered 401: your sign-in has ended: sign in with your email: run wildshard login, or wildshard upload and enter your email when it asks').rule).toBe('upload-not-signed-in');
     expect(refusalNote('upload', 'not signed in: run wildshard login <email>, or set WILDSHARD_API_KEY').rule).toBe('account-key-missing');
   });

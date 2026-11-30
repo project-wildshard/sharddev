@@ -520,6 +520,7 @@
   "verb:dev",
   "verb:grid",
   "verb:hero",
+  "verb:login",
   "verb:memory",
   "verb:migrate",
   "verb:new",
