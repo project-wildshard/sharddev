@@ -27,6 +27,7 @@ import { findShardSource, isHandwrittenSource, isRepoSource } from '@wildshard/u
 import { checkProject, readProofTape } from './checkProject';
 import type { AdmissionApi } from './admissionLine';
 import { checkLines } from './check';
+import { installProject, packageManagerOf, projectArgs, runsFromCache } from './siteSteps';
 import { refusalCode, refusalHint, refusalNote, type RefusalStep } from '@wildshard/upload/sharddev/refusals';
 import { providePortalEntryProof } from '@wildshard/sdk/projectGeneration';
 
@@ -43,7 +44,9 @@ const SOURCE_VERBS: ReadonlySet<string> = new Set(['check', 'synth', 'build', 'd
 type CliOptions = BuildVerbOptions & { readonly api?: AdmissionApi };
 async function runCommand(given: readonly string[], options: CliOptions): Promise<void> {
   // SA16 (J317): a verb given a repo finds its shard source at `src/` or its one `src/shards/<slug>/`.
-  const args = SOURCE_VERBS.has(given[0] ?? '') && given[1] !== undefined && !given[1].startsWith('--') ? [given[0] ?? '', findShardSource(given[1]), ...given.slice(2)] : given;
+  // OPEN-UPLOADS OU8: the site's `wildshard dev` names no source, so dev, watch and check take the project they run in.
+  const named = projectArgs(given);
+  const args = SOURCE_VERBS.has(named[0] ?? '') && named[1] !== undefined && !named[1].startsWith('--') ? [named[0] ?? '', findShardSource(named[1]), ...named.slice(2)] : named;
   const [command, input, output, buildFlag] = args;
   if (command === 'schema') {
     if (buildFlag !== undefined) throw new Error('usage: wildshard schema [list|shardfile|root] [JSON-pointer]');
@@ -134,6 +137,13 @@ async function runCommand(given: readonly string[], options: CliOptions): Promis
     // NEW-SHARD-E2E F8: say what was made and what to run next, never exit silently
     const shown = relative(process.cwd(), resolve(input)) || '.';
     console.info(`wildshard new: made ${shown}/, shard ${slug} (${empty === 1 ? 'a bare three.js scene: blue sky, flat green ground' : template === 'scene' ? 'a three.js scene shard' : 'the Template, a three.js scene module'}) at ${shown}/src/`);
+    // OU8: run by `npx @wildshard/cli new` (the site's first step), install the project and name the site's next steps.
+    if (runsFromCache(process.argv[1] ?? import.meta.filename)) {
+      const pinned = packageManagerOf(resolve(input));
+      if (!installProject(resolve(input), pinned)) throw new Error(`new: ${shown}/ is made but its install failed (above); run it again in ${shown}: npx --yes ${pinned} install`);
+      console.info(`next: cd ${shown} && npx @wildshard/cli dev to walk it, then npx @wildshard/cli upload to put it on the grid (GUIDE.md is the guide)`);
+      return;
+    }
     console.info(`next: cd ${shown} && pnpm install && pnpm exec wildshard check .${template === 'scene' ? ', then pnpm exec wildshard watch . to see each save' : ''} (GUIDE.md is the guide)`);
     return;
   }

@@ -19,3 +19,12 @@
   refused before any step, since the commit must describe the bytes.
   Warm, the chain is about 75 s (hero 25, check 19, prepare 9, build 2).
   `whoami` now defaults to api.wildshard.io like upload.
+- OU8: following the site's step 1 by hand showed two more gaps.
+  `npx @wildshard/cli new my-zone` left a project with no install, and
+  `wildshard dev` is on no PATH and refused with no source named. Now
+  `new` run from npx's cache installs the project (pnpm, or npx's copy
+  of its pinned pnpm) and names the site's next steps; dev, watch and
+  check take the project they run in. The site says
+  `npx @wildshard/cli dev` and `npx @wildshard/cli upload`: inside the
+  zone npx runs its own install, and the scoped name can't be squatted
+  the way a bare `npx wildshard` could.
