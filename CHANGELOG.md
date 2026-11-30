@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.9 (2026-11-30)
+
+- wildshard upload from a zone folder a repo ignores now uploads with that zone's own repo, not the outer repo's commit.
+- Scene tiles are welded and meshopt-compressed, and props of one look share a material, so zones load lighter.
+- Card art keeps its pixels in fewer bytes, so zone cards download faster.
+
 ## v0.9.8 (2026-11-29)
 
 - wildshard upload raises the patch version itself when you upload an edited zone again, and commits it.
