@@ -14,3 +14,7 @@
   proof than a same-camera shot, since every lamp the engine draws comes
   from that file. `lamps.test.ts` pins at most 16; a throwaway 17th lamp
   turns it red and lists every lamp by part.
+- The push gate asked for a fresh hero (play.ts is content). Captured
+  from `wildshard dev` at the same camera: against the old landscape the
+  mean pixel difference is 0.32 of 255, and 0.13% of pixels move by more
+  than 32 (fireflies and flicker), so the shot shows nothing changed.
