@@ -475,6 +475,7 @@
   "@wildshard/sdk/returnProjectionV2",
   "@wildshard/sdk/rows",
   "@wildshard/sdk/runtimeMirrors",
+  "@wildshard/sdk/sameBytes",
   "@wildshard/sdk/scene",
   "@wildshard/sdk/scene/author",
   "@wildshard/sdk/scene/canvas",
