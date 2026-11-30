@@ -21,6 +21,7 @@ import {
   stepBin,
   withDev,
 } from './upload-steps.ts'
+import { versionStep } from './upload-version.ts'
 
 import type { Report, Steps } from './upload-steps.ts'
 
@@ -30,7 +31,8 @@ import type { Report, Steps } from './upload-steps.ts'
 // the hero when it is the generated card or older than the world (serving
 // the shard with `dev` for it), `check`, commit what those wrote (a project
 // with no git yet gets its first commit), `prepare`, then `build`. A file
-// named on the command line skips all of it, as before.
+// named on the command line skips all of it, as before. OU10: first, a
+// version the API holds with other files is raised (upload-version.ts).
 
 /** The shard file to upload, or the one line that says what to do instead. */
 type Built = Readonly<{ file: string }> | Readonly<{ refusal: string }>
@@ -188,15 +190,18 @@ async function warnSlugName(steps: Steps, source: string): Promise<void> {
   }
 }
 
-/** Browsers, hero, check, commit, prepare, build; what stopped it, if anything. */
+/** The version, browsers, hero, check, commit, prepare, build; what stopped it, if anything. */
 async function allSteps(
   steps: Steps,
-  source: string,
+  shard: Readonly<{ source: string; server: string }>,
   before: Before,
 ): Promise<string | undefined> {
-  const folder = path.join('out', shardFolderName(source))
+  const { source } = shard
+  const slug = shardFolderName(source)
+  const folder = path.join('out', slug)
   await warnSlugName(steps, source)
   return (
+    (await versionStep(steps, { ...shard, slug }, before.repo)) ??
     (await browsersStep(steps)) ??
     (await heroStep(steps, source)) ??
     (await timed(steps, ['check', '.'])) ??
@@ -209,14 +214,15 @@ async function allSteps(
 /** Run every step and name the shard file they made, relative to where upload runs. */
 async function built(
   steps: Steps,
-  source: string,
+  shard: Readonly<{ source: string; server: string }>,
   before: Before,
 ): Promise<Built> {
+  const { source } = shard
   const started = Date.now()
   steps.report(
     'upload: building the shard file: the browsers, the hero when it needs one, check, commit, prepare, build (about 2 minutes; the first time also fetches the browsers and the game, about 550 MB)',
   )
-  const stopped = await allSteps(steps, source, before)
+  const stopped = await allSteps(steps, shard, before)
   if (stopped !== undefined) {
     return { refusal: stopped }
   }
@@ -231,14 +237,16 @@ async function built(
 
 /**
  * OU7: the prepared shard file for `wildshard upload` with none named, built
- * here from the project's shard source, or undefined when this folder is no
+ * here from the project's shard source (`server` is the API upload sends to,
+ * asked which versions the slug holds), or undefined when this folder is no
  * project with a `shard.config.ts` (upload then looks in `out/` as before).
  */
 async function buildForUpload(
-  cwd: string,
+  where: Readonly<{ cwd: string; server: string }>,
   env: Readonly<Record<string, string | undefined>>,
   report: Report,
 ): Promise<Built | undefined> {
+  const { cwd, server } = where
   const source = findShardSource(cwd)
   if (!(await exists(path.join(source, SHARD_CONFIG)))) {
     return undefined
@@ -254,7 +262,7 @@ async function buildForUpload(
           cwd: root,
           report,
         },
-        source,
+        { source, server },
         before,
       )
 }

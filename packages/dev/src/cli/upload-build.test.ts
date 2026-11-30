@@ -1,95 +1,17 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { fileURLToPath } from 'node:url'
 
-import { runCli, scratchHome } from '../test/helpers/cli-run.ts'
-import { makeShardfile } from '../test/helpers/shardfile.ts'
+import { runCli } from '../test/helpers/cli-run.ts'
+import { SLUG, git, newProject, steps } from '../test/helpers/upload-project.ts'
 import { openUploadServer } from '../test/helpers/upload-server.ts'
 
 // Meta OPEN-UPLOADS OU7 (J540): wildshard.io's steps are `new`, then
 // `upload` from the zone's folder. `upload` with no flags makes the shard
 // file itself: the hero, check, the first commit, prepare and build, then
-// sends it. Each step is a stand-in `wildshard` (WILDSHARD_STEP_BIN) that
-// logs its verb and writes what the real one would, since the real hero,
-// prepare and build need the game's 300 MB client and a browser.
-
-const DEV_BIN = fileURLToPath(
-  new URL('../../bin/wildshard.mjs', import.meta.url),
-)
-const SLUG = 'my-zone'
-const SHARDFILE = await makeShardfile({ slug: SLUG, shardVersion: '0.0.1' })
-
-const STEP_BIN = `import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-const [verb, ...rest] = process.argv.slice(2)
-appendFileSync(process.env.STEP_LOG, [verb, ...rest].join(' ') + '\\n')
-const { slug } = JSON.parse(readFileSync('src/identity.json', 'utf8'))
-if (verb === 'dev') {
-  console.log('scene: the budget table')
-  console.log('wildshard dev: http://127.0.0.1:9/?skipintro')
-  setInterval(() => undefined, 1000)
-} else if (verb === 'hero') {
-  writeFileSync('src/hero.json', '{"content":"captured"}\\n')
-} else if (verb === 'check') {
-  mkdirSync('out/' + slug, { recursive: true })
-  if (process.env.CHECK_FAILS === '1') process.exit(1)
-} else if (verb === 'build') {
-  copyFileSync(process.env.SHARDFILE, 'out/' + slug + '.shardfile')
-}
-`
-
-interface Project {
-  readonly dir: string
-  readonly env: Readonly<Record<string, string>>
-  readonly log: string
-}
-
-/** `wildshard new my-zone` in a scratch folder, and the stand-in steps. */
-async function newProject(context: TestContext): Promise<Project> {
-  const scratch = await mkdtemp(path.join(tmpdir(), 'sharddev-ou7-'))
-  context.after(async (): Promise<void> => {
-    await rm(scratch, { recursive: true })
-  })
-  execFileSync(process.execPath, [DEV_BIN, 'new', SLUG], {
-    cwd: scratch,
-    stdio: 'ignore',
-  })
-  const bin = path.join(scratch, 'steps.mjs')
-  const log = path.join(scratch, 'steps.log')
-  const shardfile = path.join(scratch, 'fixture.shardfile')
-  await Promise.all([
-    writeFile(bin, STEP_BIN),
-    writeFile(log, ''),
-    writeFile(shardfile, SHARDFILE),
-  ])
-  return {
-    dir: path.join(scratch, SLUG),
-    env: {
-      HOME: await scratchHome(context),
-      WILDSHARD_STEP_BIN: bin,
-      STEP_LOG: log,
-      SHARDFILE: shardfile,
-    },
-    log,
-  }
-}
-
-async function steps(project: Project): Promise<readonly string[]> {
-  const log = await readFile(project.log, 'utf8')
-  return log.trim() === '' ? [] : log.trim().split('\n')
-}
-
-function git(project: Project, args: readonly string[]): string {
-  return execFileSync('git', [...args], {
-    cwd: project.dir,
-    encoding: 'utf8',
-    env: { PATH: process.env['PATH'], HOME: project.env['HOME'] },
-  }).trim()
-}
+// sends it, each a stand-in step (upload-project.ts).
 
 test('new, then upload with no flags, builds the shard file and uploads it', async (context: TestContext): Promise<void> => {
   const project = await newProject(context)
@@ -228,5 +150,12 @@ test('a failing check stops upload with the one next step and sends nothing', as
     result.stderr,
     /wildshard check \. failed \(above\); fix what it names, then wildshard upload again/u,
   )
-  assert.equal(server.state.apiRequests.length, 0)
+  // OU10: only the read of which versions the slug holds.
+  assert.deepEqual(
+    server.state.apiRequests.map(
+      (request: Readonly<{ url?: string | undefined }>): string =>
+        request.url ?? '',
+    ),
+    [`/api/catalogue/shards/${SLUG}/versions`],
+  )
 })

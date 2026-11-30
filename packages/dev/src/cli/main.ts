@@ -74,6 +74,11 @@ function serverOf(args: CliArgs): string {
   return args.server ?? ENV['WILDSHARD_API_URL'] ?? ''
 }
 
+/** OU7, OU10: upload, whoami and delete ask https://api.wildshard.io unless --server or WILDSHARD_API_URL names another. */
+function apiOf(args: CliArgs): string {
+  return args.server ?? ENV['WILDSHARD_API_URL'] ?? DEFAULT_SERVER
+}
+
 async function printVersion(): Promise<number> {
   const chain = await readVersionChain()
   process.stdout.write(`${chain.join('\n')}\n`)
@@ -104,7 +109,11 @@ function reportLine(line: string): void {
 async function upload(args: CliArgs): Promise<number> {
   const built =
     args.operand === undefined
-      ? await buildForUpload(process.cwd(), ENV, reportLine)
+      ? await buildForUpload(
+          { cwd: process.cwd(), server: apiOf(args) },
+          ENV,
+          reportLine,
+        )
       : undefined
   if (built !== undefined && 'refusal' in built) {
     process.stderr.write(`sharddev: ${built.refusal}\n`)
@@ -134,15 +143,13 @@ const COMMANDS: Readonly<Record<string, (args: CliArgs) => Promise<number>>> = {
     await runLogin(args, { server: serverOf(args), pollMs: loginPollMs() }),
   // OU7: whoami asks the API upload sends to, https://api.wildshard.io by default.
   whoami: async (args: CliArgs): Promise<number> =>
-    await runWhoami(
-      ENV['WILDSHARD_API_KEY'],
-      args.server ?? ENV['WILDSHARD_API_URL'] ?? DEFAULT_SERVER,
-    ),
-  // Meta SHARD-DELETE DEL10: the owner deletes with the same key.
+    await runWhoami(ENV['WILDSHARD_API_KEY'], apiOf(args)),
+  // Meta SHARD-DELETE DEL10: the owner deletes with the same key; OU10: at
+  // https://api.wildshard.io by default, as upload.
   delete: async (args: CliArgs): Promise<number> =>
     await runDelete({
       args,
-      server: serverOf(args),
+      server: apiOf(args),
       fromEnv: ENV['WILDSHARD_API_KEY'],
     }),
 }

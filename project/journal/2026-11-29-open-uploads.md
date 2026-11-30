@@ -50,3 +50,12 @@
   bare slug, and the grid treats a zone named only by its slug as a test
   placement, shown to Developers only. `new` now names it from what was
   typed (`my-zone` becomes My Zone), and upload warns an older repo.
+- OU10, a second upload: an edited zone was refused 409 "raise the
+  version", and the builder had to edit two files by hand. upload with
+  no file named now asks the API which versions the slug holds before it
+  builds (the public versions read), and raises the patch version in
+  package.json and src/shard.json, in its own commit, when this version
+  was built from a commit whose files differ from HEAD's. The check is
+  git's, not the bytes', so it costs no second build; an unchanged
+  upload keeps its version and the API answers it as a retry. delete now
+  defaults to api.wildshard.io like upload and whoami.

@@ -310,8 +310,8 @@ An upload sends one shard file to the API (`https://api.wildshard.io`) and names
 with no file named does steps 1 to 4 itself, in order (meta OPEN-UPLOADS OU7): it captures the hero when it is the
 generated card or older than the world (serving the shard with `dev` while it does), runs `check`, commits what those
 wrote (a project with no git yet gets `git init` and its first commit), then runs `prepare` and `build`. It refuses
-first, running nothing, when the repo has uncommitted changes to tracked files. Name a shard file to send one you made
-yourself. By hand, the steps are:
+first, running nothing, when the repo has uncommitted changes to tracked files. After you edit an uploaded zone, it
+raises the version too (step 6). Name a shard file to send one you made yourself. By hand, the steps are:
 
 1. **Hero.** A new version needs a new hero (J306). After your last change to the world, capture one
    (`wildshard hero . --base <url>`, "The hero" above). Done when `hero.json` and the three card images are rewritten.
@@ -336,7 +336,10 @@ yourself. By hand, the steps are:
    the server verifies that signature. Never commit either. Done when `wildshard whoami` prints `account <your
    email>`.
 6. **Upload,** with a version `X.Y.Z` higher than the last one uploaded (`0.0.1` the first time). Upload reads
-   `version` from the repo's `package.json` (`new` writes `0.0.1`; raise it before each upload), or pass `--shard-version`:
+   `version` from the repo's `package.json` (`new` writes `0.0.1`), or pass `--shard-version`. With no file named,
+   upload raises it for you (meta OPEN-UPLOADS OU10): when the API already holds this version from a commit whose files
+   differ from yours, it sets the next patch version (`0.0.1` to `0.0.2`) in `package.json` and `src/shard.json` and
+   commits that before it builds. Uploading again with nothing changed keeps the version:
 
 ```sh
 wildshard upload

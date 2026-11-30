@@ -12,12 +12,13 @@ import { answerKeyed, newDeletions } from './delete-double.ts'
 import { close, listen, sendJson } from './http-double.ts'
 import { acceptedAsync, answerAsync, newAsyncUploads } from './upload-async.ts'
 import {
+  apiRead,
   commitBodyOf,
   createdReply,
   dressed,
   knownReply,
-  listingOf,
   missingVersion,
+  takenAt,
   ticketBodyOf,
 } from './upload-commit.ts'
 
@@ -127,7 +128,7 @@ function commitRefusal(
 function freshReply(
   double: Double,
   request: IncomingMessage,
-  fresh: Readonly<{ hash: string; version: string }>,
+  fresh: Readonly<{ hash: string; version: string; commit: string }>,
 ): Reply {
   const refused = commitRefusal(double, request, fresh.hash)
   const stored = double.state.puts.at(-1)
@@ -135,7 +136,7 @@ function freshReply(
     return { status: refused?.status ?? 500, body: { error: refused?.error } }
   }
   const { revisions } = double.state
-  const recorded = { revision: revisions.size + 1, version: fresh.version }
+  const recorded: Recorded = { ...fresh, revision: revisions.size + 1 }
   revisions.set(fresh.hash, recorded)
   return createdReply(fresh.hash, recorded, {
     bytes: tarballOf(stored).length,
@@ -158,10 +159,12 @@ function commitReply(
   const known = double.state.revisions.get(call.hash)
   const reply =
     known === undefined
-      ? freshReply(double, request, {
+      ? (takenAt(double.state.revisions, body.shardVersion) ??
+        freshReply(double, request, {
           hash: call.hash,
           version: body.shardVersion,
-        })
+          commit: body.commit,
+        }))
       : knownReply(call.hash, known, body.shardVersion)
   return dressed(reply, body, double.state)
 }
@@ -210,14 +213,8 @@ function route(double: Double, exchange: Exchange, body: string): void {
     sendJson(response, reply.status, reply.body)
   } else if (path === '/api/shardfiles/uploads') {
     ticket(double, exchange, body)
-  } else if (path === '/api/catalogue') {
-    sendJson(response, 200, { shards: double.state.catalogue })
   } else {
-    sendJson(
-      response,
-      200,
-      listingOf(double.state.unlisted ? new Map() : double.state.revisions),
-    )
+    sendJson(response, 200, apiRead(double.state, path))
   }
 }
 

@@ -101,10 +101,10 @@ const VERBS: Readonly<Record<string, string>> = {
   upload: `upload [file] [--channel staging|prod] [--server <url>]
          [--level <n>] [--shard-version <X.Y.Z>] [--commit <sha>] [--no-place]
          [--no-new|--new] [--no-wait]
-                       No file named: make it (hero if needed, check,
-                       commit, prepare, build). Check the shard file (a
-                       draft is refused before anything is sent), compress it (Brotli level <n>, default
-                       ${LEVEL}) and upload it with your sign-in. The
+                       No file named: make it (hero if needed, check, commit, prepare, build),
+                       raising the patch version when the API holds it with other files. Check
+                       the shard file (a draft is refused before anything is sent), compress it
+                       (Brotli level <n>, default ${LEVEL}) and upload it with your sign-in. The
                        channel defaults to prod: staging and production
                        together (J540); staging moves preview and staging
                        only. Not signed in yet, it asks for your email and
@@ -175,7 +175,7 @@ const VERBS: Readonly<Record<string, string>> = {
                        lasts 10 minutes. --yes skips typing, for scripts.
                        Sends your account key, as upload does; only the
                        key that uploaded the shard deletes it. Reads
-                       WILDSHARD_API_URL when --server is absent`,
+                       WILDSHARD_API_URL when --server is absent, else https://api.wildshard.io`,
   build: `build <source> [folder] [--shardfile-only | --folder-only]
         [--no-placeholders] [--output=<slug>]
                        Build the shard source: bake it into a shard file

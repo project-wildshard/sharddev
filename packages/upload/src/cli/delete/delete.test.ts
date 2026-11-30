@@ -173,7 +173,10 @@ test('a grid-placed slug deletes and frees its cell', async (context: TestContex
   assert.deepEqual(server.state.deletions.finalized, ['placed'])
 })
 
-test('no slug, no server or no key refuses before any request', async (context: TestContext): Promise<void> => {
+// Meta OPEN-UPLOADS OU10: with no --server delete asks
+// https://api.wildshard.io, as upload and whoami do; an empty
+// WILDSHARD_API_URL names no server.
+test('no slug, an empty server or no key refuses before any request', async (context: TestContext): Promise<void> => {
   const server = await ownedServer(context)
   const home = await scratchHome(context)
 
@@ -184,6 +187,7 @@ test('no slug, no server or no key refuses before any request', async (context: 
   const noServer = await runCli(['delete', SLUG], {
     HOME: home,
     WILDSHARD_API_KEY: server.apiKey,
+    WILDSHARD_API_URL: '',
   })
   const noKey = await runCli(['delete', SLUG, '--server', server.url], {
     HOME: home,
@@ -200,6 +204,19 @@ test('no slug, no server or no key refuses before any request', async (context: 
     /delete needs an account key.*\n {2}\[account-key-missing\]/u,
   )
   assert.equal(server.state.apiRequests.length, 0)
+})
+
+test('delete with no --server goes to https://api.wildshard.io, so only the missing key stops it', async (context: TestContext): Promise<void> => {
+  const result = await runCli(['delete', SLUG], {
+    HOME: await scratchHome(context),
+  })
+
+  assert.equal(result.status, 1)
+  assert.doesNotMatch(result.stderr, /--server/u)
+  assert.match(
+    result.stderr,
+    /delete needs an account key.*\n {2}\[account-key-missing\]/u,
+  )
 })
 
 test('a slug that is not a slug refuses before any request', async (context: TestContext): Promise<void> => {

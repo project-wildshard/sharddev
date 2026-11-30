@@ -12,6 +12,8 @@ import {
   string,
 } from 'valibot'
 
+import { takenReply, versionsRead } from './upload-versions.ts'
+
 import type { InferOutput } from 'valibot'
 
 // The upload double's commit answers, as api-server's J275 commit gives them
@@ -76,6 +78,8 @@ interface CatalogueShard {
 interface Recorded {
   readonly revision: number
   readonly version: string
+  /** The commit the upload named (meta OPEN-UPLOADS OU10's versions read). */
+  readonly commit?: string
 }
 
 interface Reply {
@@ -243,16 +247,44 @@ function listingOf(revisions: ReadonlyMap<string, Recorded>): unknown {
   }
 }
 
+/** OU10: new bytes at a held version are refused, as api-server's `notRising`. */
+function takenAt(
+  revisions: ReadonlyMap<string, Recorded>,
+  version: string,
+): Reply | undefined {
+  return takenReply(revisions, { shard: SHARD, version })
+}
+
+/** A GET the double answers 200: the catalogue, a slug's versions (OU10), else the shardfile listing. */
+function apiRead(
+  state: Readonly<{
+    catalogue: readonly CatalogueShard[]
+    revisions: ReadonlyMap<string, Recorded>
+    unlisted: boolean
+  }>,
+  path: string,
+): unknown {
+  if (path === '/api/catalogue') {
+    return { shards: state.catalogue }
+  }
+  return (
+    versionsRead(state.revisions, { shard: SHARD, path }) ??
+    listingOf(state.unlisted ? new Map() : state.revisions)
+  )
+}
+
 export {
   type CatalogueShard,
   type Grid,
   type Recorded,
   type Reply,
+  apiRead,
   commitBodyOf,
   createdReply,
   dressed,
   knownReply,
   listingOf,
   missingVersion,
+  takenAt,
   ticketBodyOf,
 }
