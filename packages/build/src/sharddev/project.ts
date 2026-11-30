@@ -48,6 +48,7 @@ import { liftLevelStart } from '@wildshard/format/level-start';
 import { liftDiscoveryStart, withGeneratedMinimap, withoutMovedWords } from './discoveryStart';
 import { discoveryDocument, discoveryUrl } from '@wildshard/sdk/internal/discoveryDocument';
 import { outputScriptAdmissionRows, outputPlatformPayloads, clearOutputProduct, writeOutputProduct, type OutputProductOptions } from '@wildshard/sdk/outputProduct';
+import { assertNoRenamedBlobNames, sameBytesLine, sameBytesProduct, type SameBytesResult } from '@wildshard/sdk/sameBytes';
 import { prepareProjectOutput, prepareProjectOutputInput, projectOutputContext, mergeProjectBlobs, projectMirrors, type PreparedProjectOutput } from '@wildshard/sdk/projectOutput';
 import type { RuntimeMirror } from '@wildshard/sdk/runtimeMirrors';
 import { proveRuntimeData, writeRuntimeFiles } from '@wildshard/sdk/outputRuntime';
@@ -333,8 +334,15 @@ export async function buildProject(project: string, output?: string, options: { 
       ? withGeneratedMinimap(options.manifest?.composed ?? authorManifest(shard, sceneCardUrls(project, shardFolderName(project))), shard.identity.slug, generated)
       : { ...shard.manifest, ...loaded.start };
     const cook = await withDiscovery(project, withoutMovedWords(discovery), loaded.output.discovery, encoded?.input, assets);
-    descriptor = writeOutputProduct(shard, assets, destination, { ...loaded.output, ...(shardVersion === undefined ? {} : { shardVersion }), ...(runtime === undefined ? {} : { runtime }), ...(cook === undefined ? {} : { cook }) });
+    // PLAY-IN-30S TP13 (J553): the same pixels and meshes in fewer bytes, each blob under its new name and every reference
+    // with it (`WILDSHARD_SAME_BYTES=off` builds without it, to measure what it takes)
+    const same = process.env['WILDSHARD_SAME_BYTES'] === 'off' ? undefined : await sameBytesAdmitted(shard, assets, loaded.output, cook);
+    if (same !== undefined && same.stats.files > 0) console.info(sameBytesLine(shard.identity.slug, same.stats, same.renamed.size));
+    phase('same-bytes');
+    const written = same?.cook ?? cook;
+    descriptor = writeOutputProduct(same?.shard ?? shard, same?.assets ?? assets, destination, { ...loaded.output, ...same?.output, ...(shardVersion === undefined ? {} : { shardVersion }), ...(runtime === undefined ? {} : { runtime }), ...(written === undefined ? {} : { cook: written }) });
     assertNoRenamedAudioNames(destination, encoded?.renamed ?? new Map());
+    assertNoRenamedBlobNames(destination, same?.renamed ?? new Map());
     phase('product-write');
     // AUDIO AU18's engine music line moved to `wildshard check`'s validate step (SDK-SPLIT SP7b): naming engine music
     // reads the engine's tables, and the build never loads the engine; the cook refuses a name the engine lacks too.
@@ -351,6 +359,21 @@ export async function buildProject(project: string, output?: string, options: { 
     writeFileSync(resolve(destination, 'index.html'), clientPage(readFileSync(resolve(destination, 'index.html'), 'utf8'), json, shard.identity.slug, recorded));
   }
   return shard;
+}
+/** TP13: the same-bytes product, admitted as the writer will admit it. A meshopt GLB declares the decoded bytes it measures
+ *  (packed streams beside the plain buffer); a product whose bundle budgets cannot take that builds with its GLB blobs
+ *  as they are, and says so. */
+async function sameBytesAdmitted<Output extends Omit<OutputProductOptions, 'runtime'>>(shard: Shardfile, assets: ReadonlyMap<string, Uint8Array>, output: Output, cook: CookInput | undefined): Promise<SameBytesResult<Shardfile, Output>> {
+  const admit = async (glbBlobs: boolean): Promise<SameBytesResult<Shardfile, Output>> => {
+    const same = await sameBytesProduct({ shard, assets, output, ...(cook === undefined ? {} : { cook }) }, { glbBlobs });
+    const platform = same.output.platform ?? output.platform;
+    admitProduct(same.shard, same.assets, 'warn', outputScriptAdmissionRows(platform), outputPlatformPayloads(platform));
+    return same;
+  };
+  try { return await admit(true); } catch (error) {
+    console.info(`same-bytes: ${shard.identity.slug} keeps its GLB blobs as they are: ${error instanceof Error ? error.message : String(error)}`);
+    return admit(false);
+  }
 }
 /** AUDIO AU7: the cook input with its source recordings encoded to AU5's targets, and the before and after MB printed. */
 async function encodedCookInput(project: string, slug: string): Promise<{ readonly input: CookInput; readonly renamed: ReadonlyMap<string, string> } | undefined> {
