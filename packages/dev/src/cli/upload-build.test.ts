@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { realpathSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -158,4 +160,83 @@ test('a failing check stops upload with the one next step and sends nothing', as
     ),
     [`/api/catalogue/shards/${SLUG}/versions`],
   )
+})
+
+/** Meta BUG-FIX BF5: the zone's folder sits in a repo that ignores it, as a builder's scratch folder often does. */
+function outerRepo(
+  project: Readonly<{ dir: string }>,
+): (args: readonly string[]) => string {
+  const outer = path.dirname(project.dir)
+  const run = (args: readonly string[]): string =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid', ...args],
+      {
+        cwd: outer,
+        encoding: 'utf8',
+      },
+    ).trim()
+  run(['init', '-q'])
+  writeFileSync(path.join(outer, '.gitignore'), `${SLUG}/\nsteps.*\n`)
+  run(['add', '.gitignore'])
+  run(['commit', '-qm', 'outer'])
+  return run
+}
+
+/** One `wildshard upload` that must succeed; its output. */
+async function uploadOk(
+  project: Readonly<{ dir: string }>,
+  env: Readonly<Record<string, string>>,
+): Promise<string> {
+  const result = await runCli(['upload'], env, { cwd: project.dir })
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+  return result.stdout
+}
+
+/** The builder renames the zone and commits it in the zone's own repo. */
+async function renameZone(
+  project: Awaited<ReturnType<typeof newProject>>,
+): Promise<void> {
+  await writeFile(
+    path.join(project.dir, 'src', 'identity.json'),
+    `{"slug":"${SLUG}","name":"My Edited Zone"}\n`,
+  )
+  git(project, [
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@t.invalid',
+    'commit',
+    '-qam',
+    'a new name',
+  ])
+}
+
+test('a zone in a folder another repo ignores gets its own repo, and an edit raises its version', async (context: TestContext): Promise<void> => {
+  const project = await newProject(context)
+  const server = await openUploadServer(context)
+  const env = {
+    ...project.env,
+    WILDSHARD_API_URL: server.url,
+    WILDSHARD_API_KEY: server.apiKey,
+  }
+  const outer = outerRepo(project)
+
+  assert.match(
+    await uploadOk(project, env),
+    /upload: made a git repo here and committed the project/u,
+  )
+  assert.equal(
+    realpathSync(git(project, ['rev-parse', '--show-toplevel'])),
+    realpathSync(project.dir),
+  )
+  assert.deepEqual(
+    [outer(['rev-list', '--count', 'HEAD']), outer(['status', '--porcelain'])],
+    ['1', ''],
+    'the outer repo is untouched',
+  )
+
+  await renameZone(project)
+  assert.match(await uploadOk(project, env), /raising the version to 0\.0\.2/u)
+  assert.equal(server.state.revisions.size, 2)
 })

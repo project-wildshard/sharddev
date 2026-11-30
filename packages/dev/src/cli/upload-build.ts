@@ -83,9 +83,21 @@ async function heroStep(
     : captured
 }
 
-/** Where the build starts: no repo, or a clean one and its changed paths; a repo with uncommitted changes refuses. */
+/** Whether the project sits in a folder its enclosing repo ignores: that repo's commits never hold the zone. */
+async function ignoredByRepo(root: string): Promise<boolean> {
+  return (await git(root, ['check-ignore', '-q', '.'])) !== undefined
+}
+
+/**
+ * Where the build starts: no repo, or a clean one and its changed paths; a repo with uncommitted changes refuses.
+ * Meta BUG-FIX BF5 (OPEN-UPLOADS OU10): a project in another repo's ignored folder counts as no repo, so it gets its
+ * own; before, upload named the outer repo's HEAD, which the zone's edits never move, and its version never rose.
+ */
 async function gitBefore(root: string): Promise<Before | string> {
-  if ((await git(root, ['rev-parse', '--show-toplevel'])) === undefined) {
+  if (
+    (await git(root, ['rev-parse', '--show-toplevel'])) === undefined ||
+    (await ignoredByRepo(root))
+  ) {
     return { repo: false }
   }
   const tracked = (await git(root, ['status', '--porcelain', '-uno'])) ?? ''
