@@ -28,3 +28,9 @@
   `npx @wildshard/cli dev` and `npx @wildshard/cli upload`: inside the
   zone npx runs its own install, and the scoped name can't be squatted
   the way a bare `npx wildshard` could.
+- OU8, `latest`: npm's trusted publishing can't run `npm dist-tag`, and
+  the publish workflow puts a release on `latest` only when dev pins a
+  final engine (QA 11-25 row 139). Engine 0.1.100 is the very commit
+  (922b9d45) of the 0.1.100-next.922b9d45 pin, so the pin moves to the
+  final version and the next release lands on `latest` with no engine
+  change at all.
