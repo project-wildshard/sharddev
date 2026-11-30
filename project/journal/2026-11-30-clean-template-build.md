@@ -21,3 +21,5 @@
 - Opus-onboarding's NOTE ON3: the parts table header said
   "(reported, J338)"; it now says "(reported)", and the decision-code
   guard allows no file any code.
+- CT1 landed (6d29e9f8, hero 9c14cc06). CT2 and CT3 sit on
+  `plan/clean-template` until ZONE-SIZE-LIMITS lands `plan/zsl`.

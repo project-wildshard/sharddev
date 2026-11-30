@@ -3,10 +3,11 @@
 > Written by: Claude
 
 > **State:** in progress, approved by Jake on 2026-11-30 at 15:36 Cancún (meta onboarding grill Q53 to Q56); lane
-> opus-clean-template-build builds CT1 to CT4. CT1 lands now; CT2 and CT3 are written ahead against `plan/zsl` and
-> land right after ZONE-SIZE-LIMITS lands it with its engine pin; then a Sonnet release lane publishes the CLI (CT4).
+> opus-clean-template-build builds CT1 to CT4. CT1 is on main. CT2 and CT3 are built on `plan/clean-template` and red
+> at `plan/zsl` on engine 0.1.100, as they should be; they land right after ZONE-SIZE-LIMITS lands `plan/zsl` with its
+> engine pin. Then a Sonnet release lane publishes the CLI (CT4).
 >
-> **Progress:** 0 of 4
+> **Progress:** 1 of 4
 
 ## Why
 
@@ -90,19 +91,14 @@ Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its en
 
 | Row | Title                                          | Waits on        |
 |-----|------------------------------------------------|-----------------|
-| CT1 | Mossgate authors no lamp past the 16 brightest | nothing         |
+| CT1 | Mossgate authors no lamp past the 16 brightest | done 6d29e9f8   |
 | CT2 | The installed CLI's new, dev and check: quiet  | ZSL land        |
 | CT3 | check and the sdk read one set of lines        | ZSL land        |
 | CT4 | **Ship and verify end to end**                 | a release       |
 
 ### CT1: Mossgate authors no lamp past the 16 brightest
 
-- **Work.** The scene report says one point light past the 16 brightest is dropped (AP28). Find it in
-  `packages/sdk/src/shards/mossgate/` and remove it, or make it an emissive with no light. Because the shardfile never
-  carried it, the game looks the same; prove that on one same-camera shot of its spot in `dev`. Re-stamp the hero only
-  if the build asks.
-- **Done when.** A sdk test builds `mossgate.describe()` and pins zero dropped lamps. The test is green on main and goes
-  red when a 17th lamp is added (proved by a throwaway change). `check` on the template prints no AP28 line.
+done 6d29e9f8 (hero 9c14cc06)
 
 ### CT2: The installed CLI's new, dev and check are quiet on the template
 
