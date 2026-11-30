@@ -59,3 +59,8 @@
   git's, not the bytes', so it costs no second build; an unchanged
   upload keeps its version and the API answers it as a retry. delete now
   defaults to api.wildshard.io like upload and whoami.
+- OU10's first push turned main red: the upload double began recording
+  each revision's hash and commit, and two CI-only tests compare the
+  recorded revisions exactly. The versions read now finds each version's
+  commit in the commit calls the double already kept, so a revision
+  stays { revision, version }.

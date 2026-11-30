@@ -128,7 +128,7 @@ function commitRefusal(
 function freshReply(
   double: Double,
   request: IncomingMessage,
-  fresh: Readonly<{ hash: string; version: string; commit: string }>,
+  fresh: Readonly<{ hash: string; version: string }>,
 ): Reply {
   const refused = commitRefusal(double, request, fresh.hash)
   const stored = double.state.puts.at(-1)
@@ -136,7 +136,7 @@ function freshReply(
     return { status: refused?.status ?? 500, body: { error: refused?.error } }
   }
   const { revisions } = double.state
-  const recorded: Recorded = { ...fresh, revision: revisions.size + 1 }
+  const recorded = { revision: revisions.size + 1, version: fresh.version }
   revisions.set(fresh.hash, recorded)
   return createdReply(fresh.hash, recorded, {
     bytes: tarballOf(stored).length,
@@ -163,7 +163,6 @@ function commitReply(
         freshReply(double, request, {
           hash: call.hash,
           version: body.shardVersion,
-          commit: body.commit,
         }))
       : knownReply(call.hash, known, body.shardVersion)
   return dressed(reply, body, double.state)

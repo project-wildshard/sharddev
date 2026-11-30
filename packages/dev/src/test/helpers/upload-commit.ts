@@ -78,8 +78,6 @@ interface CatalogueShard {
 interface Recorded {
   readonly revision: number
   readonly version: string
-  /** The commit the upload named (meta OPEN-UPLOADS OU10's versions read). */
-  readonly commit?: string
 }
 
 interface Reply {
@@ -260,6 +258,7 @@ function apiRead(
   state: Readonly<{
     catalogue: readonly CatalogueShard[]
     revisions: ReadonlyMap<string, Recorded>
+    commits: readonly unknown[]
     unlisted: boolean
   }>,
   path: string,
@@ -268,8 +267,13 @@ function apiRead(
     return { shards: state.catalogue }
   }
   return (
-    versionsRead(state.revisions, { shard: SHARD, path }) ??
-    listingOf(state.unlisted ? new Map() : state.revisions)
+    versionsRead(state.revisions, {
+      shard: SHARD,
+      path,
+      commits: state.commits.map((raw: unknown): CommitBody | undefined =>
+        commitBodyOf(raw),
+      ),
+    }) ?? listingOf(state.unlisted ? new Map() : state.revisions)
   )
 }
 

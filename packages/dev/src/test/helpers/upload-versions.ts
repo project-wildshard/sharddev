@@ -11,7 +11,6 @@ const SHORT_HASH = 8
 /** What the double recorded of one upload, as far as versions go. */
 interface Held {
   readonly version: string
-  readonly commit?: string | undefined
 }
 
 /** New bytes at a version another upload holds: "raise the version". */
@@ -36,7 +35,15 @@ function takenReply(
 /** The versions read's body, or undefined when `path` is not that read. */
 function versionsRead(
   revisions: ReadonlyMap<string, Held>,
-  call: Readonly<{ shard: string; path: string }>,
+  call: Readonly<{
+    shard: string
+    path: string
+    /** Every commit call's body, parsed: the first for a version names its commit. */
+    commits: readonly (
+      | Readonly<{ shardVersion: string; commit: string }>
+      | undefined
+    )[]
+  }>,
 ): unknown {
   return VERSIONS.test(call.path)
     ? {
@@ -46,7 +53,10 @@ function versionsRead(
             shardVersion: recorded.version,
             version: recorded.version,
             hash,
-            commit: recorded.commit,
+            commit: call.commits.find(
+              (body: Readonly<{ shardVersion: string }> | undefined): boolean =>
+                body?.shardVersion === recorded.version,
+            )?.commit,
           }),
         ),
       }
