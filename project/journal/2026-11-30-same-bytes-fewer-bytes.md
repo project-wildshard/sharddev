@@ -1,6 +1,6 @@
 # Same pixels, fewer bytes
 
-meta PLAY-IN-30S TP13 (J553, Jake: "Build it"; "we download fucking first, just download smarter/harder/faster with no
+meta PLAY-IN-30S TP13 (D1, Jake: "Build it"; "we download fucking first, just download smarter/harder/faster with no
 waste"). The shard build now packs each product's PNG, JPEG and plain GLB files smaller with the same pixels and meshes,
 in `sameBytes.ts`, between the discovery and the product write.
 
@@ -23,4 +23,4 @@ cache under `same-bytes/1`; `WILDSHARD_SAME_BYTES=off` builds without the pass, 
 On Pine the shard file drops 228.1 to 219.7 MB, but a phone's download only 0.06 MB and a desktop's 0.28 MB: the engine
 cook already serves its own KTX2 in place of nearly every image, so the savings sit in the upload and the few files a
 reader fetches as they are. Numbers are in the commit body. The zones need a re-upload to carry it: a release step for a
-Sonnet lane (J552).
+Sonnet lane (meta USAGE-WAVE-2 D1).

@@ -1,4 +1,4 @@
-// meta RETIRE-PACKS-BUCKET RP1 (J555): the wildshard-packs bucket and its address retire. Every tracked file that
+// Meta RETIRE-PACKS-BUCKET RP1 (D1): the wildshard-packs bucket and its address retire. Every tracked file that
 // still names them is on packs-retired.allow.json (next to this file) with its line count, and the list only
 // shrinks: a new file or a higher count fails, and a file whose count fell must be lowered (or dropped) in the list
 // in the same commit. project/ (history) and docs/tasks/asks/ (Jake's words as asked) are not read.

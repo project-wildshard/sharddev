@@ -14,7 +14,7 @@ import { optimizeJpegHuffman } from './bake/jpegHuffman';
 import { repackPng } from './bake/pngRepack';
 import { assertNoRenamedBlobNames, sameBytesEncode, sameBytesProduct } from './sameBytes';
 
-// Meta PLAY-IN-30S TP13 (J553): the shard build packs PNG, JPEG and plain GLB blobs in fewer bytes with the same pixels and
+// Meta PLAY-IN-30S TP13 (D1): the shard build packs PNG, JPEG and plain GLB blobs in fewer bytes with the same pixels and
 // meshes, names each by its new sha256 and renames every reference.
 const directories: string[] = [];
 function output(): string { mkdirSync('tmp', { recursive: true }); const path = mkdtempSync(resolve('tmp', 'same-bytes-')); directories.push(path); return path; }

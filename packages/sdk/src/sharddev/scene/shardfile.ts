@@ -186,7 +186,7 @@ function mergeDraws(key: string, draws: readonly SceneDraw[], scene: ShardScene,
 }
 
 /**
- * meta ZONE-SIZE-LIMITS ZL30 (J551: the engine draws a material once): a plain lit material's colour rides the vertex
+ * Meta ZONE-SIZE-LIMITS ZL30 (D3: the engine draws a material once): a plain lit material's colour rides the vertex
  * colours (a pbr look already multiplies them in), so materials that differ only in colour share one merge entry and
  * one engine merge. Mossgate's 130 materials are 68 such looks. The look's key, or null for a material that keeps its
  * own entry (an authored entry, see-through or alpha-cut, or not lit).
@@ -201,7 +201,7 @@ export function foldedLook(material: SceneMaterial): string | null {
 const viewKey = (name: string): string => (/^[a-z][a-z0-9.-]{0,62}$/u.test(name) ? name : `m${hashOf((h) => h.json(name)).slice(0, 16)}`);
 
 /**
- * meta ZONE-SIZE-LIMITS ZL29 (J551): a fine tile's `merged` row, the draws the engine merges for the view (AP8: a plain
+ * Meta ZONE-SIZE-LIMITS ZL29 (D3): a fine tile's `merged` row, the draws the engine merges for the view (AP8: a plain
  * opaque lit surface, no card, motion or swing; its shadow folds into the tile's one shadow mesh a cast side, ZL28). An
  * alpha-cut surface casts itself, so it stays out. Written only when the installed format reads the field.
  */
@@ -360,7 +360,7 @@ function glbMaterial(name: string, material: SceneMaterial): MeshStandardMateria
 
 /** A merge cut into primitives of at most 200,000 vertices, each with its own compact vertex list. */
 /** One entry's merge as GLB primitives: a card's corners and a swaying surface's amplitude ride their own channels (AP11, AP12). */
-/** meta ZONE-SIZE-LIMITS ZL9: one vertex for each exactly equal set of channels (lossless: the same triangles over the
+/** Meta ZONE-SIZE-LIMITS ZL9: one vertex for each exactly equal set of channels (lossless: the same triangles over the
  *  same numbers). A merge writes three vertices a triangle, so flat boxes and cards share none until welded. Fine tiles
  *  only: a coarse tile's merge came out heavier welded. */
 export function weld(chunk: Merge): Merge {
@@ -401,7 +401,7 @@ function primitivesOf(merge: Merge, entry: Entry, name: string, castShadow: bool
   });
 }
 
-/** meta ZONE-SIZE-LIMITS ZL9: a scene tile ships meshopt-encoded (lossless: the engine's tile loader decodes the exact
+/** Meta ZONE-SIZE-LIMITS ZL9: a scene tile ships meshopt-encoded (lossless: the engine's tile loader decodes the exact
  *  channels), whichever of the two is smaller. Raw float tiles filled every Mossgate tile-bytes line. */
 export const tileGlb = (bytes: Uint8Array): Uint8Array => { const packed = compressGlb(bytes); return packed.length < bytes.length ? packed : bytes; };
 

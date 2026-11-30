@@ -1,6 +1,6 @@
 # Props that differ only in colour share one material
 
-meta ZONE-SIZE-LIMITS ZL30 and ZL29 (J551: the engine draws a material once). Mossgate's near view had 80 distinct
+meta ZONE-SIZE-LIMITS ZL30 and ZL29 (D3: the engine draws a material once). Mossgate's near view had 80 distinct
 materials, most of them the same opaque standard look in a different colour, so the engine's per-material merge (AP8)
 still issued one call per colour. `foldedLook` keys an opaque, untextured standard material without its colour; the draw
 loop multiplies the colour into the vertex colours (look entries already carry `vertexColours: true`) and registers one

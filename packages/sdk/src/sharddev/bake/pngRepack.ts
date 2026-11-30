@@ -1,4 +1,4 @@
-// Meta PLAY-IN-30S TP13 (J553): a PNG's pixel data deflated again with the row filters that pack it smallest, in plain
+// Meta PLAY-IN-30S TP13 (D1): a PNG's pixel data deflated again with the row filters that pack it smallest, in plain
 // TypeScript (fflate, pinned) so every build host writes the same bytes. The image's header, palette, transparency,
 // colour chunks and every other chunk stay byte for byte; only IDAT changes, and the new IDAT unfilters to exactly the
 // rows the old one did. Interlaced or malformed PNGs come back undefined and the caller keeps the file as it is.

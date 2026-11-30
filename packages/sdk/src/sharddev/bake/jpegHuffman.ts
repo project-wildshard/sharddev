@@ -1,4 +1,4 @@
-// Meta PLAY-IN-30S TP13 (J553): a JPEG with its Huffman tables rebuilt for its own symbols, as `jpegtran -optimize` does,
+// Meta PLAY-IN-30S TP13 (D1): a JPEG with its Huffman tables rebuilt for its own symbols, as `jpegtran -optimize` does,
 // in plain TypeScript so every build host writes the same bytes. Every DCT coefficient stays: the scans are decoded to
 // their Huffman symbols and extra bits and written again with optimal tables, so the decoded pixels are the file's own.
 // Baseline and extended sequential 8-bit Huffman JPEGs only; anything else (progressive, arithmetic, 12-bit, a table

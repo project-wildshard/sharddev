@@ -334,7 +334,7 @@ export async function buildProject(project: string, output?: string, options: { 
       ? withGeneratedMinimap(options.manifest?.composed ?? authorManifest(shard, sceneCardUrls(project, shardFolderName(project))), shard.identity.slug, generated)
       : { ...shard.manifest, ...loaded.start };
     const cook = await withDiscovery(project, withoutMovedWords(discovery), loaded.output.discovery, encoded?.input, assets);
-    // PLAY-IN-30S TP13 (J553): the same pixels and meshes in fewer bytes, each blob under its new name and every reference
+    // PLAY-IN-30S TP13 (D1): the same pixels and meshes in fewer bytes, each blob under its new name and every reference
     // with it (`WILDSHARD_SAME_BYTES=off` builds without it, to measure what it takes)
     const same = process.env['WILDSHARD_SAME_BYTES'] === 'off' ? undefined : await sameBytesAdmitted(shard, assets, loaded.output, cook);
     if (same !== undefined && same.stats.files > 0) console.info(sameBytesLine(shard.identity.slug, same.stats, same.renamed.size));

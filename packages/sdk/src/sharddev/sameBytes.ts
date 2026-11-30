@@ -1,4 +1,4 @@
-// Meta PLAY-IN-30S TP13 (J553, Jake 2026-11-30: "Build it"; "we download fucking first, just download smarter/harder/faster
+// Meta PLAY-IN-30S TP13 (D1, Jake 2026-11-30: "Build it"; "we download fucking first, just download smarter/harder/faster
 // with no waste"): the same pixels and the same meshes in fewer bytes, in the shard build where blobs get their names. Each
 // PNG is deflated again with the row filters that pack it smallest (`pngRepack.ts`), each JPEG gets Huffman tables built for
 // its own symbols (`jpegHuffman.ts`), and each GLB not yet compressed that holds no image gets lossless meshopt when it

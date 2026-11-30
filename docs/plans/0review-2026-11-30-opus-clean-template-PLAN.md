@@ -20,7 +20,7 @@
 - Jake, 11-26 grill (meta `project/grill/2026-11-26-saga-close-out.md`): *"we dont want check to print shit, if theres a
   limit it should either be raised or respected"*.
 - J439 as amended by J444: a soft line is a recorded baseline plus 10%, and new content re-records it. Jake raised
-  Mossgate's lines himself with J551, J556 and J558 (ZONE-SIZE-LIMITS ZL10).
+  Mossgate's lines himself with meta ZONE-SIZE-LIMITS D3, D4 and D5 (ZL10).
 
 ## Context a fresh executor needs
 
@@ -51,10 +51,10 @@ check also prints the unprepared-draft warning every `new` zone gets; that is no
 **The verdict per kind.**
 
 - *View draws*: the check was wrong. It counted one draw per material per tile, and the engine merges them. Jake also
-  set the phone line to 320 (J556, J558). ZONE-SIZE-LIMITS ZL28 to ZL32 fix the count.
+  set the phone line to 320 (meta ZONE-SIZE-LIMITS D4, D5). ZL28 to ZL32 fix the count.
 - *Tile download bytes and tile resident*: both. The check counted a texture shared by many tiles once in every tile
-  (ZL27), the lines moved to 720 kB and 240 kB (J558), and ZL9 trimmed the template.
-- *Far resident and the library*: the lines were raised (J551: far 2 MB, library 28 MB, ZL26). The template's library
+  (ZL27), the lines moved to 720 kB and 240 kB (meta ZONE-SIZE-LIMITS D5), and ZL9 trimmed the template.
+- *Far resident and the library*: the lines were raised (meta ZONE-SIZE-LIMITS D3: far 2 MB, library 28 MB, ZL26). The template's library
   then reads 25.9 MB of 28.
 - *Parts table*: the check was wrong. Its 150 was hard-coded; sharddev `27a86923` reads the format's 320.
 - *AP28*: the template is wrong. Mossgate authors one more point light than the shardfile carries, so the extra lamp

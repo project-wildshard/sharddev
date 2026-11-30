@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { lowerShard } from '../src/sharddev/scene/lower';
 import { foldedLook, sceneShardfile } from '../src/sharddev/scene/shardfile';
 
-// meta ZONE-SIZE-LIMITS ZL30 (J551: the engine draws a material once): two plain lit materials that differ only in
+// Meta ZONE-SIZE-LIMITS ZL30 (D3: the engine draws a material once): two plain lit materials that differ only in
 // colour merge under one look, white, their colours in the vertex colours (exactly what a pbr look multiplied before)
 
 test('two colours of one look share one entry and one primitive, each colour in its vertices', async () => {
