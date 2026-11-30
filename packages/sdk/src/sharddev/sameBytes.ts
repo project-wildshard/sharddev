@@ -179,6 +179,14 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   const commons = new Set([...shard.requires?.commons ?? [], ...[...input.assets.keys()].filter(key => key.startsWith('commons:')).map(key => key.slice(8))]);
   // names a binary holds stay: no rewrite reaches them
   const pinned = new Set<string>();
+  // the discovery's card art keeps its bytes: the shard file write finds a captured hero in the product by its hash
+  // (upload's hero.ts), and Zone Select draws it in an <img>, never on a phone's download
+  for (const mount of input.cook?.mounts ?? []) {
+    if (!/^\/shardfiles\/[^/]+\/discovery\.json$/u.test(mount.url)) continue;
+    let art: unknown;
+    try { art = (JSON.parse(new TextDecoder().decode(mount.bytes)) as { art?: unknown }).art; } catch { art = undefined; }
+    if (isRecord(art)) for (const url of Object.keys(art)) for (const [word] of url.matchAll(HASH)) pinned.add(word);
+  }
   const mounts = input.cook?.mounts ?? [];
   for (const [reference, bytes] of input.assets) if (!reference.startsWith('commons:') && jsonText(bytes) === undefined) binaryNames(bytes, pinned);
   for (const mount of mounts) if (jsonText(mount.bytes) === undefined && !MOUNT_ENCODED.test(mount.url)) binaryNames(mount.bytes, pinned);
@@ -260,11 +268,9 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     sizes.set(hash, bytes.length);
     return { file: { ...blob.file, hash, path: blob.file.path.replaceAll(blob.file.hash, hash), compressed: bytes.length }, bytes };
   });
-  // the discovery mount's `art` map gives each image URL's size
-  const art = /"(\/shardfiles\/[^"]+\/blobs\/[a-z]+\/([a-f0-9]{64})\.[a-z0-9]+)":(\d+)/gu;
   const cookMounts = mountBytes.map(mount => {
     if (mount.text === undefined) return { url: rename(mount.url), bytes: mount.bytes };
-    const out = rename(mount.text).replaceAll(art, (row: string, url: string, hash: string) => { const size = sizes.get(hash); return size === undefined ? row : `"${url}":${String(size)}`; });
+    const out = rename(mount.text);
     return { url: rename(mount.url), bytes: out === mount.text ? mount.bytes : new TextEncoder().encode(out) };
   });
   const platform = input.output.platform === undefined ? undefined : (() => {

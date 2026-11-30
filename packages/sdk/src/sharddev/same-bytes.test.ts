@@ -76,11 +76,13 @@ it('renames each re-encoded blob and every reference, so the written product res
   shard.library = shard.files.map(file => file.hash);
   shard.budgets.library = { resident: 100_000_000, compressed: 100_000_000 };
   const assets = new Map([[pngHash, png], [jpegHash, jpeg], [glbHash, glb], [materialHash, material], [skinHash, skin]]);
-  // mounts: a loose JPEG, a content-named PNG, a JSON that names it, and the discovery with its art sizes
+  // mounts: a loose JPEG, a content-named PNG, a JSON that names it, and the discovery, whose card art keeps its bytes (the
+  // shard file write finds a captured hero by its hash)
   const loose = `/assets/${slug}/models/crate/textures/crate_diff.jpg`, baked = `/assets/${slug}/baked/${hash(palette)}.png`;
   const named = new TextEncoder().encode(JSON.stringify({ impostor: baked }));
-  const discovery = new TextEncoder().encode(JSON.stringify({ slug, art: { [`/shardfiles/${slug}/blobs/image/${pngHash}.png`]: png.length } }));
-  const cook = { mounts: [{ url: loose, bytes: gray }, { url: baked, bytes: palette }, { url: `/assets/${slug}/baked/far.json`, bytes: named }, { url: `/shardfiles/${slug}/discovery.json`, bytes: discovery }] };
+  const cardHash = hash(deep), card = `/shardfiles/${slug}/blobs/image/${cardHash}.png`;
+  const discovery = new TextEncoder().encode(JSON.stringify({ slug, art: { [card]: deep.length } }));
+  const cook = { mounts: [{ url: loose, bytes: gray }, { url: baked, bytes: palette }, { url: `/assets/${slug}/baked/far.json`, bytes: named }, { url: card, bytes: deep }, { url: `/shardfiles/${slug}/discovery.json`, bytes: discovery }] };
   const same = await sameBytesProduct({ shard, assets, output: {}, cook }, { encode: bytes => sameBytesEncode(bytes) });
   expect([...same.renamed.keys()].sort()).toEqual([pngHash, jpegHash, glbHash, materialHash, skinHash, hash(palette)].sort());
   const renamedSkin = (same.shard.files as readonly { hash: string; dependencies: readonly string[] }[]).find(file => file.hash === same.renamed.get(skinHash));
@@ -108,8 +110,8 @@ it('renames each re-encoded blob and every reference, so the written product res
   expect(cookRows.mounts.map(mount => mount.url)).toContain(newBaked);
   const far = same.cook?.mounts.find(mount => mount.url.endsWith('/far.json'));
   expect(new TextDecoder().decode(far?.bytes)).toContain(newBaked);
-  const art = same.cook?.mounts.find(mount => mount.url.endsWith('/discovery.json'));
-  expect(JSON.parse(new TextDecoder().decode(art?.bytes))).toEqual({ slug, art: { [`/shardfiles/${slug}/blobs/image/${same.renamed.get(pngHash) ?? ''}.png`]: newPng.length } });
+  expect(same.renamed.has(cardHash)).toBe(false);
+  expect(same.cook?.mounts.find(mount => mount.url === card)?.bytes).toEqual(deep);
   // the meshopt GLB keeps its geometry, and its row declares the decoded bytes it measures (packed streams and plain buffer)
   const newGlb = same.assets.get(same.renamed.get(glbHash) ?? '');
   if (newGlb === undefined) throw new Error('renamed GLB missing');
