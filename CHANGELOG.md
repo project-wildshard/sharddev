@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.8 (2026-11-29)
+
+- wildshard upload raises the patch version itself when you upload an edited zone again, and commits it.
+- Uploading a zone again with nothing changed keeps its version.
+- wildshard delete asks api.wildshard.io by default, as upload and whoami do, so --server is no longer needed.
+
 ## v0.9.7 (2026-11-29)
 
 - npx @wildshard/cli new gives each builder a slug of their own and names the zone from what was typed.
