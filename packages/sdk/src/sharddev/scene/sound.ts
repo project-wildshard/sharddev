@@ -38,6 +38,8 @@ type MusicRows = NonNullable<AudioRows['music']>;
 export function musicRows(slug: string, options: MusicOptions): MusicRows {
   const { day, night, boss, own = false } = options;
   for (const slot of [day, night, boss]) if (slot !== undefined && !SLOTS.includes(slot)) throw new SceneRefusalError('music', `music slot ${String(slot)} is not one of the engine's piano slots`, `Name one of ${SLOTS.join(', ')} (the engine plays one style)`);
+  // SF23 (format 0.82.10): the engine style plays its title alone; a pine or island slot plays the shard's own copy
+  if (!own) for (const slot of [day, night, boss]) if (slot !== undefined && slot !== 'title') throw new SceneRefusalError('music', `music slot ${slot} plays from the engine, which keeps only its title`, 'Carry the shard\'s own pine and island set (`own: true`, under static/assets/<slug>/music/<slug>-piano/), or name title');
   const when = (scene: string): MusicRows['selection'][number]['when'] => [{ field: 'scene', op: 'equals', value: scene }];
   const selection: MusicRows['selection'] = [
     ...(boss === undefined ? [] : [{ slots: [boss], when: when('boss') }]),

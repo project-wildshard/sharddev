@@ -22,7 +22,7 @@ test('the budget table names each part, and a tile over the phone cap names its 
   const parts = partBudgets(scene);
   expect(parts.map((p) => [p.part, p.triangles, p.materials, p.tiles.get('0/4/4')])).toEqual([['grass', 50_000, 1, 50_000], ['hut', 4000, 2, 2000]]);
   const lines = budgetReport(parts, [{ tile: '0/4/4', triangles: 52_000, draws: 3 }, { tile: '0/7/7', triangles: 2000, draws: 1 }]);
-  expect(lines[0]).toMatch(/^budget \(AP9\): 2 parts; caps phone 40,000 tris a tile, 150 draws a view; desktop 400,000 tris a tile, 400 draws a view/u);
+  expect(lines[0]).toMatch(/^budget \(AP9\): 2 parts; caps phone 40,000 tris a tile, 320 draws a view; desktop 400,000 tris a tile, 400 draws a view/u);
   expect(lines.find((l) => l.includes('grass'))).toMatch(/grass\s+50,000\s+1\s+0\/4\/4 50,000\s+over: tile tris\s+ok/u);
   expect(lines.find((l) => l.includes(' hut '))).toMatch(/hut\s+4,000\s+2\s+0\/4\/4 2,000\s+ok\s+ok/u);
   expect(lines.filter((l) => l.startsWith('over '))).toEqual(['over phone: tile 0/4/4 52,000 tris > 40,000: grass 50,000, hut 2,000']);
@@ -37,8 +37,8 @@ test('the desktop tier reads its tile triangle cap from the format (AP9b)', () =
 
 test('a part with more materials than a view may draw is over on that tier only', () => {
   const geometries = { g: geometry('g', 2) };
-  const draws = Array.from({ length: 200 }, (_, i) => draw(`m${String(i)}`, 'g', [0, 0]));
+  const draws = Array.from({ length: 350 }, (_, i) => draw(`m${String(i)}`, 'g', [0, 0]));
   const lines = budgetReport(partBudgets({ geometries, parts: [part('market', draws)] }), []);
-  expect(lines.find((l) => l.includes('market'))).toMatch(/market\s+400\s+200\s+\S+ 400\s+over: draws\s+ok/u);
-  expect(lines.find((l) => l.includes('(all parts)'))).toMatch(/over: draws 200 > 150\s+ok/u);
+  expect(lines.find((l) => l.includes('market'))).toMatch(/market\s+700\s+350\s+\S+ 700\s+over: draws\s+ok/u);
+  expect(lines.find((l) => l.includes('(all parts)'))).toMatch(/over: draws 350 > 320\s+ok/u);
 });

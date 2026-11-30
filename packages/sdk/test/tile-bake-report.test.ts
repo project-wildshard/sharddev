@@ -3,6 +3,7 @@ import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve only files in this test's explicit fixture root.
 import {resolve} from 'node:path';
 import {afterEach,expect,test} from 'vitest';
+import {CONTENT_CAPS} from '@wildshard/format/contentBounds';
 import {emptyShardfile} from '@wildshard/engine/host/author';
 import {writeOutputProduct} from '../src/sharddev/outputProduct';
 import type {Shardfile} from '@wildshard/format/shardSchema';
@@ -94,7 +95,7 @@ test('verified reader refuses tampered section/envelope bytes and old all-produc
   const folder=resolve(root,'out/other');writeOutputProduct(source,new Map(),folder);
   const indexBytes=readFileSync(resolve(folder,'shard.json'));
   expect(readTilingReport(root,'other',folder).l0.occupied).toBe(0);
-  const first=source.tiles[0];if(first===undefined)throw new Error('Missing first tile');first.compressed=300_001;
+  const first=source.tiles[0];if(first===undefined)throw new Error('Missing first tile');first.compressed=(first.lod===0?CONTENT_CAPS.l0:CONTENT_CAPS.l1).compressed+1; // one byte over the format's line (J558 moved it)
   writeOutputProduct(source,new Map(),folder);expect(()=>readTilingReport(root,'other',folder)).not.toThrow();expect(()=>checkTileBake(root,'other',folder)).toThrow('tile bake refused');
   writeFileSync(resolve(folder,'sections/world/tiles.json'),'{}');expect(()=>readTilingReport(root,'other',folder)).toThrow('hash/size');
   writeFileSync(resolve(folder,'shard.json'),indexBytes);expect(()=>readTilingReport(root,'other',folder)).toThrow('receipt');

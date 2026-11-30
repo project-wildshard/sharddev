@@ -10,7 +10,7 @@ const WINDS = [{ frequency: 240, q: 0.6, pan: -0.5, rate: 0.06, gain: 0.08 }, { 
 
 test('world.music and world.ambience lower to an engine-slot score and a wind bed, and end the silent score', () => {
   const scene = lowerShard({ slug: 'mz23', name: 'MZ23' }, (world) => {
-    world.music({ day: 'pine', night: 'island', boss: 'title' });
+    world.music({ day: 'pine', night: 'island', boss: 'title', own: true });
     world.ambience({ winds: WINDS });
   });
   const { shard } = sceneShardfile(scene), audio = shard.audio, music = audio.music;
@@ -20,7 +20,7 @@ test('world.music and world.ambience lower to an engine-slot score and a wind be
     catalogue: { mode: 'slots' }, lifecycle: { persistent: false, dispose: true, bossScene: 'boss' } });
   // the boss scene picks first, then night, then day (the engine's data cell sets the scene: engine 30c22f00)
   expect(music.selection.map((row) => [row.slots[0], row.when[0]?.value])).toEqual([['title', 'boss'], ['island', 'night'], ['pine', 'day']]);
-  expect(engineSlotsKnown(music)).toBe(true); // J304: only the engine's piano, no shard bytes
+  expect(engineSlotsKnown(music)).toBe(true); // J304 and SF23: the engine plays the title, the shard its own pine and island
   expect(audio.samples).toBeUndefined();
   expect(audio.ambience).toEqual({ bed: 'mz23.bed', winds: WINDS });
   expect(shard.files.some((file) => file.kind === 'audio')).toBe(false);
@@ -28,16 +28,18 @@ test('world.music and world.ambience lower to an engine-slot score and a wind be
 
 test('a scene with no sound keeps the format\'s silent default; one with music alone has no bed', () => {
   expect(sceneShardfile(lowerShard({ slug: 'quiet', name: 'Quiet' }, () => undefined)).shard.audio).toMatchObject({ score: 'silent', ambience: null });
-  const day = sceneShardfile(lowerShard({ slug: 'day', name: 'Day' }, (world) => { world.music({ day: 'island' }); })).shard.audio;
+  const day = sceneShardfile(lowerShard({ slug: 'day', name: 'Day' }, (world) => { world.music({ day: 'title' }); })).shard.audio;
   expect(day).toMatchObject({ score: 'default', ambience: null });
-  expect(day.music?.slots).toEqual(['island']);
+  expect(day.music?.slots).toEqual(['title']);
   expect(day.music?.lifecycle?.bossScene).toBeUndefined();
 });
 
 test('music and ambience refuse what the engine cannot play', () => {
   const lower = (build: Parameters<typeof lowerShard>[1]): unknown => lowerShard({ slug: 'bad', name: 'Bad' }, build);
   expect(() => lower((world) => { world.music({ day: 'harp' as 'pine' }); })).toThrow(SceneRefusalError);
-  expect(() => lower((world) => { world.music({ day: 'pine' }); world.music({ day: 'island' }); })).toThrow(/twice/u);
+  expect(() => lower((world) => { world.music({ day: 'title' }); world.music({ day: 'title' }); })).toThrow(/twice/u);
+  // SF23: the engine keeps only its title, so a pine or island slot needs the shard's own set
+  expect(() => lower((world) => { world.music({ day: 'pine' }); })).toThrow(/keeps only its title/u);
   expect(() => lower((world) => { world.ambience({ winds: [] }); })).toThrow(/1 to 8/u);
   expect(() => lower((world) => { world.ambience({ winds: [{ frequency: 240, q: 0.6, pan: 0, rate: 0.06, gain: 0.5 }] }); })).toThrow(/ranges/u);
 });
