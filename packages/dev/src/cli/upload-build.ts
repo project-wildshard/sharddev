@@ -1,0 +1,202 @@
+import { access } from 'node:fs/promises'
+import path from 'node:path'
+
+import { heroState } from '@wildshard/upload/cli/hero/stamp.ts'
+import {
+  SHARD_CONFIG,
+  findShardSource,
+  shardFolderName,
+  shardOutputRoot,
+} from '@wildshard/upload/sharddev/shardSource.ts'
+
+import {
+  changes,
+  commit,
+  git,
+  pathOf,
+  runStep,
+  seconds,
+  stepBin,
+  withDev,
+} from './upload-steps.ts'
+
+import type { Report, Steps } from './upload-steps.ts'
+
+// Meta OPEN-UPLOADS OU7 (J540): wildshard.io's steps are `new`, `dev`,
+// `upload` and sign in, so `wildshard upload` with no shard file named
+// makes the shard file itself, the GUIDE's "Uploading" in order: capture
+// the hero when it is the generated card or older than the world (serving
+// the shard with `dev` for it), `check`, commit what those wrote (a project
+// with no git yet gets its first commit), `prepare`, then `build`. A file
+// named on the command line skips all of it, as before.
+
+/** The shard file to upload, or the one line that says what to do instead. */
+type Built = Readonly<{ file: string }> | Readonly<{ refusal: string }>
+
+/** The project's git before the build: no repo yet, or its changed paths. */
+type Before =
+  | Readonly<{ repo: false }>
+  | Readonly<{ repo: true; changed: ReadonlySet<string> }>
+
+const NONE = 0
+const FIRST_COMMIT = 'wildshard upload: the first upload'
+const HERO_COMMIT = 'wildshard upload: the hero and look this build wears'
+const AGAIN = 'then wildshard upload again'
+
+async function exists(file: string): Promise<boolean> {
+  try {
+    await access(file)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Capture the hero when it is generated, unstamped or older than the world, and not curated. */
+async function heroStep(
+  steps: Steps,
+  source: string,
+): Promise<string | undefined> {
+  const hero = await heroState(source)
+  if (hero.state === 'fresh' || hero.curated === true) {
+    return undefined
+  }
+  const started = Date.now()
+  steps.report(
+    `upload: capturing the hero (it is ${hero.state}): serving the shard with wildshard dev, then wildshard hero`,
+  )
+  const captured = await withDev(
+    steps,
+    async (url: string): Promise<boolean> =>
+      await runStep(steps, ['hero', '.', '--base', url]),
+  )
+  if (captured === true) {
+    steps.report(`upload: hero captured in ${seconds(started)}`)
+    return undefined
+  }
+  return captured === false
+    ? `upload: the hero capture failed (above); fix what it says, ${AGAIN}`
+    : captured
+}
+
+/** Where the build starts: no repo, or a clean one and its changed paths; a repo with uncommitted changes refuses. */
+async function gitBefore(root: string): Promise<Before | string> {
+  if ((await git(root, ['rev-parse', '--show-toplevel'])) === undefined) {
+    return { repo: false }
+  }
+  const tracked = (await git(root, ['status', '--porcelain', '-uno'])) ?? ''
+  return tracked.trim() === ''
+    ? { repo: true, changed: await changes(root) }
+    : `upload builds from a commit and this repo has uncommitted changes: commit them (git commit -am "<what changed>"), ${AGAIN}`
+}
+
+/** A project with no git yet: `git init` and its first commit. */
+async function firstCommit(steps: Steps): Promise<string | undefined> {
+  const made =
+    (await git(steps.cwd, ['init', '-q'])) !== undefined &&
+    (await commit(steps.cwd, FIRST_COMMIT, ['.']))
+  if (!made) {
+    return `upload: git init or the first commit failed; run git init, commit the project, ${AGAIN}`
+  }
+  steps.report(
+    'upload: made a git repo here and committed the project (upload names the commit it was built from)',
+  )
+  return undefined
+}
+
+/** Commit what the hero and check wrote. */
+async function commitStep(
+  steps: Steps,
+  before: Before,
+): Promise<string | undefined> {
+  if (!before.repo) {
+    return await firstCommit(steps)
+  }
+  const after = await changes(steps.cwd)
+  const written = [...after]
+    .filter((line: string): boolean => !before.changed.has(line))
+    .map((line: string): string => pathOf(line))
+  if (written.length === NONE) {
+    return undefined
+  }
+  steps.report(`upload: committing ${written.join(', ')}`)
+  return (await commit(steps.cwd, HERO_COMMIT, written))
+    ? undefined
+    : `upload: committing ${written.join(', ')} failed; commit them, ${AGAIN}`
+}
+
+/** One step that must pass, timed. */
+async function timed(
+  steps: Steps,
+  args: readonly string[],
+): Promise<string | undefined> {
+  const started = Date.now()
+  const [verb] = args
+  if (!(await runStep(steps, args))) {
+    return `upload: wildshard ${args.join(' ')} failed (above); fix what it names, ${AGAIN}`
+  }
+  steps.report(`upload: ${verb ?? ''} done in ${seconds(started)}`)
+  return undefined
+}
+
+/** Hero, check, commit, prepare, build; what stopped it, if anything. */
+async function allSteps(
+  steps: Steps,
+  source: string,
+  before: Before,
+): Promise<string | undefined> {
+  const folder = path.join('out', shardFolderName(source))
+  return (
+    (await heroStep(steps, source)) ??
+    (await timed(steps, ['check', '.'])) ??
+    (await commitStep(steps, before)) ??
+    (await timed(steps, ['prepare', folder])) ??
+    (await timed(steps, ['build', folder]))
+  )
+}
+
+/** Run every step and name the shard file they made, relative to where upload runs. */
+async function built(
+  steps: Steps,
+  source: string,
+  before: Before,
+): Promise<Built> {
+  const started = Date.now()
+  steps.report(
+    'upload: building the shard file: the hero when it needs one, check, commit, prepare, build (about 2 minutes; the first time also fetches the game once, about 300 MB)',
+  )
+  const stopped = await allSteps(steps, source, before)
+  if (stopped !== undefined) {
+    return { refusal: stopped }
+  }
+  steps.report(`upload: shard file built in ${seconds(started)}`)
+  const file = path.join(
+    steps.cwd,
+    'out',
+    `${shardFolderName(source)}.shardfile`,
+  )
+  return { file: path.relative(process.cwd(), file) }
+}
+
+/**
+ * OU7: the prepared shard file for `wildshard upload` with none named, built
+ * here from the project's shard source, or undefined when this folder is no
+ * project with a `shard.config.ts` (upload then looks in `out/` as before).
+ */
+async function buildForUpload(
+  cwd: string,
+  env: Readonly<Record<string, string | undefined>>,
+  report: Report,
+): Promise<Built | undefined> {
+  const source = findShardSource(cwd)
+  if (!(await exists(path.join(source, SHARD_CONFIG)))) {
+    return undefined
+  }
+  const root = shardOutputRoot(source)
+  const before = await gitBefore(root)
+  return typeof before === 'string'
+    ? { refusal: before }
+    : await built({ bin: stepBin(env), cwd: root, report }, source, before)
+}
+
+export { buildForUpload }

@@ -7,7 +7,10 @@ import {
   runDelete,
   runWhoami,
 } from '@wildshard/upload/cli/account/command.ts'
-import { runLogin } from '@wildshard/upload/cli/account/login-command.ts'
+import {
+  DEFAULT_SERVER,
+  runLogin,
+} from '@wildshard/upload/cli/account/login-command.ts'
 import { parseCliArgs } from '@wildshard/upload/cli/args.ts'
 import {
   runPack,
@@ -17,6 +20,7 @@ import { runUpload } from '@wildshard/upload/cli/upload/command.ts'
 
 import { serve } from '../server/serve.ts'
 import { USAGE, verbHelp } from './help.ts'
+import { buildForUpload } from './upload-build.ts'
 import { readVersion, readVersionChain } from './version.ts'
 
 import type { CliArgs } from '@wildshard/upload/cli/args.ts'
@@ -89,6 +93,30 @@ function printHelp(command: string | undefined): number {
   return EXIT_OK
 }
 
+function reportLine(line: string): void {
+  process.stdout.write(`${line}\n`)
+}
+
+/**
+ * `upload`: with no file named, in a project, build the shard file first
+ * (meta OPEN-UPLOADS OU7, upload-build.ts), then send it.
+ */
+async function upload(args: CliArgs): Promise<number> {
+  const built =
+    args.operand === undefined
+      ? await buildForUpload(process.cwd(), ENV, reportLine)
+      : undefined
+  if (built !== undefined && 'refusal' in built) {
+    process.stderr.write(`sharddev: ${built.refusal}\n`)
+    return EXIT_USAGE
+  }
+  return await runUpload(
+    built === undefined ? args : { ...args, operand: built.file },
+    ENV,
+    { version: await readVersion(), installDir: SDK_DIR },
+  )
+}
+
 /** The commands this program runs; the author commands run in src/sharddev/cli.ts. */
 const COMMANDS: Readonly<Record<string, (args: CliArgs) => Promise<number>>> = {
   serve: async (args: CliArgs): Promise<number> => await runServe(args.port),
@@ -97,19 +125,19 @@ const COMMANDS: Readonly<Record<string, (args: CliArgs) => Promise<number>>> = {
     await runShardfile('build', args.operand, args.target ?? args.out),
   pack: async (args: CliArgs): Promise<number> =>
     await runPack(args.operand, args.out ?? args.target),
-  upload: async (args: CliArgs): Promise<number> =>
-    await runUpload(args, ENV, {
-      version: await readVersion(),
-      installDir: SDK_DIR,
-    }),
+  upload: async (args: CliArgs): Promise<number> => await upload(args),
   // Meta SHARD-DELETE DEL6: the account key upload sends.
   account: async (args: CliArgs): Promise<number> =>
     await runAccount(args, serverOf(args)),
   // Meta OPEN-UPLOADS OU2 (J540): anyone signs in with an email link.
   login: async (args: CliArgs): Promise<number> =>
     await runLogin(args, { server: serverOf(args), pollMs: loginPollMs() }),
+  // OU7: whoami asks the API upload sends to, https://api.wildshard.io by default.
   whoami: async (args: CliArgs): Promise<number> =>
-    await runWhoami(ENV['WILDSHARD_API_KEY'], serverOf(args)),
+    await runWhoami(
+      ENV['WILDSHARD_API_KEY'],
+      args.server ?? ENV['WILDSHARD_API_URL'] ?? DEFAULT_SERVER,
+    ),
   // Meta SHARD-DELETE DEL10: the owner deletes with the same key.
   delete: async (args: CliArgs): Promise<number> =>
     await runDelete({

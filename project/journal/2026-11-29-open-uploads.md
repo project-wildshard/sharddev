@@ -8,3 +8,14 @@
   steps hold: `--channel prod` (both grids), api.wildshard.io, and the
   one shard file in out/. The API double learned the sign-in so the
   test drives the real CLI end to end.
+- OU7: a brand-new zone's first upload needed the hero, check, a git
+  commit, prepare and build before `upload` would take it, and the site
+  names none of them. Now `upload` with no file named runs them itself,
+  in the GUIDE's order, each as a real `wildshard <verb>` child so the
+  builder sees its output; the hero is captured only when it is the
+  generated card or stale, with `dev` serving the shard meanwhile. A
+  project with no git gets `git init` and a first commit; a clean repo
+  gets a commit of only what the hero and check wrote; a dirty one is
+  refused before any step, since the commit must describe the bytes.
+  Warm, the chain is about 75 s (hero 25, check 19, prepare 9, build 2).
+  `whoami` now defaults to api.wildshard.io like upload.

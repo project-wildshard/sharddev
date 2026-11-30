@@ -66,9 +66,9 @@ repo's one `src/shards/<slug>/`).
 | 1 | Start | `wildshard new my-shard` | Works, and prints the folder it made and what to run next. Writes a shard repo in `my-shard/`: Mossgate Hollow as one three.js scene module (`src/generators/world.ts`; its braziers, gates, lever, chest, rack and lift in `src/generators/play.ts`; its quests and two talks in `src/generators/quests.ts` and `gameplay.ts`; its proof tape `src/proof.json`; `pnpm watch` shows each save; section 2b) as its shard source at `src/`, plus `package.json`, `tsconfig.json`, `.gitignore`, `.npmrc`, a README, this guide, the four `wildshard` skills and the agent files (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/`) |
 | 2 | Walk it | `wildshard dev .` | Works. The first run fetches engine's dev client once. See "Walking your shard" below |
 | 3 | Check | `wildshard check .` | Works: lint, build, validate, prove and the report card, one verdict |
-| 4 | Hero | `wildshard hero . --base <url>` | Works, with `wildshard dev .` running: `<url>` is the one it prints. See "The hero" below |
-| 5 | Prepare | `wildshard prepare out/my-shard`, then `wildshard build out/my-shard` | The first run fetches engine's preparation client once. See "Uploading" below |
-| 6 | Upload | `wildshard upload` | Works for anyone (J540). The first time it asks for your email and mails you a link; open it and the upload carries on (step 5 of "Uploading"). It sends the one shard file in `out/` to staging and production together, and a new zone's first upload takes the nearest free cell on both grids (section 5). An email holds at most 3 zones |
+| 4 | Hero | `wildshard hero . --base <url>` | Works, with `wildshard dev .` running: `<url>` is the one it prints. `wildshard upload` captures it for you when it needs one. See "The hero" below |
+| 5 | Prepare | `wildshard prepare out/my-shard`, then `wildshard build out/my-shard` | `wildshard upload` runs both for you. The first run fetches engine's preparation client once. See "Uploading" below |
+| 6 | Upload | `wildshard upload` | Works for anyone (J540). With no file named it makes the shard file first: steps 1 to 4 of "Uploading" (the hero when it needs one, check, commit, prepare and build), about 2 minutes. The first time it asks for your email and mails you a link; open it and the upload carries on (step 5 of "Uploading"). It sends the one shard file in `out/` to staging and production together, and a new zone's first upload takes the nearest free cell on both grids (section 5). An email holds at most 3 zones |
 | 7 | Staging only | the same with `--channel staging` | For a version you want to walk before players see it: staging moves, production stays |
 | 8 | Share | `https://staging.wildshard.io/slug/my-shard` | Works: upload prints this link for each channel it moved. See section 5 |
 
@@ -306,8 +306,12 @@ at gather, not return`. Walk it by hand in `dev` to see which step did not happe
 
 ### Uploading
 
-An upload sends one shard file to the API (`https://api.wildshard.io`) and names its channel. Do these in order,
-before every upload:
+An upload sends one shard file to the API (`https://api.wildshard.io`) and names its channel. `wildshard upload`
+with no file named does steps 1 to 4 itself, in order (meta OPEN-UPLOADS OU7): it captures the hero when it is the
+generated card or older than the world (serving the shard with `dev` while it does), runs `check`, commits what those
+wrote (a project with no git yet gets `git init` and its first commit), then runs `prepare` and `build`. It refuses
+first, running nothing, when the repo has uncommitted changes to tracked files. Name a shard file to send one you made
+yourself. By hand, the steps are:
 
 1. **Hero.** A new version needs a new hero (J306). After your last change to the world, capture one
    (`wildshard hero . --base <url>`, "The hero" above). Done when `hero.json` and the three card images are rewritten.

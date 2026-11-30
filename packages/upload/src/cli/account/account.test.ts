@@ -122,13 +122,19 @@ test('account without an email or a server refuses before any request', async (c
   )
 })
 
-test('whoami with no server names where the key comes from and shows only its start', async (context: TestContext): Promise<void> => {
+// OU7: with no --server whoami asks https://api.wildshard.io, as upload
+// does; an empty WILDSHARD_API_URL names no server and asks nothing.
+test('whoami with an empty server names where the key comes from and shows only its start', async (context: TestContext): Promise<void> => {
   const key = `wsk_${'a1'.repeat(32)}`
   const home = await scratchHome(context, key)
 
-  const fromFile = await runCli(['whoami'], { HOME: home })
+  const fromFile = await runCli(['whoami'], {
+    HOME: home,
+    WILDSHARD_API_URL: '',
+  })
   const fromEnv = await runCli(['whoami'], {
     HOME: home,
+    WILDSHARD_API_URL: '',
     WILDSHARD_API_KEY: 'wsk_b2b2b2b2b2b2',
   })
 

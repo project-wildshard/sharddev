@@ -101,9 +101,9 @@ const VERBS: Readonly<Record<string, string>> = {
   upload: `upload [file] [--channel staging|prod] [--server <url>]
          [--level <n>] [--shard-version <X.Y.Z>] [--commit <sha>] [--no-place]
          [--no-new|--new] [--no-wait]
-                       Check a shard file (default: the one in out/; an
-                       unprepared draft is refused before anything is
-                       sent), compress it (Brotli level <n>, default
+                       No file named: make it (hero if needed, check,
+                       commit, prepare, build). Check the shard file (a
+                       draft is refused before anything is sent), compress it (Brotli level <n>, default
                        ${LEVEL}) and upload it with your sign-in. The
                        channel defaults to prod: staging and production
                        together (J540); staging moves preview and staging
