@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
+import { createRequire } from 'node:module'
+import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { text as readAll } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +17,8 @@ type Report = (line: string) => void
 interface Steps {
   /** The `wildshard` each step runs: dev's bin, or WILDSHARD_STEP_BIN (tests). */
   readonly bin: string
+  /** How the headless browsers are installed (browsersCommand). */
+  readonly browsers: readonly string[]
   /** The project folder: the repo root the shard source sits in. */
   readonly cwd: string
   readonly report: Report
@@ -35,6 +39,31 @@ const FALLBACK_IDENTITY = [
   'user.email=upload@wildshard.invalid',
 ]
 
+/**
+ * The command that installs the headless browsers hero (Chromium) and
+ * prepare (WebKit) use: Playwright's own installer from dev's copy, which
+ * returns at once when they are there. A new builder has none: their cache
+ * is per machine, and pnpm runs no install script. With
+ * WILDSHARD_STEP_BIN (tests) it is that bin's `browsers`.
+ */
+function browsersCommand(
+  env: Readonly<Record<string, string | undefined>>,
+): readonly string[] {
+  const given = env['WILDSHARD_STEP_BIN'] ?? ''
+  if (given !== '') {
+    return [given, 'browsers']
+  }
+  const manifest = createRequire(import.meta.url).resolve(
+    'playwright/package.json',
+  )
+  return [
+    path.join(path.dirname(manifest), 'cli.js'),
+    'install',
+    'chromium',
+    'webkit',
+  ]
+}
+
 /** The bin each step runs. */
 function stepBin(env: Readonly<Record<string, string | undefined>>): string {
   const given = env['WILDSHARD_STEP_BIN'] ?? ''
@@ -45,17 +74,25 @@ function seconds(since: number): string {
   return `${String(Math.round((Date.now() - since) / MS_PER_S))} s`
 }
 
-/** One `wildshard <verb>` in the project, its output the builder's; true when it passed. */
-async function runStep(
+/** `node <args>` in the project, its output the builder's; true when it passed. */
+async function runNode(
   steps: Steps,
   args: readonly string[],
 ): Promise<boolean> {
-  const child = spawn(process.execPath, [steps.bin, ...args], {
+  const child = spawn(process.execPath, [...args], {
     cwd: steps.cwd,
     stdio: ['ignore', 'inherit', 'inherit'],
   })
   await once(child, 'close')
   return child.exitCode === NONE
+}
+
+/** One `wildshard <verb>` in the project, its output the builder's; true when it passed. */
+async function runStep(
+  steps: Steps,
+  args: readonly string[],
+): Promise<boolean> {
+  return await runNode(steps, [steps.bin, ...args])
 }
 
 /** Git's stdout, or undefined when it failed. */
@@ -165,6 +202,8 @@ async function withDev<Result>(
 }
 
 export {
+  browsersCommand,
+  runNode,
   type Report,
   type Steps,
   changes,

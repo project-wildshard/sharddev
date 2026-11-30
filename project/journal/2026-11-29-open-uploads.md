@@ -34,3 +34,9 @@
   (922b9d45) of the 0.1.100-next.922b9d45 pin, so the pin moves to the
   final version and the next release lands on `latest` with no engine
   change at all.
+- OU8, a cold home: with no Playwright browsers on the machine (a new
+  builder's case; pnpm runs no install script) the hero refused with
+  "npx playwright install". Upload now runs Playwright's own installer
+  for Chromium and WebKit first; it returns at once when they are
+  there. From a cold home the whole build took 146 s: browsers 22,
+  hero 69 (with the game's client fetched), check 28, prepare 25.

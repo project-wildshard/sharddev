@@ -107,6 +107,7 @@ test('new, then upload with no flags, builds the shard file and uploads it', asy
 
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
   assert.deepEqual(await steps(project), [
+    'browsers',
     'dev .',
     `hero . --base http://127.0.0.1:9/?skipintro`,
     'check .',

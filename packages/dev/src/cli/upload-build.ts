@@ -10,10 +10,12 @@ import {
 } from '@wildshard/upload/sharddev/shardSource.ts'
 
 import {
+  browsersCommand,
   changes,
   commit,
   git,
   pathOf,
+  runNode,
   runStep,
   seconds,
   stepBin,
@@ -139,7 +141,20 @@ async function timed(
   return undefined
 }
 
-/** Hero, check, commit, prepare, build; what stopped it, if anything. */
+/** The headless browsers hero and prepare use, installed the first time (about 250 MB). */
+async function browsersStep(steps: Steps): Promise<string | undefined> {
+  const started = Date.now()
+  steps.report(
+    'upload: the headless browsers hero and prepare use (about 250 MB the first time)',
+  )
+  if (!(await runNode(steps, steps.browsers))) {
+    return `upload: installing the browsers failed (above); check the network, ${AGAIN}`
+  }
+  steps.report(`upload: browsers ready in ${seconds(started)}`)
+  return undefined
+}
+
+/** Browsers, hero, check, commit, prepare, build; what stopped it, if anything. */
 async function allSteps(
   steps: Steps,
   source: string,
@@ -147,6 +162,7 @@ async function allSteps(
 ): Promise<string | undefined> {
   const folder = path.join('out', shardFolderName(source))
   return (
+    (await browsersStep(steps)) ??
     (await heroStep(steps, source)) ??
     (await timed(steps, ['check', '.'])) ??
     (await commitStep(steps, before)) ??
@@ -163,7 +179,7 @@ async function built(
 ): Promise<Built> {
   const started = Date.now()
   steps.report(
-    'upload: building the shard file: the hero when it needs one, check, commit, prepare, build (about 2 minutes; the first time also fetches the game once, about 300 MB)',
+    'upload: building the shard file: the browsers, the hero when it needs one, check, commit, prepare, build (about 2 minutes; the first time also fetches the browsers and the game, about 550 MB)',
   )
   const stopped = await allSteps(steps, source, before)
   if (stopped !== undefined) {
@@ -196,7 +212,16 @@ async function buildForUpload(
   const before = await gitBefore(root)
   return typeof before === 'string'
     ? { refusal: before }
-    : await built({ bin: stepBin(env), cwd: root, report }, source, before)
+    : await built(
+        {
+          bin: stepBin(env),
+          browsers: browsersCommand(env),
+          cwd: root,
+          report,
+        },
+        source,
+        before,
+      )
 }
 
 export { buildForUpload }
