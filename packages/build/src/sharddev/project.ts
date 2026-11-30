@@ -337,7 +337,7 @@ export async function buildProject(project: string, output?: string, options: { 
     // PLAY-IN-30S TP13 (D1): the same pixels and meshes in fewer bytes, each blob under its new name and every reference
     // with it (`WILDSHARD_SAME_BYTES=off` builds without it, to measure what it takes)
     const same = process.env['WILDSHARD_SAME_BYTES'] === 'off' ? undefined : await sameBytesAdmitted(shard, assets, loaded.output, cook);
-    if (same !== undefined && same.stats.files > 0) console.info(sameBytesLine(shard.identity.slug, same.stats, same.renamed.size));
+    if (same !== undefined && same.stats.files > 0) console.info(sameBytesLine(shard.identity.slug, same.stats, same.renamed.size) + (same.glbKept ? '; GLB blobs kept as they are (the library declares their plain bytes)' : ''));
     phase('same-bytes');
     const written = same?.cook ?? cook;
     descriptor = writeOutputProduct(same?.shard ?? shard, same?.assets ?? assets, destination, { ...loaded.output, ...same?.output, ...(shardVersion === undefined ? {} : { shardVersion }), ...(runtime === undefined ? {} : { runtime }), ...(written === undefined ? {} : { cook: written }) });
@@ -362,8 +362,10 @@ export async function buildProject(project: string, output?: string, options: { 
 }
 /** TP13: the same-bytes product, admitted as the writer will admit it. A meshopt GLB declares the decoded bytes it measures
  *  (packed streams beside the plain buffer); a product whose bundle budgets cannot take that builds with its GLB blobs
- *  as they are, and says so. */
-async function sameBytesAdmitted<Output extends Omit<OutputProductOptions, 'runtime'>>(shard: Shardfile, assets: ReadonlyMap<string, Uint8Array>, output: Output, cook: CookInput | undefined): Promise<SameBytesResult<Shardfile, Output>> {
+ *  as they are, and says so. CLEAN-TEMPLATE CT2: that is the library's declared line respected, not a line crossed (a
+ *  scene declares its library at exactly its plain bytes), so it rides the summary line as `glbKept` and never reads as a
+ *  budget finding; any other refusal still prints its own line. */
+async function sameBytesAdmitted<Output extends Omit<OutputProductOptions, 'runtime'>>(shard: Shardfile, assets: ReadonlyMap<string, Uint8Array>, output: Output, cook: CookInput | undefined): Promise<SameBytesResult<Shardfile, Output> & { readonly glbKept?: true }> {
   const admit = async (glbBlobs: boolean): Promise<SameBytesResult<Shardfile, Output>> => {
     const same = await sameBytesProduct({ shard, assets, output, ...(cook === undefined ? {} : { cook }) }, { glbBlobs });
     const platform = same.output.platform ?? output.platform;
@@ -371,7 +373,9 @@ async function sameBytesAdmitted<Output extends Omit<OutputProductOptions, 'runt
     return same;
   };
   try { return await admit(true); } catch (error) {
-    console.info(`same-bytes: ${shard.identity.slug} keeps its GLB blobs as they are: ${error instanceof Error ? error.message : String(error)}`);
+    const message = error instanceof Error ? error.message : String(error);
+    if (message === 'declared bundle cost exceeds budget') return { ...await admit(false), glbKept: true };
+    console.info(`same-bytes: ${shard.identity.slug} keeps its GLB blobs as they are: ${message}`);
     return admit(false);
   }
 }
