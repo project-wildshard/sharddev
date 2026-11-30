@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.5 (2026-11-29)
+
+- wildshard upload signs you in by email link when nothing is saved; wildshard login does it alone (J540).
+- Upload defaults to --channel prod, api.wildshard.io and the one shard file in out/, so it needs no flags.
+- New refusals say how to sign in, and upload-zone-cap explains the three-zone cap.
+
 ## v0.9.4 (2026-11-29)
 
 - Uploads open to invited founding builders on staging; an uninvited upload prints how to join the waitlist (`upload-not-invited`).
