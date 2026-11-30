@@ -16,6 +16,13 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+**The engine pin moves with the format's lines.** A release whose
+format pin moves a budget line (a tile, far, library or view line)
+also pins an engine on a format with the same lines, and its notes say
+so: check's report reads the engine's format copy, and a stale one
+prints old lines on every new zone. `formatLines.test.ts` (dev) fails
+until the two copies match.
+
 ## v0.9.9 (2026-11-30)
 
 - wildshard upload from a zone folder a repo ignores now uploads with that zone's own repo, not the outer repo's commit.

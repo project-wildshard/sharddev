@@ -272,6 +272,14 @@ never breaks a shard repo, and every break bumps the minor (D29). A
 break is anything a shard repo must change for: a removed or renamed
 export, bin or verb, a moved source layout, a stricter default.
 
+A format pin that moves a budget line needs an engine pin on a format
+with the same lines, in the same release: the sdk's build warns against
+its own format, check's report against the engine's.
+`packages/dev/src/sharddev/formatLines.test.ts` compares the two and
+names each line that differs (CLEAN-TEMPLATE CT3), and
+`packages/dev/test/ci/new-quiet.test.mjs` (CI) fails on any budget line
+the installed CLI's `new`, `check` and `dev` print (CT2).
+
 For a release pinned to an exact engine prerelease, the publish workflow
 publishes the six packages to npm `next`. After that workflow succeeds,
 run `node src/scripts/release-next.mjs vX.Y.Z` before announcing the
