@@ -2,9 +2,9 @@
 
 > Written by: Claude
 
-> **State:** draft, waiting on Jake to review, 2026-11-30. Planner lane opus-clean-template wrote it and builds
-> nothing. Most of the fix is ZONE-SIZE-LIMITS work that is built but not landed (see "Before this plan"); these rows
-> cover only what that plan leaves out.
+> **State:** in progress, approved by Jake on 2026-11-30 at 15:36 Cancún (meta onboarding grill Q53 to Q56); lane
+> opus-clean-template-build builds CT1 to CT4. CT1 lands now; CT2 and CT3 are written ahead against `plan/zsl` and
+> land right after ZONE-SIZE-LIMITS lands it with its engine pin; then a Sonnet release lane publishes the CLI (CT4).
 >
 > **Progress:** 0 of 4
 
@@ -155,7 +155,7 @@ Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its en
 ## Sync
 
 - meta `MULTI-REPO-PLAN.md`: none. This is template and check work in one repo.
-- meta `STATE.md`: none by hand. `state.mjs` lists this draft as waiting on Jake from its State line.
+- meta `STATE.md`: none by hand. `state.mjs` lists this plan from its State line.
 - meta `docs/README.md`: none. No new theme folder.
 - meta `AGENTS.md`: none. No new rule.
 - meta asks 11-30 row 33 links here, and ONBOARDING ON3 (e) names this plan.
@@ -169,5 +169,4 @@ Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its en
 
 ## Open decisions for Jake
 
-- **AP28's extra lamp: remove it from the template (recommended) or carry 17 lamps?** Removing it changes nothing on
-  screen, because the lamp is already dropped. Until Jake answers, CT1 takes the recommended, reversible default.
+- **AP28's extra lamp: remove it from the template or carry 17 lamps?** Answered (Q53, Jake, 2026-11-30): remove it.
