@@ -5,6 +5,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { runCli } from '../src/sharddev/cli';
 import { newProject } from '@wildshard/build/project';
 import { KIT_ART_ROOT } from '@wildshard/kit/art';
+import { sameBytesEncode } from '@wildshard/sdk/sameBytes';
+import sharp from 'sharp';
 // oxlint-disable-next-line import/extensions -- the dev CLI's own script, as shards run it
 import { runWildshard } from '../scripts/wildshard.mjs';
 
@@ -35,8 +37,10 @@ describe.each(RUNNERS)('a shard naming the kit\'s leafy_grass (SF2), built by %s
     expect(cook.mounts.map(row => row.url).filter(url => url.startsWith('/assets/')).sort()).toEqual([...urls].sort());
     for (const map of MAPS) {
       const row = cook.mounts.find(mount => mount.url.endsWith(`/${map}`));
-      const kit = readFileSync(`${KIT_ART_ROOT}tex/leafy_grass/${map}`);
-      expect(sha(readFileSync(join(out, row?.path ?? 'missing')))).toBe(sha(kit));
+      const kit = readFileSync(`${KIT_ART_ROOT}tex/leafy_grass/${map}`), carried = readFileSync(join(out, row?.path ?? 'missing'));
+      // meta PLAY-IN-30S TP13: the build carries the kit's pixels in its same-bytes encode (Huffman tables rebuilt)
+      expect(sha(carried)).toBe(sha((await sameBytesEncode(kit)) ?? kit));
+      expect(await sharp(carried).raw().toBuffer()).toEqual(await sharp(kit).raw().toBuffer());
     }
     const named = readFileSync(join(out, 'cook.json'), 'utf8') + readFileSync(join(out, 'shard.json'), 'utf8');
     expect(named).not.toMatch(/"\/assets\/(?:tex|hdri|gpu)\//u);
