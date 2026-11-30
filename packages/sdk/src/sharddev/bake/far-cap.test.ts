@@ -24,7 +24,7 @@ test('the project far bake keeps its impostor over the 1.6 MB resident cap (J509
     expect(baked.impostor?.bytes).toEqual(full.impostor);
     expect(baked.far).toEqual(full.manifest.far);
     expect(baked.far.decoded + baked.far.gpu).toBeGreaterThan(resident);
-    expect(warn.mock.calls.flat().join(' ')).toContain('J509');
+    expect(warn.mock.calls.flat().join(' ')).toContain('the impostor stays (the look decides)');
   } finally { warn.mockRestore(); }
 });
 
