@@ -23,3 +23,6 @@
   guard allows no file any code.
 - CT1 landed (6d29e9f8, hero 9c14cc06). CT2 and CT3 sit on
   `plan/clean-template` until ZONE-SIZE-LIMITS lands `plan/zsl`.
+- Handoff: CT2 and CT3 are proven ahead on engine 0.1.107 and wait on
+  the ZONE-SIZE-LIMITS land, more than 30 minutes away (0.1.107 was at
+  staging), so the lane stops per the 30-minute rule.

@@ -2,6 +2,14 @@
 
 > Written by: Claude
 
+Handoff opus-clean-template-build 16:30 Cancún: done CT1 `6d29e9f8` (hero `9c14cc06`, CI green); branch
+sharddev:plan/clean-template@1fa3056a (worktree `.worktrees/clean-template`, clean, unpushed) holds CT2 and CT3, proven
+ahead: at `plan/zsl` with engine 0.1.107 (cut `7c534d5264`, built locally) the installed `new`, `check` and `dev` print
+zero budget lines and CT3 is green; on engine 0.1.100 both are red; waits CT2 and CT3 on ZONE-SIZE-LIMITS landing
+`plan/zsl` with dev and sdk pinned to engine 0.1.107 (that release is at staging); next CT2: `cd
+.worktrees/clean-template && git fetch origin main && git rebase origin/main && WS_LANE_NAME=<lane> node
+src/scripts/.kit/land.mjs`, then a Sonnet release lane for CT4 (Q55).
+
 > **State:** in progress, approved by Jake on 2026-11-30 at 15:36 Cancún (meta onboarding grill Q53 to Q56); lane
 > opus-clean-template-build builds CT1 to CT4. CT1 is on main. CT2 and CT3 are built on `plan/clean-template` and red
 > at `plan/zsl` on engine 0.1.100, as they should be; they land right after ZONE-SIZE-LIMITS lands `plan/zsl` with its
