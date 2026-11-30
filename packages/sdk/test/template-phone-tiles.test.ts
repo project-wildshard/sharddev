@@ -11,11 +11,13 @@ import { budgetReport, partBudgets, TIER_CAPS } from '../src/sharddev/scene/budg
 // lighter: the busiest tile went from 357,762 (J537's board) to 35,958. A rounder kit sends the hut tile back over.
 test('the new-repo template keeps every fine tile under the phone triangle line', { timeout: 180_000 }, async () => {
   const scene = mossgate.describe();
-  const { report } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard, report } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
   const line = TIER_CAPS.phone.tileTriangles ?? 0;
   expect(line).toBe(40_000);
   const busiest = Math.max(...report.tiles.map((tile) => tile.triangles));
   expect(busiest).toBeGreaterThan(0);
   expect(busiest).toBeLessThanOrEqual(line);
   expect(budgetReport(partBudgets(scene), report.tiles).filter((l) => l.startsWith('over phone'))).toEqual([]);
+  // ZL9: welded, meshopt-encoded fine tiles; the busiest was 3,040,340 B raw and is 1,455,577 B now
+  expect(Math.max(...shard.tiles.filter((tile) => tile.lod === 0).map((tile) => tile.compressed))).toBeLessThan(1_600_000);
 });

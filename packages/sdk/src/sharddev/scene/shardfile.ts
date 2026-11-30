@@ -9,6 +9,7 @@ import type { CreaturePhoneOptions } from '../bake/creaturePhone';
 import { withCreaturePhones, withPackedCreatures, type CreaturePackOptions } from './worldCreature';
 import type { GeneratedProject, ProjectGenerationContext } from '../projectGeneration';
 import { staticGlb, type GlbPrimitive } from '../bake/glb';
+import { compressGlb } from '../bake/glbCompression';
 import { bakeTerrain, checkEntryRoad, groundLattice } from '../bake/terrain';
 import { encodeTerrainTile } from '@wildshard/format/terrainTileBytes';
 import { lowerMoverMotion, type MoverMotion } from '@wildshard/format/moverMotion';
@@ -143,8 +144,8 @@ export const GROUND_MATERIAL = 'scene.ground';
 
 /** One tile's growing merge for one material: world-space vertices and an index (a copy inside one tile keeps its
  *  own index; a triangle cut at a tile seam adds its clipped corners). */
-interface Merge { position: number[]; normal: number[]; uv: number[]; colour: number[]; index: number[]; sway: number[]; corner: number[]; swing: number[] }
-const emptyMerge = (): Merge => ({ position: [], normal: [], uv: [], colour: [], index: [], sway: [], corner: [], swing: [] });
+export interface Merge { position: number[]; normal: number[]; uv: number[]; colour: number[]; index: number[]; sway: number[]; corner: number[]; swing: number[] }
+export const emptyMerge = (): Merge => ({ position: [], normal: [], uv: [], colour: [], index: [], sway: [], corner: [], swing: [] });
 
 /** The tiles a world box touches, by L0 address. */
 const tileOf = (value: number): number => Math.min(7, Math.max(0, Math.floor((value + HALF) / TILE)));
@@ -325,9 +326,33 @@ function glbMaterial(name: string, material: SceneMaterial): MeshStandardMateria
 
 /** A merge cut into primitives of at most 200,000 vertices, each with its own compact vertex list. */
 /** One entry's merge as GLB primitives: a card's corners and a swaying surface's amplitude ride their own channels (AP11, AP12). */
-function primitivesOf(merge: Merge, entry: Entry, name: string, castShadow: boolean): GlbPrimitive[] {
+/** meta ZONE-SIZE-LIMITS ZL9: one vertex for each exactly equal set of channels (lossless: the same triangles over the
+ *  same numbers). A merge writes three vertices a triangle, so flat boxes and cards share none until welded. Fine tiles
+ *  only: a coarse tile's merge came out heavier welded. */
+export function weld(chunk: Merge): Merge {
+  const out = emptyMerge(), seen = new Map<string, number>(), count = chunk.position.length / 3;
+  const has = { sway: chunk.sway.length === count, corner: chunk.corner.length === count * 2, swing: chunk.swing.length === count };
+  if (!has.sway && chunk.sway.length > 0 || !has.corner && chunk.corner.length > 0 || !has.swing && chunk.swing.length > 0) return chunk;
+  const channels: [readonly number[], number[], number, boolean][] = [[chunk.position, out.position, 3, true], [chunk.normal, out.normal, 3, true],
+    [chunk.uv, out.uv, 2, true], [chunk.colour, out.colour, 3, true], [chunk.sway, out.sway, 1, has.sway], [chunk.corner, out.corner, 2, has.corner],
+    [chunk.swing, out.swing, 1, has.swing]];
+  const ids = Array.from({ length: count }, (_, i) => {
+    const parts = channels.map(([from, , n, used]) => (used ? from.slice(i * n, i * n + n) : []));
+    const key = parts.map((part) => part.join(',')).join('|');
+    let id = seen.get(key);
+    if (id === undefined) {
+      id = seen.size; seen.set(key, id);
+      parts.forEach((part, at) => { channels[at]?.[1].push(...part); });
+    }
+    return id;
+  });
+  for (const i of chunk.index) out.index.push(ids[i] ?? i);
+  return out;
+}
+
+function primitivesOf(merge: Merge, entry: Entry, name: string, castShadow: boolean, welded = false): GlbPrimitive[] {
   const swaying = entry.motion?.kind === 'sway';
-  return chunks(merge).map((chunk) => {
+  return chunks(merge).map((chunk) => (welded ? weld(chunk) : chunk)).map((chunk) => {
     const geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(chunk.position, 3)).setAttribute('normal', new Float32BufferAttribute(chunk.normal, 3))
       .setAttribute('uv', new Float32BufferAttribute(chunk.uv, 2)).setAttribute('color', new BufferAttribute(new Float32Array(chunk.colour), 3)).setIndex(chunk.index);
     if (entry.card) geometry.setAttribute('corner', new Float32BufferAttribute(chunk.corner, 2));
@@ -341,6 +366,10 @@ function primitivesOf(merge: Merge, entry: Entry, name: string, castShadow: bool
     return primitive;
   });
 }
+
+/** meta ZONE-SIZE-LIMITS ZL9: a scene tile ships meshopt-encoded (lossless: the engine's tile loader decodes the exact
+ *  channels), whichever of the two is smaller. Raw float tiles filled every Mossgate tile-bytes line. */
+export const tileGlb = (bytes: Uint8Array): Uint8Array => { const packed = compressGlb(bytes); return packed.length < bytes.length ? packed : bytes; };
 
 /** A primitive's GLB bytes, near enough to batch by: 44 a vertex (position, normal, uv, colour, one more channel), 4 an index, 76 an instance. */
 function glbBytes(primitive: GlbPrimitive): number {
@@ -688,7 +717,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     const primitives: GlbPrimitive[] = [], dependencies = new Set<string>(), drawn = new Box3();
     for (const [key, merge] of [...merges].sort(([p], [q]) => p.localeCompare(q))) {
       const entry = entries.get(key), material = entry?.material; if (entry === undefined || material === undefined || merge.position.length === 0) continue;
-      for (const primitive of primitivesOf(merge, entry, glbNames.get(key) ?? key, casts.get(key) ?? true)) {
+      for (const primitive of primitivesOf(merge, entry, glbNames.get(key) ?? key, casts.get(key) ?? true, true)) {
         primitives.push(primitive);
         // a card draws past its seats by its corners and its rise: the tile's drawn box holds that reach
         const corner = primitive.geometry.getAttribute('corner');
@@ -721,7 +750,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
       batch.push(primitive); bytes += size;
     }
     batches.push(batch);
-    const rows = batches.map((list, i) => store(staticGlb(list, batches.length === 1 ? `scene.${x}.${z}` : `scene.${x}.${z}.${i}`), 'glb', [...dependencies].sort()));
+    const rows = batches.map((list, i) => store(tileGlb(staticGlb(list, batches.length === 1 ? `scene.${x}.${z}` : `scene.${x}.${z}.${i}`)), 'glb', [...dependencies].sort()));
     const [first, ...more] = rows; if (first === undefined) continue;
     propTiles.push({ lod: 0, x, z, file: first.hash, ...(more.length === 0 ? {} : { additionalFiles: more.map((r) => r.hash) }) });
     const tile = shardTiles.find((t) => t.lod === 0 && t.x === x && t.z === z);
@@ -788,7 +817,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     const size = primitives.reduce((n, primitive) => n + glbBytes(primitive), 0);
     if (size > 18_000_000) throw new Error(`scene: the generated L1 tile 1/${String(x)}/${String(z)} is ${(size / 1e6).toFixed(1)} MB, over the 18 MB one GLB holds (AP9c)`);
     for (const hash of dependencies) coarseFiles.add(hash);
-    const row = store(staticGlb(primitives, `scene.l1.${String(x)}.${String(z)}`), 'glb', [...dependencies].sort());
+    const row = store(tileGlb(staticGlb(primitives, `scene.l1.${String(x)}.${String(z)}`)), 'glb', [...dependencies].sort());
     propTiles.push({ lod: 1, x, z, file: row.hash });
     const tile = shardTiles.find((t) => t.lod === 1 && t.x === x && t.z === z);
     if (tile === undefined) throw new Error(`scene: no terrain tile 1/${String(x)}/${String(z)}`);
