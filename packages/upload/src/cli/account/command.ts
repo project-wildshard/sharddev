@@ -190,4 +190,11 @@ async function runDelete(command: DeleteCommand): Promise<number> {
   return await deleteWith(command, apiKey.key, slug)
 }
 
-export { apiKeyOf, runAccount, runDelete, runWhoami, uploadKeyRefusal }
+export {
+  apiKeyOf,
+  runAccount,
+  runDelete,
+  runWhoami,
+  typedLine,
+  uploadKeyRefusal,
+}

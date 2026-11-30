@@ -25,6 +25,11 @@ function cli(
 }
 
 const PROVENANCE = ['--version', '0.0.1', '--commit', 'c'.repeat(40)]
+/** No key and an empty HOME: upload asks for an email, and none is typed (OU2). */
+const NO_KEY = {
+  WILDSHARD_API_KEY: '',
+  HOME: path.join(tmpdir(), 'sharddev-no-key-home-never-made'),
+}
 const CHANNEL = ['--channel', 'staging']
 
 describe('the sharddev CLI', (): void => {
@@ -101,21 +106,21 @@ describe('the upload command', (): void => {
     assert.match(run.stderr, /upload needs a shard file/u)
   })
 
-  it('needs --channel staging or prod (J301)', (): void => {
-    const run = cli(['upload', 'shard.tar'])
+  it('takes --channel staging or prod (J301), prod by default (J540)', (): void => {
+    const run = cli(['upload', 'shard.tar', '--channel', 'live'])
 
     assert.equal(run.status, 1)
     assert.match(
       run.stderr,
-      /upload needs --channel staging or --channel prod/u,
+      /upload takes --channel staging or --channel prod \(the default\)/u,
     )
   })
 
-  it('needs a server to upload', (): void => {
-    const run = cli(['upload', 'shard.tar', ...CHANNEL])
+  it('with no key, sign-in or typed email, names wildshard login (OU2)', (): void => {
+    const run = cli(['upload', 'shard.tar', ...CHANNEL], NO_KEY)
 
     assert.equal(run.status, 1)
-    assert.match(run.stderr, /upload needs --server/u)
+    assert.match(run.stderr, /not signed in: run wildshard login <email>/u)
   })
 
   it('refuses a level Brotli does not have', (): void => {
@@ -147,8 +152,7 @@ const REFUSALS: readonly (readonly [readonly string[], string])[] = [
   [['pack'], 'shardfile-folder-missing'],
   [['pack', 'no-such-folder'], 'shardfile-folder-missing'],
   [['upload'], 'upload-shardfile-missing'],
-  [['upload', 'shard.tar'], 'upload-channel'],
-  [['upload', 'shard.tar', ...CHANNEL], 'upload-credentials'],
+  [['upload', 'shard.tar', '--channel', 'live'], 'upload-channel'],
   [['upload', 'shard.tar', '--level', '12', ...CHANNEL], 'upload-level'],
 ]
 

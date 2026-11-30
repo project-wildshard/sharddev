@@ -1,11 +1,13 @@
 import { apiKeyOf, uploadKeyRefusal } from '../account/command.ts'
 import { keyTransport } from '../account/key.ts'
+import { DEFAULT_SERVER } from '../account/login-command.ts'
 import { refuse, reportLine } from '../report.ts'
 import {
   DEFAULT_BROTLI_LEVEL,
   MAX_BROTLI_LEVEL,
   MIN_BROTLI_LEVEL,
 } from './compress.ts'
+import { uploadInputs } from './credential.ts'
 import { resolveProvenance } from './provenance.ts'
 import { printUploadStatus } from './status.ts'
 import { uploadShardfile } from './upload.ts'
@@ -19,7 +21,7 @@ type Env = Readonly<Record<string, string | undefined>>
 const EXIT_OK = 0
 const EXIT_USAGE = 1
 const EXIT_FAILED = 3
-const DEFAULT_STATUS_SERVER = 'https://api.wildshard.io'
+const DEFAULT_STATUS_SERVER = DEFAULT_SERVER
 
 function parseLevel(raw: string | undefined): number | undefined {
   if (raw === undefined) {
@@ -75,16 +77,21 @@ const CHANNELS: Readonly<Record<string, Channel>> = {
   prod: 'production',
 }
 
-/** The upload's channel by its wire name, if `--channel` names one. */
+/**
+ * The upload's channel by its wire name, if `--channel` names one. With
+ * none it is `prod`, which moves staging and production together (J540,
+ * meta OPEN-UPLOADS OU3): one upload puts a zone on both grids.
+ */
 function channelOf(raw: string | undefined): Channel | undefined {
-  return raw !== undefined && Object.hasOwn(CHANNELS, raw)
-    ? CHANNELS[raw]
-    : undefined
+  if (raw === undefined) {
+    return 'production'
+  }
+  return Object.hasOwn(CHANNELS, raw) ? CHANNELS[raw] : undefined
 }
 
 function channelRefusal(raw: string | undefined): string {
   const given = raw === undefined ? '' : `, not --channel ${raw}`
-  return `upload needs --channel staging or --channel prod${given}`
+  return `upload takes --channel staging or --channel prod (the default)${given}`
 }
 
 type Connection = Omit<
@@ -92,9 +99,9 @@ type Connection = Omit<
   keyof Provenance | 'file' | 'channel' | 'place'
 >
 
-/** `--server`, else WILDSHARD_API_URL, else empty. */
+/** `--server`, else WILDSHARD_API_URL, else https://api.wildshard.io (OU2). */
 function serverOf(args: CliArgs, env: Env): string {
-  return args.server ?? env['WILDSHARD_API_URL'] ?? ''
+  return args.server ?? env['WILDSHARD_API_URL'] ?? DEFAULT_SERVER
 }
 
 /** What stops upload before any request: the server or account credential. */
@@ -171,11 +178,15 @@ async function uploadOptions(
   env: Env,
   uploader: Uploader,
 ): Promise<UploadOptions | string> {
-  const apiKey = await apiKeyOf(env['WILDSHARD_API_KEY'])
-  if (apiKey instanceof Error) {
-    return apiKey.message
+  const inputs = await uploadInputs(args, serverOf(args, env), env)
+  if (typeof inputs === 'string') {
+    return inputs
   }
-  const settings = uploadSettings(args, apiKey, env)
+  const settings = uploadSettings(
+    { ...args, operand: inputs.file },
+    inputs.apiKey,
+    env,
+  )
   if (typeof settings === 'string') {
     return settings
   }

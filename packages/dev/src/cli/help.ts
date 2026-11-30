@@ -98,51 +98,51 @@ const VERBS: Readonly<Record<string, string>> = {
                        shard source as current. WARNING: use it ONLY when
                        those images show the current content; a wrong
                        stamp hides a stale hero from the cut`,
-  upload: `upload <file> --channel staging|prod [--server <url>]
+  upload: `upload [file] [--channel staging|prod] [--server <url>]
          [--level <n>] [--shard-version <X.Y.Z>] [--commit <sha>] [--no-place]
          [--no-new|--new] [--no-wait]
-                       Check a shard file (an unprepared draft, no preparation,
-                       is refused before anything is sent), compress it
-                       (Brotli level <n>, default ${LEVEL}) and upload it
-                       with your account credential. The channel
-                       is required: staging flips the preview and staging
-                       pointers, prod flips all three (production too).
-                       Sends the shard source version (default: the shard
-                       source's package.json version), the shard source
-                       commit (default: the checked-out commit of a clean
-                       tree) and the sdk, engine and shard-format releases
-                       it was built with. Refuses a hero unchanged since
-                       the shard's newest upload (run hero first). Prints
-                       the API's version, format version and migrations,
-                       then the grid: the shard's cell ("placed at (0,3)
-                       on preview, staging"), "grid full, not placed",
-                       "not placed (--no-place)", or "no new cell" while
-                       the API's placement is off or past the shard's
-                       first upload; then the /slug/<slug> link on each
-                       channel the upload moved (that page is not built
-                       yet). --no-place takes no grid cell, for a proof
-                       upload. Only a shard's first upload takes a cell,
-                       so one uploaded with --no-place never gets one; on
-                       a later upload --no-place leaves the grid as it
-                       was, so a prod upload adds no production cell.
+                       Check a shard file (default: the one in out/; an
+                       unprepared draft is refused before anything is
+                       sent), compress it (Brotli level <n>, default
+                       ${LEVEL}) and upload it with your sign-in. The
+                       channel defaults to prod: staging and production
+                       together (J540); staging moves preview and staging
+                       only. Not signed in yet, it asks for your email and
+                       carries on once the mailed link is opened (login).
+                       Sends the shard source version (default: its
+                       package.json's), its commit (default: a clean
+                       tree's) and the sdk, engine and shard-format it used.
+                       Refuses a hero unchanged since the shard's newest
+                       upload (run hero first). Prints the API's version,
+                       format version and migrations, then the grid: the
+                       shard's cell ("placed at (0,3) on preview, staging,
+                       production"), "grid full, not placed", "not placed
+                       (--no-place)" or "no new cell"; then the
+                       /slug/<slug> link on each channel the upload moved.
+                       --no-place takes no cell (a proof upload); only a
+                       shard's first upload takes one.
                        --no-new opts the shard out of Zone Select's New
-                       tab. --new lists it again. With neither flag, the
-                       upload keeps the shard's current setting.
-                       Async uploads show progress until live.
-                       A refusal prints the full validation report and
-                       exits non-zero; a stall or 20-minute timeout also
-                       exits non-zero. --no-wait prints the upload id
-                       immediately. Read it later without uploading:
-                       upload status <id> [--server <url>].
-                       A known upload id can be checked without a key.
-                       Sends your account key (WILDSHARD_API_KEY, else
-                       the file wildshard account saved; with neither it
-                       refuses before anything is sent). Reads
-                       WILDSHARD_API_URL when --server is absent,
-                       optionally signs with WILDSHARD_CREATOR_PRIVATE_KEY,
-                       and reads
+                       tab, --new lists it again; with neither, the
+                       upload keeps the shard's current setting. Async
+                       uploads show progress until live; a refusal, a
+                       stall or a 20-minute wait exits non-zero.
+                       --no-wait prints the upload id at once; read it
+                       later with upload status <id> [--server <url>].
+                       Sends WILDSHARD_API_KEY, else the sign-in or key in
+                       ~/.config/wildshard/sharddev-key. Reads
+                       WILDSHARD_API_URL when --server is absent (default
+                       https://api.wildshard.io), optionally signs with
+                       WILDSHARD_CREATOR_PRIVATE_KEY, and reads
                        VERCEL_AUTOMATION_BYPASS_SECRET for a protected
                        preview`,
+  login: `login [email] [--server <url>]
+                       Sign in with your email (anyone may upload, J540):
+                       the API mails a link and a code, this prints the
+                       code, and opening the link signs this machine in
+                       for 30 days, saved to ~/.config/wildshard/
+                       sharddev-key (mode 600). Asks for the email when
+                       none is given. Reads WILDSHARD_API_URL when
+                       --server is absent, else https://api.wildshard.io`,
   account: `account <email> [--server <url>] [--force]
                        Make your Wildshard account (no mail is sent) and
                        save its key to ~/.config/wildshard/sharddev-key

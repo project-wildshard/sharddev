@@ -64,13 +64,28 @@ async function installed(name: string): Promise<string> {
   return String(raw.version)
 }
 
-test('no --channel refuses and makes no request', async (context: TestContext): Promise<void> => {
+test('no --channel uploads to prod: staging and production together (J540)', async (context: TestContext): Promise<void> => {
   const run = await open(context)
 
   const result = await cli(run, PROVENANCE)
 
+  assert.equal(result.status, 0, result.stderr)
+  const [commit] = run.server.state.commits
+  assert.equal(
+    typeof commit === 'object' && commit !== null && 'channel' in commit
+      ? commit.channel
+      : undefined,
+    'production',
+  )
+})
+
+test('a --channel it does not know refuses and makes no request', async (context: TestContext): Promise<void> => {
+  const run = await open(context)
+
+  const result = await cli(run, [...PROVENANCE, '--channel', 'live'])
+
   assert.equal(result.status, 1, result.stderr)
-  assert.match(result.stderr, /--channel staging.*--channel prod/u)
+  assert.match(result.stderr, /--channel staging or --channel prod/u)
   assert.equal(run.server.state.apiRequests.length, 0)
 })
 

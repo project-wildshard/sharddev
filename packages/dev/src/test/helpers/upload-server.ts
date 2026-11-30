@@ -7,7 +7,7 @@ import { buffer } from 'node:stream/consumers'
 import type { TestContext } from 'node:test'
 import { brotliDecompressSync } from 'node:zlib'
 
-import { newAccounts, uploadAuthorized } from './auth-double.ts'
+import { bearerCheck, newAccounts, uploadAuthorized } from './auth-double.ts'
 import { answerKeyed, newDeletions } from './delete-double.ts'
 import { close, listen, sendJson } from './http-double.ts'
 import { acceptedAsync, answerAsync, newAsyncUploads } from './upload-async.ts'
@@ -228,7 +228,7 @@ async function answerApi(double: Double, exchange: Exchange): Promise<void> {
   const text = body.toString('utf8')
   if (
     state.sso ||
-    (!answerAsync(state.async, exchange, state.accounts.apiKey) &&
+    (!answerAsync(state.async, exchange, bearerCheck(state.accounts)) &&
       !answerKeyed(state, exchange, text))
   ) {
     route(double, exchange, text)

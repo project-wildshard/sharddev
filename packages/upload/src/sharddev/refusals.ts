@@ -211,13 +211,13 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
     fix: 'Build the shard source again with `wildshard build`: it writes and checks the shard file.' },
   { id: 'upload-shardfile-missing', anchor: 'upload-shardfile-missing', steps: ['upload'], match: /upload needs a shard ?file|ENOENT/u,
     fix: 'Pass the shard file `wildshard build` wrote: `wildshard upload out/<slug>.shardfile --channel staging`.' },
-  { id: 'upload-channel', anchor: 'upload-channel', steps: ['upload'], match: /upload needs --channel/u,
-    fix: 'Add `--channel staging` (try it there first) or `--channel prod`.' },
+  { id: 'upload-channel', anchor: 'upload-channel', steps: ['upload'], match: /upload (?:needs|takes) --channel/u,
+    fix: 'Leave `--channel` out (prod: staging and production together), or pass `--channel staging`.' },
   { id: 'upload-credentials', anchor: 'upload-credentials', steps: ['upload'], match: /upload needs --server/u,
     fix: 'Set WILDSHARD_API_URL in your shell, or pass --server.' },
   // the account key (meta SHARD-DELETE DEL6): upload sends it on the ticket and the commit; account and whoami
-  { id: 'account-key-missing', anchor: 'account-key-missing', steps: ['upload', 'account', 'delete'], match: /needs an account key|^no account key/u,
-    fix: 'Run `wildshard account <email>` once, or set WILDSHARD_API_KEY to your account key.' },
+  { id: 'account-key-missing', anchor: 'account-key-missing', steps: ['upload', 'account', 'delete'], match: /needs an account key|^no account key|^not signed in: run wildshard login/u,
+    fix: 'Run `wildshard login <email>` and open the mailed link, or set WILDSHARD_API_KEY to your account key.' },
   { id: 'account-exists', anchor: 'account-exists', steps: ['account'], match: /already has an account/u,
     fix: 'Use the key you saved for this email; a lost key needs an operator reset by the Wildshard team.' },
   { id: 'account-key-file', anchor: 'account-key-file', steps: ['account'], match: /already holds a key/u,
@@ -245,10 +245,11 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
     fix: 'Commit your changes, build again, then upload: the commit names the bytes.' },
   { id: 'upload-sdk-missing', anchor: 'upload-sdk-missing', steps: ['upload'], match: /is not installed at or above|\(.*package\.json\) is not X\.Y\.Z/u,
     fix: 'Run `pnpm install` in the shard repo.' },
-  // J536 (2), meta WWW-REFRESH WW18: the API takes uploads from the team and invited founding builders (staging only)
-  { id: 'upload-not-invited', anchor: 'upload-not-invited', steps: ['upload'],
-    match: /invited founding builders only|production uploads are the Wildshard team's/u,
-    fix: 'Ask for an invite on the waitlist at https://wildshard.io, quoting the account id shown; once invited, upload with `--channel staging`.' },
+  // J540, meta OPEN-UPLOADS OU1: anyone uploads once their email signs in; a key whose email never did, or a
+  // sign-in past its 30 days, is told to sign in
+  { id: 'upload-not-signed-in', anchor: 'upload-not-signed-in', steps: ['upload', 'delete'],
+    match: /sign in with your email/u,
+    fix: 'Run `wildshard login <email>` (or `wildshard upload` and type your email), open the mailed link, then upload again.' },
   { id: 'upload-refused', anchor: 'upload-refused', steps: ['upload'],
     fix: 'Read the reason: a format refusal means build again (`wildshard build`); a server refusal names what it wants.' },
   // lint, besides the rules below

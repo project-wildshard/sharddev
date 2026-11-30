@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url'
 // The real CLI (src/cli/main.ts) in a child process with only the
 // environment a test gives it and a scratch HOME for the account key file
 // (meta SHARD-DELETE DEL6). A string supplies stdin for DEL10's typed slug.
-// An upload fixture can supply its source project's working directory.
+// An upload fixture can supply its source project's working directory, and
+// stdin beside it (OU2's typed email).
 
 const MAIN = fileURLToPath(new URL('../../cli/main.ts', import.meta.url))
 const ROOT = fileURLToPath(new URL('../../../../sdk', import.meta.url))
@@ -25,7 +26,7 @@ interface CliRun {
 async function runCli(
   args: readonly string[],
   env: Readonly<Record<string, string>>,
-  input?: string | Readonly<{ cwd: string }>,
+  input?: string | Readonly<{ cwd: string; stdin?: string }>,
 ): Promise<CliRun> {
   const child = spawn(process.execPath, [MAIN, ...args], {
     cwd: typeof input === 'object' ? input.cwd : ROOT,
@@ -34,7 +35,7 @@ async function runCli(
   })
   // A child that exits before reading its input is not a test failure.
   child.stdin.on('error', (): void => undefined)
-  child.stdin.end(typeof input === 'string' ? input : '')
+  child.stdin.end(typeof input === 'string' ? input : (input?.stdin ?? ''))
   const [stdout, stderr] = [text(child.stdout), text(child.stderr)]
   await once(child, 'close')
   return { status: child.exitCode, stdout: await stdout, stderr: await stderr }

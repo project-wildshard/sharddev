@@ -7,6 +7,7 @@ import {
   runDelete,
   runWhoami,
 } from '@wildshard/upload/cli/account/command.ts'
+import { runLogin } from '@wildshard/upload/cli/account/login-command.ts'
 import { parseCliArgs } from '@wildshard/upload/cli/args.ts'
 import {
   runPack,
@@ -59,6 +60,12 @@ async function runServe(rawPort: string | undefined): Promise<number> {
   return EXIT_OK
 }
 
+/** WILDSHARD_LOGIN_POLL_MS, for tests: how often login asks whether the link was opened. */
+function loginPollMs(): number | undefined {
+  const poll = Number(ENV['WILDSHARD_LOGIN_POLL_MS'] ?? '')
+  return Number.isInteger(poll) && poll > MIN_PORT ? poll : undefined
+}
+
 function serverOf(args: CliArgs): string {
   return args.server ?? ENV['WILDSHARD_API_URL'] ?? ''
 }
@@ -98,6 +105,9 @@ const COMMANDS: Readonly<Record<string, (args: CliArgs) => Promise<number>>> = {
   // Meta SHARD-DELETE DEL6: the account key upload sends.
   account: async (args: CliArgs): Promise<number> =>
     await runAccount(args, serverOf(args)),
+  // Meta OPEN-UPLOADS OU2 (J540): anyone signs in with an email link.
+  login: async (args: CliArgs): Promise<number> =>
+    await runLogin(args, { server: serverOf(args), pollMs: loginPollMs() }),
   whoami: async (args: CliArgs): Promise<number> =>
     await runWhoami(ENV['WILDSHARD_API_KEY'], serverOf(args)),
   // Meta SHARD-DELETE DEL10: the owner deletes with the same key.

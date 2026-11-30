@@ -98,7 +98,7 @@ const STATUS_ROUTE =
 function answerAsync(
   state: AsyncUploads,
   exchange: Readonly<{ request: IncomingMessage; response: ServerResponse }>,
-  apiKey: string,
+  authorized: (header: string) => boolean,
 ): boolean {
   const route = STATUS_ROUTE.exec(exchange.request.url ?? '')?.groups
   const named = route?.['id']
@@ -114,7 +114,7 @@ function answerAsync(
   answerStatus(state, exchange, {
     id,
     hash: state.uploads.get(id),
-    authorized: exchange.request.headers.authorization === `Bearer ${apiKey}`,
+    authorized: authorized(exchange.request.headers.authorization ?? ''),
     summary: route?.['summary'] !== undefined,
   })
   return true

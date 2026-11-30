@@ -7,7 +7,9 @@ import path from 'node:path'
 // `Authorization: Bearer` on the ticket and the commit. WILDSHARD_API_KEY
 // wins over the file, so CI can pass a secret. The key is never printed
 // whole: whoami shows its first characters only, and a malformed key is
-// refused without echoing it.
+// refused without echoing it. Since J540 (meta OPEN-UPLOADS OU2) the file
+// may hold an email sign-in's `wss_` session instead (`login.ts`), which
+// every call sends the same way.
 
 /** Where `wildshard account` keeps the key, under the user's home. */
 const KEY_PATH = ['.config', 'wildshard', 'sharddev-key'] as const
@@ -17,7 +19,7 @@ const FOLDER_MODE = 0o700
 const FIRST = 0
 const SHOWN = 8
 const HALF = 2
-const KEY_SHAPE = /^wsk_[\w-]+$/u
+const KEY_SHAPE = /^ws[ks]_[\w-]+$/u
 const LOOPBACK: ReadonlySet<string> = new Set([
   'localhost',
   '127.0.0.1',
@@ -64,7 +66,9 @@ async function readKeyFile(file: string): Promise<string | undefined> {
 /** The key, refused (never echoed) unless it is shaped like a `wsk_` key. */
 function shaped(found: ApiKey): ApiKey {
   if (!KEY_SHAPE.test(found.key)) {
-    throw new Error(`the account key in ${found.source} is not a wsk_ key`)
+    throw new Error(
+      `the account key in ${found.source} is not a wsk_ key or a wss_ sign-in`,
+    )
   }
   return found
 }

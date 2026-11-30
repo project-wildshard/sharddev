@@ -58,8 +58,7 @@ its own admitted files.
 
 ## 1. The loop
 
-The loop is: `new`, `dev`, `check`, `hero`, `upload --channel staging`, then `upload --channel prod`, then share the
-link. Run each command from the project folder. `.` names the project: commands find its shard source at `src/` (or a
+The loop is: `new`, `dev`, `check`, `hero`, `upload`, then share the link. Run each command from the project folder. `.` names the project: commands find its shard source at `src/` (or a
 repo's one `src/shards/<slug>/`).
 
 | # | Step | Command | Today |
@@ -69,8 +68,8 @@ repo's one `src/shards/<slug>/`).
 | 3 | Check | `wildshard check .` | Works: lint, build, validate, prove and the report card, one verdict |
 | 4 | Hero | `wildshard hero . --base <url>` | Works, with `wildshard dev .` running: `<url>` is the one it prints. See "The hero" below |
 | 5 | Prepare | `wildshard prepare out/my-shard`, then `wildshard build out/my-shard` | The first run fetches engine's preparation client once. See "Uploading" below |
-| 6 | Upload to staging | `wildshard upload out/my-shard.shardfile --channel staging --shard-version 0.0.1` | Works for the Wildshard team and invited founding builders: it needs your account key (step 5 of "Uploading"), and the team must have invited that account. Uninvited, the API refuses and names the waitlist at https://wildshard.io. A new shard's first upload takes a free cell on staging's grid (section 5) |
-| 7 | Upload to production | the same with `--channel prod` and a higher version | The Wildshard team only: the team moves a shard to production. Invited builders stop at staging |
+| 6 | Upload | `wildshard upload` | Works for anyone (J540). The first time it asks for your email and mails you a link; open it and the upload carries on (step 5 of "Uploading"). It sends the one shard file in `out/` to staging and production together, and a new zone's first upload takes the nearest free cell on both grids (section 5). An email holds at most 3 zones |
+| 7 | Staging only | the same with `--channel staging` | For a version you want to walk before players see it: staging moves, production stays |
 | 8 | Share | `https://staging.wildshard.io/slug/my-shard` | Works: upload prints this link for each channel it moved. See section 5 |
 
 `check` is the one verb to run after every change: it runs `build`, `validate` and `prove` for you. The one separate
@@ -323,26 +322,23 @@ before every upload:
    engine's release at the SDK's engine pin (about 310 MB, kept in `~/.cache/wildshard/dev-client`), so no engine
    checkout is needed. Then `wildshard build out/<slug>` writes the prepared shard file. Done when
    prepare prints `{"slug":…,"programs":…}` and build prints the shard file line.
-5. **Account.** Set `WILDSHARD_API_URL=https://api.wildshard.io` (or pass `--server`). Upload needs only your
-   **account key**, which says whose shard it is: the first upload of a slug makes it yours, and nobody else's key can
-   upload to it. Make the account once with `wildshard account you@example.com`: it saves the key to
-   `~/.config/wildshard/sharddev-key` (only you can read it) and the API never shows it again, so keep that file. An
-   email that has an account already is refused (`account-exists`); a lost key needs an operator reset by the
-   Wildshard team. Uploading is open to the Wildshard team and to invited founding builders (J536): an account
-   the team has not invited is refused (`upload-not-invited`, with its account id), so ask for an invite on the
-   waitlist at https://wildshard.io, quoting that id. Invited builders upload to staging; production is the team's.
-   In CI, set `WILDSHARD_API_KEY` instead: it wins over the file. `wildshard whoami` says which key
-   upload will send and whose it is. `WILDSHARD_CREATOR_PRIVATE_KEY` is optional: when set, upload also signs the
-   bytes, and the server verifies that signature. Never commit either key. Done when `wildshard whoami` prints
-   `key wsk_…` and `account <your email>`.
+5. **Sign in.** Anyone may upload (J540). The first `wildshard upload` (or `wildshard login you@example.com`) asks
+   for your email, mails you a link with a short code, and prints the same code. Open the link (on this machine or
+   your phone) and the command carries on: it saves the sign-in to `~/.config/wildshard/sharddev-key` (only you can
+   read it) for every later upload, for 30 days. The first upload of a slug makes it yours, and nobody else can
+   upload to it. In CI, set `WILDSHARD_API_KEY` instead: it wins over the file. `wildshard whoami` says which
+   sign-in upload will send and whose it is. The API is `https://api.wildshard.io` unless `WILDSHARD_API_URL` or
+   `--server` names another. `WILDSHARD_CREATOR_PRIVATE_KEY` is optional: when set, upload also signs the bytes, and
+   the server verifies that signature. Never commit either. Done when `wildshard whoami` prints `account <your
+   email>`.
 6. **Upload,** with a version `X.Y.Z` higher than the last one uploaded (`0.0.1` the first time). Upload reads
    `version` from the repo's `package.json` (`new` writes `0.0.1`; raise it before each upload), or pass `--shard-version`:
 
 ```sh
-wildshard upload out/my-shard.shardfile --channel staging --shard-version 0.0.1
+wildshard upload
 ```
 
-Upload checks the shard file as the API will, checks the hero, signs, compresses and sends it, then prints the
+With no file named, upload sends the one `*.shardfile` in `out/`; name it when there are more. Upload checks the shard file as the API will, checks the hero, signs, compresses and sends it, then prints the
 version and what moved. Uploading the same bytes again sends nothing.
 
 With async upload, the command waits and reports `checked`, `cooking`,
@@ -1014,22 +1010,23 @@ guide names them and points at what prints them:
 
 ## 5. Channels and the grid
 
-**Channels (J301).** Every upload names one:
+**Channels (J301, J540).** An upload goes to one of these:
 
 | `--channel` | preview (`preview.wildshard.io`) | staging (`staging.wildshard.io`) | production (`play.wildshard.io`) |
 |---|---|---|---|
+| `prod` (the default) | moves | moves | moves |
 | `staging` | moves to this version | moves to this version | stays |
-| `prod` | moves | moves | moves |
 
-There is no default: upload without `--channel` refuses. Upload to staging: a new shard's first upload takes a cell
-there (below), so you can walk it beside the rest of the world. Production is the Wildshard team's (J536): an invited
-builder uploads to staging only, and the team moves a shard to production. The same bytes cannot go to staging and
-then to prod: production needs a new version, and a new version needs a new hero (J306).
+With no `--channel`, an upload is `prod`: it goes live on staging and production together (J540). Pass `--channel
+staging` to walk a version there before players see it. The same bytes cannot go to staging and then to prod:
+production needs a new version, and a new version needs a new hero (J306).
 
-**The grid.** The world is a grid of cells, one shard per cell, and players walk from cell to cell. It is 7×7 (x and z
-from -3 to 3), and the inner 5×5 is full. A brand-new slug's first staging upload takes the nearest free cell in the
-outer ring (J379), on preview and staging, once the API has checked it; a full grid is the only reason it gets none.
-Production's grid is the Wildshard team's to place. The team can delete any shard. `wildshard grid [--channel
+**The grid.** The world is a grid of cells, one shard per cell, and players walk from cell to cell. It is 7x7 (x and z
+from -3 to 3), and the inner 5x5 is full. A brand-new slug's first upload takes the nearest free cell in the outer
+ring (J379), the same cell on every grid it reaches where that cell is free, once the API has checked it; a full
+grid is the only reason it gets none. **An email holds at most 3 zones (J540):** a new upload of a zone you have
+already replaces it, and a fourth new zone is refused (`upload-zone-cap`); delete one to make room. The Wildshard
+team can take any zone down. `wildshard grid [--channel
 staging|prod|preview]` prints which cells are taken and which are free, from the public
 `GET /api/catalogue.json?channel=<channel>` (no key). An uploaded shard with no cell is recorded on its channels, but no
 player can reach it there yet.
@@ -1044,7 +1041,7 @@ player can reach it there yet.
 | `not placed (--no-place)` | You passed `--no-place` on the shard's first upload |
 | `grid left as it was (--no-place)` | You passed `--no-place` on a later upload: a cell the shard has stays, and is not added to a new channel |
 | `not placed: the grid step failed; run the same upload again to retry` | The upload counts; the same `wildshard upload` again places it |
-| `no new cell: grid placement is off on the API, or this is not the shard's first upload` | A production upload (only staging uploads take a cell), or the shard had an upload before and no cell |
+| `no new cell: grid placement is off on the API, or this is not the shard's first upload` | The shard had an upload before and no cell, or the API's placement is off |
 
 `wildshard upload --no-place` uploads without taking a cell, for a proof upload you will delete. Only a shard's
 first upload can take a cell, so a shard uploaded with `--no-place` never gets one from a later upload. A shard made
@@ -1525,7 +1522,7 @@ The path is not a shard file. Pass the one build wrote: `out/<slug>.shardfile`.
 
 #### upload-channel
 
-No `--channel`, or one that is not `staging` or `prod` (section 5).
+A `--channel` that is not `staging` or `prod` (section 5). Leave it out to upload to both.
 
 #### upload-credentials
 
@@ -1552,12 +1549,17 @@ Tracked files have uncommitted changes. Commit, then check and prepare again bef
 
 Upload could not find the sdk, engine or shard-format version to send. Install the project's packages.
 
-#### upload-not-invited
+#### upload-zone-cap
 
-The API takes uploads from the Wildshard team and from invited founding builders (J536). Either your account is not
-invited yet, and the message names its account id: ask for an invite on the waitlist at https://wildshard.io, quoting
-that id, then upload again once the team says yes. Or you are invited and sent `--channel prod`: production is the
-team's, so upload with `--channel staging`.
+An email holds at most 3 zones (J540), and this upload is a fourth new one. Upload a new version of a zone you
+have instead (it replaces that zone), or `wildshard delete <slug>` one of yours first. `wildshard whoami` counts
+your zones.
+
+#### upload-not-signed-in
+
+Anyone may upload once their email has signed in (J540). The API refused because this account key's email never
+signed in, or because your sign-in passed its 30 days. Run `wildshard login <email>` (or `wildshard upload` and type
+your email), open the link the mail carries, then upload again.
 
 #### upload-refused
 
@@ -1572,9 +1574,9 @@ The account key upload sends ("Uploading", step 5), `wildshard account` and `wil
 
 #### account-key-missing
 
-Upload found no account key: `WILDSHARD_API_KEY` is unset and `~/.config/wildshard/sharddev-key` is not there. It
-refuses before anything is sent, because the API refuses an upload with no key. Run `wildshard account <email>` once,
-or set `WILDSHARD_API_KEY`.
+Upload found no sign-in: `WILDSHARD_API_KEY` is unset, `~/.config/wildshard/sharddev-key` is not there, and no email
+was typed when upload asked for one. Run `wildshard login <email>` and open the mailed link, or set
+`WILDSHARD_API_KEY`.
 
 #### account-exists
 

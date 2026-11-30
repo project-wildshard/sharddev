@@ -210,7 +210,7 @@ test('whoami with no key names wildshard account', async (context: TestContext):
   )
   assert.match(
     result.stderr,
-    /\[account-key-missing\] fix: Run `wildshard account <email>`/u,
+    /\[account-key-missing\] fix: Run `wildshard login <email>`/u,
   )
 })
 

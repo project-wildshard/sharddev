@@ -138,7 +138,7 @@ test('a key the API does not know is refused at the ticket', async (context: Tes
   assert.deepEqual(run.server.state.puts, [])
 })
 
-test('no account key refuses, names wildshard account and makes no request', async (context: TestContext): Promise<void> => {
+test('no account key and no typed email refuses, names wildshard login and makes no request', async (context: TestContext): Promise<void> => {
   const run = await open(context)
 
   const result = await cliUpload(run, { HOME: await scratchHome(context) })
@@ -146,11 +146,11 @@ test('no account key refuses, names wildshard account and makes no request', asy
   assert.equal(result.status, 1, result.stderr)
   assert.match(
     result.stderr,
-    /^sharddev: upload needs an account key: run wildshard account <email>, or set WILDSHARD_API_KEY$/mu,
+    /^sharddev: not signed in: run wildshard login <email>, or set WILDSHARD_API_KEY$/mu,
   )
   assert.match(
     result.stderr,
-    /^ {2}\[account-key-missing\] fix: Run `wildshard account <email>` once.*\(GUIDE\.md#account-key-missing\)$/mu,
+    /^ {2}\[account-key-missing\] fix: Run `wildshard login <email>`.*\(GUIDE\.md#account-key-missing\)$/mu,
   )
   assert.equal(run.server.state.apiRequests.length, 0)
 })
