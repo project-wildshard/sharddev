@@ -6,3 +6,11 @@
 - Q53: Mossgate's lamp past the 16 brightest goes. Q54: CT1 lands now;
   CT2 and CT3 are written ahead against `plan/zsl` and land right after
   ZONE-SIZE-LIMITS lands it.
+- CT1: Mossgate authored 17 point lights. `sceneLook` keeps the 16
+  brightest; on a tie at intensity 3 the sort is stable, so brazier C's
+  bowl lamp (last authored) was the one dropped. It goes. The built
+  shardfile (with gameplay) hashes the same before and after,
+  0b624c0c..., so nothing on screen changes; that hash is a stronger
+  proof than a same-camera shot, since every lamp the engine draws comes
+  from that file. `lamps.test.ts` pins at most 16; a throwaway 17th lamp
+  turns it red and lists every lamp by part.

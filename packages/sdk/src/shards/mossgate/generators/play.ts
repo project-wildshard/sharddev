@@ -116,8 +116,9 @@ function braziers(world: ShardWorld): void {
     world.part(`flame-${letter.toLowerCase()}`, (part) => {
       flame(part, x, groundHeight(x, z) + 1.16, z, 1);
       glowPool(part, x, groundHeight(x, z), z, 1);
-      // MZ34: the bowl's own lamp, a look lamp naming this panel, so it lights the yard only while the fire burns
-      const lamp = new THREE.PointLight('#ff9a40', 3, 10); lamp.position.set(x, groundHeight(x, z) + 1.9, z); part.add(lamp);
+      // MZ34: the bowl's own lamp, a look lamp naming this panel, so it lights the yard only while the fire burns. A shard
+      // carries its 16 brightest lamps, and C's was the 17th, never drawn, so C's bowl has none (CLEAN-TEMPLATE CT1).
+      if (letter !== 'C') { const lamp = new THREE.PointLight('#ff9a40', 3, 10); lamp.position.set(x, groundHeight(x, z) + 1.9, z); part.add(lamp); }
       // its row twin by brazier A (world.ts `LAYOUT.ROW`, scale 0.92) and its rim brazier in the arena
       for (const [rx, rz, l] of LAYOUT.ROW) if (l === letter) flame(part, rx, groundHeight(rx, rz) + 1.09, rz, 0.92);
       const [ax, ay, az] = rimSeat(letter); flame(part, ax, ay, az, 0.8);
