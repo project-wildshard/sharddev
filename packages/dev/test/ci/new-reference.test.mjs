@@ -34,16 +34,6 @@ const gateSegments=[
  {id:'cross-gate',ticks:100,commands:[{kind:'player',moveX:0,moveZ:-1,yaw:0}]},
  {id:'settle',ticks:20,commands:[]},
 ];
-// The Template 1 pin (revision 2) keeps its own hut, door at z -9, on the spawn path: north into it, open, cross.
-const pinDoorSegments=[
- {id:'distant-door',ticks:1,commands:[{kind:'interact',id:'template.door.use'}]},
- {id:'approach',ticks:130,commands:[{kind:'player',moveX:0,moveZ:-1,yaw:0}]},
- {id:'open-door',ticks:1,commands:[{kind:'interact',id:'template.door.use'}]},
- {id:'door-status',ticks:2,commands:[]},
- {id:'cross-door',ticks:80,commands:[{kind:'player',moveX:0,moveZ:-1,yaw:0}]},
- {id:'settle',ticks:20,commands:[]},
-];
-const PIN_HUT_DOOR_Z=-9;
 function cli(args, success=true) {
  const done=spawnSync(process.execPath,[bin,...args],{cwd:app,encoding:'utf8',timeout:90_000,
   env:{...process.env,WILDSHARD_GEN_CACHE:join(root,'generation'),WILDSHARD_SHARDFILE_CACHE:join(root,'compiler')}});
@@ -156,44 +146,8 @@ test('the new author beats a grey blob with its sword on the tape and the quest 
  } finally {await worker.dispose();}
 });
 
-// SD-19, Ring 2: fetch and hash-check the complete public Template shardfile
-// named by engine main's shard pin since `ccdbd181` (catalogue number 4,
-// re-prepared on a default-set preview; OVERNIGHT 6s), then run the same
-// physical input journey on the pin's own layout: its door opens and is
-// crossed (the new author is Mossgate since TR-2, with a gate, not a door).
-// This is an immutable external product, not an engine test/source import.
-// Measured 12.96 s locally including the cold download and real worker.
-test('the engine Template 1 pin still opens and crosses its real door',{timeout:120_000},async()=>{
- const hash='c43e4f05e2a61959ddc8efaf3889b5e3ad50c2e07aaea2e68c16afe796edd2ec';
- let bytes;
- for(const url of [`https://github.com/project-wildshard/engine/releases/download/pins/${hash}.tar`,`https://api.wildshard.io/api/shardfiles/${hash}`]){
-  const response=await fetch(url,{signal:AbortSignal.timeout(20_000)}).catch(()=>undefined);
-  if(response?.ok!==true)continue;
-  bytes=new Uint8Array(await response.arrayBuffer());
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,'A mirror must serve the exact pin');break;
- }
- assert.ok(bytes,'The mirror or API must hold the immutable engine pin');
- const tar=join(root,'engine-template.tar'),folder=join(root,'engine-template');
- writeFileSync(tar,bytes);mkdirSync(folder);
- const extracted=spawnSync('tar',['-xf',tar,'-C',folder],{encoding:'utf8',timeout:10_000});
- assert.ifError(extracted.error);assert.equal(extracted.status,0,extracted.stderr);
- const {loadHeadlessFolder}=await import('@wildshard/engine/host/headlessFolder');
- const {HeadlessSimulation}=await import('@wildshard/engine/host/headless');
- const {folderHeadlessSections}=await import('@wildshard/engine/host/headlessSections');
- const {outputDescriptor}=await import('@wildshard/engine/game/shardfile/outputDescriptor');
- const product=await loadHeadlessFolder(folder),shard=product.shardfile,descriptor=outputDescriptor(shard);
- assert.equal(shard.identity.slug,'template');assert.equal(shard.identity.saveRevision,2);
- const assets=new Map(descriptor.index.files.map(file=>[file.commons===true?`commons:${file.hash}`:file.hash,readFileSync(join(folder,file.path))]));
- const world=await HeadlessSimulation.create(shard,assets,undefined,{deadline:'advisory',sections:folderHeadlessSections(product)});
- try{
-  const observations=[];
-  for(const segment of pinDoorSegments){const part=await world.verbTapePart({version:1,observe:[],segments:[segment]});observations.push(...part.report.observations);}
-  assert.ok(!observations[0].flags.includes('template.door-open'),'A distant use must not open the pinned door');
-  assert.ok(observations.at(-1).flags.includes('template.door-open'),'The pinned door must open from its step');
-  assert.ok(observations.at(-1).position[2]<PIN_HUT_DOOR_Z-1.5,`The pinned door must let the player in: ${observations.at(-1).position[2]}`);
-  console.log(`engine Template 1 pin ${hash}: ${bytes.length} bytes; actual door journey opens and crosses`);
- }finally{await world.dispose();}
-});
+// J507: the engine Template 1 pin (a stored copy of the retired Template at format 0.1, which the format no longer
+// reads) is no longer replayed; the default new reference above proves the real gate, open and crossed.
 
 // Ring 2: cold q11 part encoding and a complete procedural product cannot
 // fit a quick case. This is a real cook, with its own encoder and workers.

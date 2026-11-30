@@ -13,7 +13,9 @@ import { installWildshard } from '../../src/test/helpers/install.ts';
 function observation() {
   const probe = window.__wildshard, game = probe?.world?.game, state = probe?.state();
   const gl = game?.renderer.getContext(), debug = gl?.getExtension('WEBGL_debug_renderer_info');
-  return { slug: probe?.shard?.slug, state: state?.appState, frame: probe?.app.clock.frame,
+  // engine T2E-1b: a dev page is a grid page whose own level is the shell (`platform.grid`); the author's shard is the
+  // area the player stands in, so the probe's area names it (a one-shard page's area is its shard)
+  return { slug: probe?.area?.()?.slug ?? probe?.shard?.slug, state: state?.appState, frame: probe?.app.clock.frame,
     drawn: game?.renderer.info.render.frame, player: state?.player,
     renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER),
     entered: probe?.world?.hud.entered, paused: probe?.world?.hud.paused,
