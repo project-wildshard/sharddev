@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.10 (2026-11-30)
+
+- A fresh template from npm create now passes wildshard check with no output, so a new zone starts clean.
+- Zones share textures and report merge counts, so a zone's size is easier to read and keep under its limits.
+- The sdk is built on engine 0.1.107, the version now live in production.
+
 ## v0.9.9 (2026-11-30)
 
 - wildshard upload from a zone folder a repo ignores now uploads with that zone's own repo, not the outer repo's commit.
