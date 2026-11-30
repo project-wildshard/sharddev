@@ -58,9 +58,9 @@ export const boxGeo = new THREE.BoxGeometry(1, 1, 1), hidden = new THREE.MeshBas
 export function kit(part: THREE.Group, seed: number, M: Materials, tex: Textures) {
   const rand = T.rng(seed);
   const R = (a: number, b: number): number => a + (b - a) * rand();
-  const blockGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.07);
+  const blockGeo = new RoundedBoxGeometry(1, 1, 1, 1, 0.07);
   const capGeo = (() => {
-    const g = new RoundedBoxGeometry(1, 1, 1, 7, 0.38);
+    const g = new RoundedBoxGeometry(1, 1, 1, 3, 0.38);
     const p = g.attributes.position;
     if (p === undefined) return g;
     const c = new Float32Array(p.count * 3);

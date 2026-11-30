@@ -198,7 +198,7 @@ export function hut(part: THREE.Group, M: Materials, tex: Textures): void {
   }
   // roof: thick overlapping mossy shingles, deep overhang, a fat moss ridge and drapes off the eaves
   const over = 0.6, pitch = Math.atan2(RH, half), slopeLen = (half + over) / Math.cos(pitch);
-  const shGeo = new RoundedBoxGeometry(0.56, 0.2, 0.7, 2, 0.07);
+  const shGeo = new RoundedBoxGeometry(0.56, 0.2, 0.7, 1, 0.07);
   const shingles: { x: number; y: number; z: number; side: number }[] = [];
   for (const sd of [-1, 1]) {
     const rowsN = 7;
