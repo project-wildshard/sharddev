@@ -106,7 +106,7 @@ const VERBS: Readonly<Record<string, string>> = {
                        the shard file (a draft is refused before anything is sent), compress it
                        (Brotli level <n>, default ${LEVEL}) and upload it with your sign-in. The
                        channel defaults to prod: staging and production
-                       together (J540); staging moves preview and staging
+                       together; staging moves preview and staging
                        only. Not signed in yet, it asks for your email and
                        carries on once the mailed link is opened (login).
                        Sends the shard source version (default: its
@@ -136,7 +136,7 @@ const VERBS: Readonly<Record<string, string>> = {
                        VERCEL_AUTOMATION_BYPASS_SECRET for a protected
                        preview`,
   login: `login [email] [--server <url>]
-                       Sign in with your email (anyone may upload, J540):
+                       Sign in with your email (anyone may upload):
                        the API mails a link and a code, this prints the
                        code, and opening the link signs this machine in
                        for 30 days, saved to ~/.config/wildshard/

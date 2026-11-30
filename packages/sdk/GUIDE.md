@@ -8,7 +8,7 @@
 
 This guide is for people and agents making a Wildshard shard. Read sections 1 and 2 first; use the rest when you need
 it. Facts that change with every release (each budget's number, each command's flags) are not copied here: each one
-names the command or page that prints it. Only limits a decision fixed, such as the audio budget (J303), are written in.
+names the command or page that prints it. Only limits a decision fixed, such as the audio budget, are written in.
 
 **Words.** A **shard source** is your folder: data, generators, scripts and assets. **Build** turns the shard source
 into a **shard file** (`<slug>.shardfile`), the one file you upload. **Bake** is the part of build that turns parts of
@@ -68,7 +68,7 @@ repo's one `src/shards/<slug>/`).
 | 3 | Check | `wildshard check .` | Works: lint, build, validate, prove and the report card, one verdict |
 | 4 | Hero | `wildshard hero . --base <url>` | Works, with `wildshard dev .` running: `<url>` is the one it prints. `wildshard upload` captures it for you when it needs one. See "The hero" below |
 | 5 | Prepare | `wildshard prepare out/my-shard`, then `wildshard build out/my-shard` | `wildshard upload` runs both for you. The first run fetches engine's preparation client once. See "Uploading" below |
-| 6 | Upload | `wildshard upload` | Works for anyone (J540). With no file named it makes the shard file first: steps 1 to 4 of "Uploading" (the hero when it needs one, check, commit, prepare and build), about 2 minutes. The first time it asks for your email and mails you a link; open it and the upload carries on (step 5 of "Uploading"). It sends the one shard file in `out/` to staging and production together, and a new zone's first upload takes the nearest free cell on both grids (section 5). An email holds at most 3 zones |
+| 6 | Upload | `wildshard upload` | Works for anyone. With no file named it makes the shard file first: steps 1 to 4 of "Uploading" (the hero when it needs one, check, commit, prepare and build), about 2 minutes. The first time it asks for your email and mails you a link; open it and the upload carries on (step 5 of "Uploading"). It sends the one shard file in `out/` to staging and production together, and a new zone's first upload takes the nearest free cell on both grids (section 5). An email holds at most 3 zones |
 | 7 | Staging only | the same with `--channel staging` | For a version you want to walk before players see it: staging moves, production stays |
 | 8 | Share | `https://staging.wildshard.io/slug/my-shard` | Works: upload prints this link for each channel it moved. See section 5 |
 
@@ -313,7 +313,7 @@ wrote (a project with no git yet gets `git init` and its first commit), then run
 first, running nothing, when the repo has uncommitted changes to tracked files. After you edit an uploaded zone, it
 raises the version too (step 6). Name a shard file to send one you made yourself. By hand, the steps are:
 
-1. **Hero.** A new version needs a new hero (J306). After your last change to the world, capture one
+1. **Hero.** A new version needs a new hero. After your last change to the world, capture one
    (`wildshard hero . --base <url>`, "The hero" above). Done when `hero.json` and the three card images are rewritten.
 2. **Check.** `wildshard check .` builds the shard file. It is a **draft** (`sdk: "0.2"`): check prints a
    `shardfile-draft` warning, and upload and the API refuse a draft. After a new hero, check also records the built
@@ -326,7 +326,7 @@ raises the version too (step 6). Name a shard file to send one you made yourself
    engine's release at the SDK's engine pin (about 310 MB, kept in `~/.cache/wildshard/dev-client`), so no engine
    checkout is needed. Then `wildshard build out/<slug>` writes the prepared shard file. Done when
    prepare prints `{"slug":…,"programs":…}` and build prints the shard file line.
-5. **Sign in.** Anyone may upload (J540). The first `wildshard upload` (or `wildshard login you@example.com`) asks
+5. **Sign in.** Anyone may upload. The first `wildshard upload` (or `wildshard login you@example.com`) asks
    for your email, mails you a link with a short code, and prints the same code. Open the link (on this machine or
    your phone) and the command carries on: it saves the sign-in to `~/.config/wildshard/sharddev-key` (only you can
    read it) for every later upload, for 30 days. The first upload of a slug makes it yours, and nobody else can
@@ -397,7 +397,7 @@ A project made by `wildshard new` is a repo with one shard source at `src/`. Ins
 |---|---|---|
 | `shard.config.ts` | The build entry: exports `generate` (default) and `buildOptions`. Build runs it | No: its output does |
 | `data/` | JSON rows: identity (`data/identity.json`: slug, name, author, revision, seed), card, layout, creatures, items, quests, text, audio, look, budgets (`data/budgets.json`) | As baked sections, never as code |
-| `generators/` | TypeScript that runs at build time (any Node package, J319). In the Template, `scene.ts` is the world as a three.js scene module (its parts are what `wildshard watch` swaps) and `generate.ts` puts the gameplay rows over it | No: what they produce does |
+| `generators/` | TypeScript that runs at build time (any Node package). In the Template, `scene.ts` is the world as a three.js scene module (its parts are what `wildshard watch` swaps) and `generate.ts` puts the gameplay rows over it | No: what they produce does |
 | `sources/` | Programs that made a committed asset (the Template's Warden skin); build never runs them | No: the asset does |
 | `behaviour/` | AssemblyScript (`.as`) scripts and `hooks.json`. Build compiles them to Wasm | The compiled Wasm |
 | `assets/` | Source assets, named by their SHA-256 | The ones the shard uses, by hash |
@@ -436,7 +436,7 @@ build supplies: `shared(i)` and `player(i)` read state fields in their declared 
 `export { abi_version, init, in_ptr, in_cap, out_ptr, out_cap, out_count } from './wildshard';`. The Template's
 `behaviour/door.as` is the example. A script with its own addresses still builds.
 
-**Repo layout (J317).** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
+**Repo layout.** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
 `src/data/`, ...); a repo with several keeps `src/shards/<slug>/`. Commands take the repo (`.`) and find the shard
 source at `src/`, or at the one `src/shards/<slug>/` a repo holds; in a repo with several, name the shard source
 (`src/shards/<slug>`). The slug is `data/card.json`'s, whatever the repo folder is called. A `src/` source builds
@@ -444,7 +444,7 @@ into the repo's `out/`; a `src/shards/<slug>/` source into its own folder's. Eit
 its own `static/` (sdk 0.5.0: no repo `public/`). SA24 moves the existing
 single-shard repos to `src/`.
 
-**Blender makes models, not shards (J341).** A shard is TypeScript three.js scene source: `shard.config.ts`, its
+**Blender makes models, not shards.** A shard is TypeScript three.js scene source: `shard.config.ts`, its
 `generators/` and `data/`. Blender makes the `.glb` models that code loads; export them into `assets/`. The old
 hand-written template (`new --template blender`, a shard file folder held by hand) is retired, and `new` refuses it.
 A repo started that way before still checks and uploads: `wildshard check .` packs and validates its `src/` folder as
@@ -481,7 +481,7 @@ scripts) and [`PLATFORM-FILE-FAMILIES.md`](https://github.com/project-wildshard/
 ## 2b. A scene shard
 
 A shard can also be one three.js scene, written in TypeScript: `wildshard new my-shard` makes one (Mossgate Hollow,
-under your slug; J434 made it the starter). It is the same shard format as section 2; only the source is shorter. It needs no
+under your slug, the starter). It is the same shard format as section 2; only the source is shorter. It needs no
 `data/card.json` and no `data/` rows: `defineShard` takes the slug and name, the scene builds the world, and build
 writes the rest. `wildshard check .` builds it, `wildshard watch .` shows each saved edit in a running page, and
 `wildshard synth` is not for it (synth takes the older scene form only).
@@ -559,7 +559,7 @@ side, as `h = lerp(h, 0, smooth(186, 197, r) * (1 - smooth(9, 18, Math.min(Math.
 | `world.vehicle(kind, build, { speed, ... })`, `world.dock(id, object, { kind, per?, respawn? })` | A vehicle kind players get into, drive and leave, and where one stands (format `world/vehicles`); see *Vehicles* below. `world.part`'s old `vehicle` option is refused |
 | `world.pickup(id, at, { label, radius, item: { id: 'tool.<name>', name, colour?, intensity?, fuelSeconds? }, flag? })` | A lantern on a stand: using its prompt puts the tool in the player's kit lit and full, and raises `flag`; a later use refills it. The sdk writes the tool, the take and the fields that show its light. Two pickups may hand over one tool (same options). Needs an engine with SHARD-SOURCE SS-GF1a1a |
 | `world.detail(id, instancedMesh, { cell, radius })` | Grass and small clutter the engine scatters near the camera |
-| `world.music({ day, night?, boss? })`, `world.ambience({ winds })` | The shard's score from the engine's own piano slots (`title`, `island`, `pine`; no audio bytes, J304), by day, by night and while a boss fights, and a synth wind bed; either ends the scene's default silence, so quest steps are heard (format `audio`) |
+| `world.music({ day, night?, boss? })`, `world.ambience({ winds })` | The shard's score from the engine's own piano slots (`title`, `island`, `pine`; no audio bytes), by day, by night and while a boss fights, and a synth wind bed; either ends the scene's default silence, so quest steps are heard (format `audio`) |
 | `world.spawnAt(id, object, { species, variant, brain, strike, seed, scale, rank?, count?, when? })` | A creature spawn row (`creatures.spawns`) at `object`'s world position, facing its +z; a boss is a spawn its encounter names by `id` |
 | `world.creature(id, group, { species, size, scale?, skeleton?, volumes?, lock?, hits?, clips?, loops, material, materials?, family?, sockets?, attackSpan?, strikes? })` | A whole creature from a `Group` of named bone nodes built outside `world.scene`: its skinned GLB rig (each mesh rides its nearest bone, `clips` kept; one skinned mesh, a primitive per material, at most 8 materials), its skin in the library, the species row `id` and look `<id>.look`, and `strikes`, the strike rows its abilities name; 64 bones at most, at most 32 `sockets` (default every bone). Place it with `world.spawnAt(…, { species: id, … })`. The build also writes its phone mesh (half the vertices within 1% of its radius; the shard file option `creaturePhone` tunes it, `false` skips it), which the phone tier draws from the same clips; `wildshard content` lists its bones and both triangle counts |
 
@@ -995,7 +995,7 @@ guide names them and points at what prints them:
 | Script CPU and fuel | Time and instructions per tick of your Wasm scripts | `check` (report), from a headless run | The report step; SCRIPT-ABI.md |
 | Frame targets | fps and per-system milliseconds per device | The running game reports against them; `check` does not | Your `data/budgets.json` |
 | Server | Tick time, memory, entities, commands per tick | `validate` | `shard.json` `admission.serverBudget`; RUNTIME-CONTRACT §6 |
-| Audio | Your shard's own recordings: green to 6 MB, amber 6 to 10 MB, red over 10 MB (J303) | `build` and `upload` | `check` prints "audio green: ... MB"; shard-format `docs/audio.md` |
+| Audio | Your shard's own recordings: green to 6 MB, amber 6 to 10 MB, red over 10 MB | `build` and `upload` | `check` prints "audio green: ... MB"; shard-format `docs/audio.md` |
 | File limits | Sizes and counts: source bytes, files, ids, text, Wasm modules | `validate`, `upload` | RUNTIME-CONTRACT §7 |
 
 `wildshard check . --json` is the one place to read them for your shard: the `report` step's `note` and each refusal's
@@ -1017,21 +1017,21 @@ guide names them and points at what prints them:
 
 ## 5. Channels and the grid
 
-**Channels (J301, J540).** An upload goes to one of these:
+**Channels.** An upload goes to one of these:
 
 | `--channel` | preview (`preview.wildshard.io`) | staging (`staging.wildshard.io`) | production (`play.wildshard.io`) |
 |---|---|---|---|
 | `prod` (the default) | moves | moves | moves |
 | `staging` | moves to this version | moves to this version | stays |
 
-With no `--channel`, an upload is `prod`: it goes live on staging and production together (J540). Pass `--channel
+With no `--channel`, an upload is `prod`: it goes live on staging and production together. Pass `--channel
 staging` to walk a version there before players see it. The same bytes cannot go to staging and then to prod:
-production needs a new version, and a new version needs a new hero (J306).
+production needs a new version, and a new version needs a new hero.
 
 **The grid.** The world is a grid of cells, one shard per cell, and players walk from cell to cell. It is 7x7 (x and z
 from -3 to 3), and the inner 5x5 is full. A brand-new slug's first upload takes the nearest free cell in the outer
-ring (J379), the same cell on every grid it reaches where that cell is free, once the API has checked it; a full
-grid is the only reason it gets none. **An email holds at most 3 zones (J540):** a new upload of a zone you have
+ring, the same cell on every grid it reaches where that cell is free, once the API has checked it; a full
+grid is the only reason it gets none. **An email holds at most 3 zones:** a new upload of a zone you have
 already replaces it, and a fourth new zone is refused (`upload-zone-cap`); delete one to make room. The Wildshard
 team can take any zone down. `wildshard grid [--channel
 staging|prod|preview]` prints which cells are taken and which are free, from the public
@@ -1054,7 +1054,7 @@ player can reach it there yet.
 first upload can take a cell, so a shard uploaded with `--no-place` never gets one from a later upload. A shard made
 only to prove tooling (a `wildshard new` scaffold or a publish check) takes a `proof-<name>` slug: the API never
 gives a `proof-*` slug a cell, whatever upload sends, so a proof cannot land on the player grid; delete it when its proof
-is done (J453). Each link is the shard's share page (below).
+is done. Each link is the shard's share page (below).
 
 **The share link (SA36, SA37).** `https://staging.wildshard.io/slug/<slug>`, and the same path on
 `preview.wildshard.io` and `play.wildshard.io` (production), opens the game at your shard, and its link preview shows
@@ -1079,7 +1079,7 @@ the rule is chosen by that code, and each heading below that one names lists its
 
 #### three-version
 
-`three` is a peer of the sdk, pinned exact (J317): every `wildshard` run first checks that the `three` the sdk would
+`three` is a peer of the sdk, pinned exact: every `wildshard` run first checks that the `three` the sdk would
 import is the version it pins, and refuses naming both before anything else runs. Install that version:
 `pnpm add three@<version> --save-exact`. `wildshard --version` prints the chain the sdk pins, `three` included.
 
@@ -1115,7 +1115,7 @@ an existing folder.
 
 `--template` names `scene` (Mossgate Hollow as one three.js scene module, the default: `src/generators/world.ts` builds
 the whole world, and `wildshard watch .` draws each save in a running page). Any other name refuses before `new` writes
-anything. `--template sdk` is retired (J434: the legacy Template is gone) and `--template blender` too (J341): a shard is
+anything. `--template sdk` is retired (the legacy Template is gone) and `--template blender` too: a shard is
 TypeScript three.js scene source, and Blender makes the `.glb` models it loads (section 2). Leave the flag out or pass
 `--template scene`.
 
@@ -1272,7 +1272,7 @@ Each size class has a decoded-bytes mark per creature, mostly its textures: tiny
 
 #### carried-ktx2
 
-A shardfile carries images only (J525): a texture is a PNG or JPEG, and a GLB holds `image/png` or `image/jpeg`.
+A shardfile carries images only: a texture is a PNG or JPEG, and a GLB holds `image/png` or `image/jpeg`.
 The engine makes the KTX2 for each tier from those images. An upload that carries a KTX2 blob or a `.ktx2` path is refused;
 carry the image the KTX2 was made from instead.
 
@@ -1397,7 +1397,7 @@ prepare again ("Uploading", steps 3 and 4).
 
 #### hero-unchanged
 
-Upload only: this new version's hero is the same as the previous version's (J306: a new version needs a new hero).
+Upload only: this new version's hero is the same as the previous version's (a new version needs a new hero).
 Capture a new hero, build, prepare and upload again.
 
 #### hero-missing
@@ -1558,13 +1558,13 @@ Upload could not find the sdk, engine or shard-format version to send. Install t
 
 #### upload-zone-cap
 
-An email holds at most 3 zones (J540), and this upload is a fourth new one. Upload a new version of a zone you
+An email holds at most 3 zones, and this upload is a fourth new one. Upload a new version of a zone you
 have instead (it replaces that zone), or `wildshard delete <slug>` one of yours first. `wildshard whoami` counts
 your zones.
 
 #### upload-not-signed-in
 
-Anyone may upload once their email has signed in (J540). The API refused because this account key's email never
+Anyone may upload once their email has signed in. The API refused because this account key's email never
 signed in, or because your sign-in passed its 30 days. Run `wildshard login <email>` (or `wildshard upload` and type
 your email), open the link the mail carries, then upload again.
 
@@ -1659,7 +1659,7 @@ A lint rule that is not Wildshard's own (oxlint's built-in rules). Its own help 
 
 #### lint-generator-imports
 
-An import the rule denies. In `generators/` any npm package, valibot, shard-format and `node:*` are fine (J319); the
+An import the rule denies. In `generators/` any npm package, valibot, shard-format and `node:*` are fine; the
 rule denies engine, sdk paths outside its exports, another shard's source and a second copy of `three`. In `data/` and
 `shard.config.ts` only `three`, valibot, shard-format, the sdk and Node built-ins are allowed.
 
@@ -1823,7 +1823,7 @@ Import the sdk's own export; do not alias a game or engine binding.
 
 #### lint-shard-engine-imports
 
-Shard source imports `@wildshard/sdk`, never engine internals (J158).
+Shard source imports `@wildshard/sdk`, never engine internals.
 
 #### lint-shard-game-imports
 

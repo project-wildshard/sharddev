@@ -37,7 +37,7 @@ type MusicRows = NonNullable<AudioRows['music']>;
 /** The score `world.music` declares: the day slot its base; the boss scene first, then night, then day. */
 export function musicRows(slug: string, options: MusicOptions): MusicRows {
   const { day, night, boss, own = false } = options;
-  for (const slot of [day, night, boss]) if (slot !== undefined && !SLOTS.includes(slot)) throw new SceneRefusalError('music', `music slot ${String(slot)} is not one of the engine's piano slots`, `Name one of ${SLOTS.join(', ')} (J304: the engine plays one style)`);
+  for (const slot of [day, night, boss]) if (slot !== undefined && !SLOTS.includes(slot)) throw new SceneRefusalError('music', `music slot ${String(slot)} is not one of the engine's piano slots`, `Name one of ${SLOTS.join(', ')} (the engine plays one style)`);
   const when = (scene: string): MusicRows['selection'][number]['when'] => [{ field: 'scene', op: 'equals', value: scene }];
   const selection: MusicRows['selection'] = [
     ...(boss === undefined ? [] : [{ slots: [boss], when: when('boss') }]),

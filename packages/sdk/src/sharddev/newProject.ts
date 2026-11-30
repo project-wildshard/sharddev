@@ -51,8 +51,8 @@ export const SHARD_SOURCE_FOLDER = 'src';
 
 /** The template named by `--template`, or a refusal, thrown before anything is written. */
 export function templateNamed(name: string): TemplateName {
-  if (name === 'blender') throw new Error('new: --template blender is retired (J341): a shard is TypeScript three.js scene source, and Blender makes the .glb models that code loads; leave out --template. Repos made with it still check and upload');
-  if (name === 'sdk') throw new Error('new: --template sdk is retired (J434): the legacy Template is gone; leave out --template for Mossgate Hollow, a three.js scene module. Repos made with it still check and upload');
+  if (name === 'blender') throw new Error('new: --template blender is retired: a shard is TypeScript three.js scene source, and Blender makes the .glb models that code loads; leave out --template. Repos made with it still check and upload');
+  if (name === 'sdk') throw new Error('new: --template sdk is retired: the legacy Template is gone; leave out --template for Mossgate Hollow, a three.js scene module. Repos made with it still check and upload');
   const found = TEMPLATES.find(template => template === name);
   if (found === undefined) throw new Error(`new: unknown template ${name}: leave out --template, or pass --template scene`);
   return found;

@@ -134,7 +134,7 @@ type Judged = Readonly<{
 // J505 (Jake, 2026-11-23 ~20:40 Cancún: "make it a permanent fix"): a publish runner's build must leave git clean
 // (publish.yml: "the build changed tracked files"), and twice on 11-23 a stamp the cut wrote into src/hero.json stopped
 // Driftwood's publish. Under GitHub Actions the cut judges the hero exactly as before but writes no stamp.
-const NO_WRITES = 'a publish runner writes no tracked file (J505)'
+const NO_WRITES = 'a publish runner writes no tracked file'
 
 /** Whether the cut may write the hero stamp: everywhere but a GitHub Actions runner. */
 function stampWrites(

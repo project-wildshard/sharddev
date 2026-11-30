@@ -28,6 +28,6 @@ test('another three copy\'s lit material bakes lit, and a texture on either is r
   const json = glbJson(staticGlb([{ geometry: new BoxGeometry(), material: lit }], 'foreign'));
   expect(json.materials[0]?.pbrMetallicRoughness).toMatchObject({ metallicFactor: 0.2, roughnessFactor: 0.4 });
   const mapped = new MeshBasicMaterial({ map: new Texture() }), normal = foreign(new MeshStandardMaterial({ normalMap: new Texture() }));
-  expect(() => staticGlb([{ geometry: new BoxGeometry(), material: mapped }])).toThrow('GLB textures must be separate image declarations: a shardfile carries images and the cook encodes them (J525)');
-  expect(() => staticGlb([{ geometry: new BoxGeometry(), material: normal }])).toThrow('(J525)');
+  expect(() => staticGlb([{ geometry: new BoxGeometry(), material: mapped }])).toThrow('GLB textures must be separate image declarations: a shardfile carries images and the cook encodes them');
+  expect(() => staticGlb([{ geometry: new BoxGeometry(), material: normal }])).toThrow(/the cook encodes th(?:em|ose)/u);
 });

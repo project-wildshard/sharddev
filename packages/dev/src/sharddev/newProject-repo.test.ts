@@ -88,7 +88,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
   it('--template sdk is retired (J434): it refuses before writing and points at Mossgate Hollow', async () => {
     const repo = resolve(scratch, 'retired-sdk');
     for (const flags of [['--template', 'sdk'], ['--template=sdk']]) {
-      await expect(runCli(['new', repo, 'old-template', ...flags])).rejects.toThrow(/^new: --template sdk is retired \(J434\): the legacy Template is gone; leave out --template for Mossgate Hollow/u);
+      await expect(runCli(['new', repo, 'old-template', ...flags])).rejects.toThrow(/^new: --template sdk is retired: the legacy Template is gone; leave out --template for Mossgate Hollow/u);
       expect(existsSync(repo)).toBe(false);
     }
   });
@@ -96,12 +96,12 @@ describe('wildshard new writes a shard repo (SA16)', () => {
   it('--template blender is retired (SS5, J341): it refuses before writing and points at scene source', async () => {
     const repo = resolve(scratch, 'retired');
     for (const flags of [['--template', 'blender'], ['--template=blender']]) {
-      await expect(runCli(['new', repo, 'clay-hall', ...flags])).rejects.toThrow(/^new: --template blender is retired \(J341\): a shard is TypeScript three\.js scene source, and Blender makes the \.glb models that code loads/u);
+      await expect(runCli(['new', repo, 'clay-hall', ...flags])).rejects.toThrow(/^new: --template blender is retired: a shard is TypeScript three\.js scene source, and Blender makes the \.glb models that code loads/u);
       expect(existsSync(repo)).toBe(false);
     }
     // The refusal reads as new-template, whose fix names scene source.
     const rule = REFUSAL_RULES.find(row => row.id === 'new-template');
-    expect(rule?.match?.test('new: --template blender is retired (J341)')).toBe(true);
+    expect(rule?.match?.test('new: --template blender is retired: a shard')).toBe(true);
     expect(rule?.fix).toMatch(/scene source/u);
   });
 

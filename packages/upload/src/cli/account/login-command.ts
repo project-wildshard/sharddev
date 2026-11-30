@@ -68,7 +68,7 @@ async function runLogin(args: CliArgs, target: LoginTarget): Promise<number> {
 /** Upload with no saved key or sign-in: ask the email and sign in, or say why not. */
 async function signInToUpload(target: LoginTarget): Promise<string | Error> {
   reportLine(
-    'upload: sign in first. Type your email and we mail you a link (anyone may upload, J540).',
+    'upload: sign in first. Type your email and we mail you a link (anyone may upload).',
   )
   const email = await askEmail()
   if (email === undefined) {

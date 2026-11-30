@@ -160,7 +160,7 @@ function farWithinCaps(far: FarRow, caps: FarCaps = CONTENT_CAPS.far): boolean {
 }
 /** J509: a far over the resident cap keeps its impostor; say so, never drop it. */
 function warnFarResident(far: FarRow, caps: FarCaps): void {
-  if (far.decoded + far.gpu > caps.resident) console.warn(`far over the resident target: ${far.decoded + far.gpu} B resident (target ${caps.resident}); the impostor stays (J509: the look decides)`);
+  if (far.decoded + far.gpu > caps.resident) console.warn(`far over the resident target: ${far.decoded + far.gpu} B resident (target ${caps.resident}); the impostor stays (the look decides)`);
 }
 /** The far GLB, its impostor, and the far row with the impostor (`far`) and without it (`meshOnly`). */
 async function farRows(grid: PlaceholderGrid, look: PlaceholderLook, parts: readonly PlaceholderPart[], lean?: PlaceholderLean) {

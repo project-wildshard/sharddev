@@ -247,7 +247,7 @@ export function staticGlb(primitives: readonly GlbPrimitive[], name = 'baked'): 
     return { position, rotation, scale };
   };
   for (const { geometry, material, instances, exactInstances, instanceColours, castShadow = true, customAttributes = {}, name: nodeName = name, transform, compactIndex, nativeAttributes, nativeOnce, extras, pose, quantizedChannels, meshoptReady } of primitives) {
-    if (hasTexture(material)) throw new Error('GLB textures must be separate image declarations: a shardfile carries images and the cook encodes them (J525)');
+    if (hasTexture(material)) throw new Error('GLB textures must be separate image declarations: a shardfile carries images and the cook encodes them');
     if (!geometry.hasAttribute('position')) throw new Error('Missing GLB positions');
     const p = geometry.getAttribute('position'); if ( p.count > 400_000) throw new Error('Unsupported GLB geometry');
     const packedPosition = meshoptReady === true && p instanceof BufferAttribute && p.array instanceof Int16Array && !p.normalized;

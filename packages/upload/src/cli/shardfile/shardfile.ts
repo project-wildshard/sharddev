@@ -123,7 +123,7 @@ async function tarOf(dir: string, source: string): Promise<Tarball> {
 function reportOverCap(options: ShardfileOptions, bytes: number): void {
   if (bytes > SERVER_CAP_BYTES) {
     options.report(
-      `warning: ${mb(bytes)} is over api-server's ${mb(SERVER_CAP_BYTES)} cap (its D34)`,
+      `warning: ${mb(bytes)} is over api-server's ${mb(SERVER_CAP_BYTES)} cap`,
     )
   }
 }

@@ -67,7 +67,7 @@ export class StaticMaterialCatalogue {
           || (map.minFilter !== null && ![9728, 9729, 9984, 9985, 9986, 9987].includes(map.minFilter)) || (map.magFilter !== null && ![9728, 9729].includes(map.magFilter))
           || !Number.isInteger(map.anisotropy ?? 1) || (map.anisotropy ?? 1) < 1 || (map.anisotropy ?? 1) > 16) throw new Error('Unsupported static texture sampler');
         const bytes = resolve(structuredClone(map), colourSlot(slot) ? 'srgb' : 'linear'), image = parseImageAsset(bytes);
-        if (image.mime === 'image/webp') throw new Error('Static texture must be a PNG or JPEG: the cook encodes those (J525)');
+        if (image.mime === 'image/webp') throw new Error('Static texture must be a PNG or JPEG: the cook encodes those');
         if ((map.width !== undefined && image.width !== map.width) || (map.height !== undefined && image.height !== map.height)) throw new Error('Static atlas extent changed; cropping/repacking requires an explicit UV adapter');
         const file = hashImmutableBytes(bytes), sampler = { file, wrapS: wrap(map.wrapS), wrapT: wrap(map.wrapT), minFilter: minFilter(map.minFilter), magFilter: magFilter(map.magFilter), anisotropy: map.anisotropy ?? 1 };
         // one image, one sampler: the cook gives an image two slots read the strictest role (colour over normal over data)
