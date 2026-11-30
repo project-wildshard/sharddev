@@ -95,6 +95,40 @@ async function runStep(
   return await runNode(steps, [steps.bin, ...args])
 }
 
+// ONBOARDING ON3 (b): check's verdict warns that the shard file is an
+// unprepared draft and says to prepare it, but upload runs prepare right
+// after check, so upload's own check step drops that warning and its fix
+// line. Every other line passes through unchanged.
+const DRAFT_WARNING = /^ {2}\w+: warning: \S+ is an unprepared draft \(/u
+const DRAFT_FIX = /^ {4}\[shardfile-draft\] fix: /u
+
+/** Whether each line of check's output reaches the builder: not the draft warning, nor the fix line after it. */
+function draftFilter(): (line: string) => boolean {
+  let dropped = false
+  return (line: string): boolean => {
+    const after = dropped
+    dropped = DRAFT_WARNING.test(line)
+    return !dropped && !(after && DRAFT_FIX.test(line))
+  }
+}
+
+/** `wildshard check .` in the project, less the draft warning prepare settles next; true when it passed. */
+async function runCheckStep(steps: Steps): Promise<boolean> {
+  const child = spawn(process.execPath, [steps.bin, 'check', '.'], {
+    cwd: steps.cwd,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const closed = once(child, 'close')
+  const keep = draftFilter()
+  for await (const line of createInterface({ input: child.stdout })) {
+    if (keep(line)) {
+      process.stdout.write(`${line}\n`)
+    }
+  }
+  await closed
+  return child.exitCode === NONE
+}
+
 /** Git's stdout, or undefined when it failed. */
 async function git(
   cwd: string,
@@ -209,7 +243,9 @@ export {
   changes,
   commit,
   git,
+  draftFilter,
   pathOf,
+  runCheckStep,
   runStep,
   seconds,
   stepBin,

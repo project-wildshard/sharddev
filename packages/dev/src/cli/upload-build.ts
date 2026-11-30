@@ -15,6 +15,7 @@ import {
   commit,
   git,
   pathOf,
+  runCheckStep,
   runNode,
   runStep,
   seconds,
@@ -145,10 +146,13 @@ async function commitStep(
 async function timed(
   steps: Steps,
   args: readonly string[],
+  run: (given: Steps) => Promise<boolean> = async (
+    given: Steps,
+  ): Promise<boolean> => await runStep(given, args),
 ): Promise<string | undefined> {
   const started = Date.now()
   const [verb] = args
-  if (!(await runStep(steps, args))) {
+  if (!(await run(steps))) {
     return `upload: wildshard ${args.join(' ')} failed (above); fix what it names, ${AGAIN}`
   }
   steps.report(`upload: ${verb ?? ''} done in ${seconds(started)}`)
@@ -216,7 +220,7 @@ async function allSteps(
     (await versionStep(steps, { ...shard, slug }, before.repo)) ??
     (await browsersStep(steps)) ??
     (await heroStep(steps, source)) ??
-    (await timed(steps, ['check', '.'])) ??
+    (await timed(steps, ['check', '.'], runCheckStep)) ??
     (await commitStep(steps, before)) ??
     (await timed(steps, ['prepare', folder])) ??
     (await timed(steps, ['build', folder]))

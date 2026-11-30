@@ -32,6 +32,11 @@ if (verb === 'dev') {
   writeFileSync('src/hero.json', '{"content":"captured"}\\n')
 } else if (verb === 'check') {
   mkdirSync('out/' + slug, { recursive: true })
+  // The real verdict's draft warning and its fix line (check.ts checkLines), which upload drops (ON3 b).
+  console.log('  build: warning: ' + slug + ' is an unprepared draft (no preparation): prepare its folder and build it again before upload')
+  console.log('    [shardfile-draft] fix: Run wildshard prepare on the built folder (GUIDE.md#shardfile-draft)')
+  console.log('  build: warning: a warning upload keeps')
+  console.log('check pass in 1 s')
   if (process.env.CHECK_FAILS === '1') process.exit(1)
 } else if (verb === 'build') {
   // The shard file the project's version and name make (OU10: an edit is new bytes).

@@ -54,6 +54,30 @@ test('new, then upload with no flags, builds the shard file and uploads it', asy
   )
 })
 
+// ONBOARDING ON3 (b): prepare runs right after check, so check's draft
+// warning ("prepare its folder ... before upload") and its fix line never
+// reach the builder; check's other lines do.
+test("upload's check step drops the draft warning prepare settles next", async (context: TestContext): Promise<void> => {
+  const project = await newProject(context)
+  const server = await openUploadServer(context)
+  const result = await runCli(
+    ['upload'],
+    {
+      ...project.env,
+      WILDSHARD_API_URL: server.url,
+      WILDSHARD_API_KEY: server.apiKey,
+    },
+    { cwd: project.dir },
+  )
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+  assert.doesNotMatch(
+    `${result.stdout}${result.stderr}`,
+    /unprepared draft|shardfile-draft/u,
+  )
+  assert.match(result.stdout, /^ {2}build: warning: a warning upload keeps$/mu)
+  assert.match(result.stdout, /^check pass in 1 s$/mu)
+})
+
 /** A committed world change: an old hero, and (OU9) a name that is only the slug, "Coming soon" to players on the grid. */
 async function changeWorld(
   project: Awaited<ReturnType<typeof newProject>>,
