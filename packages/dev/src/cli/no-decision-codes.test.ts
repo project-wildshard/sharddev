@@ -24,10 +24,8 @@ const SAY_IT = 'say it in words: authors never see our decision numbers'
 const NONE = 0
 const NEXT = 1
 const SHOWN = 120
-/** Left for the "fix sharddev check + mossgate template" plan (opus-clean-template), which owns the budget table. */
-const ALLOWED: Readonly<Record<string, number>> = {
-  'packages/sdk/src/sharddev/scene/budget.ts': 1,
-}
+/** A file allowed some codes while its owner drops them; empty since CLEAN-TEMPLATE dropped the budget table's. */
+const ALLOWED: Readonly<Record<string, number>> = {}
 
 /** A string's or a template part's text; undefined for any other node. */
 function textOf(node: ts.Node): string | undefined {

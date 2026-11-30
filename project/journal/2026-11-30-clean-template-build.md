@@ -18,3 +18,6 @@
   from `wildshard dev` at the same camera: against the old landscape the
   mean pixel difference is 0.32 of 255, and 0.13% of pixels move by more
   than 32 (fireflies and flicker), so the shot shows nothing changed.
+- Opus-onboarding's NOTE ON3: the parts table header said
+  "(reported, J338)"; it now says "(reported)", and the decision-code
+  guard allows no file any code.

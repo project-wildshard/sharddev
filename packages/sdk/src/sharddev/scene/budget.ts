@@ -75,7 +75,7 @@ export function budgetReport(parts: readonly PartBudget[], built: readonly Built
   rows.push(['(all parts)', n(parts.reduce((s, p) => s + p.triangles, 0)), String(total), '', ...tiers.map((tier) => { const cap = caps[tier]; return cap === undefined || total <= cap.viewDraws ? 'ok' : `over: draws ${String(total)} > ${String(cap.viewDraws)}`; })]);
   const widths = head.map((h, i) => Math.max(h.length, ...rows.map((r) => (r[i] ?? '').length)));
   const line = (cells: readonly string[]): string => cells.map((c, i) => (i === 1 || i === 2 ? c.padStart(widths[i] ?? 0) : c.padEnd(widths[i] ?? 0))).join('  ').trimEnd();
-  const out = [`budget (AP9): ${String(parts.length)} parts; caps ${tiers.map((tier) => { const cap = caps[tier]; return cap === undefined ? tier : `${tier} ${cap.tileTriangles === null ? 'no tile cap' : `${n(cap.tileTriangles)} tris a tile`}, ${String(cap.viewDraws)} draws a view`; }).join('; ')} (reported, J338)`, `  ${line(head)}`, ...rows.map((r) => `  ${line(r)}`)];
+  const out = [`budget (AP9): ${String(parts.length)} parts; caps ${tiers.map((tier) => { const cap = caps[tier]; return cap === undefined ? tier : `${tier} ${cap.tileTriangles === null ? 'no tile cap' : `${n(cap.tileTriangles)} tris a tile`}, ${String(cap.viewDraws)} draws a view`; }).join('; ')} (reported)`, `  ${line(head)}`, ...rows.map((r) => `  ${line(r)}`)];
   for (const tier of tiers) {
     const cap = caps[tier]; if (cap === undefined || cap.tileTriangles === null) continue;
     for (const t of built.filter((b) => b.triangles > (cap.tileTriangles ?? Infinity)).sort((a, b) => b.triangles - a.triangles)) {
