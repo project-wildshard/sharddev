@@ -2,20 +2,15 @@
 
 > Written by: Claude
 
-Handoff opus-clean-template-build 16:30 Cancún: done CT1 `6d29e9f8` (hero `9c14cc06`, CI green); branch
-sharddev:plan/clean-template@1fa3056a (worktree `.worktrees/clean-template`, clean, unpushed) holds CT2 and CT3, proven
-ahead: at `plan/zsl` with engine 0.1.107 (cut `7c534d5264`, built locally) the installed `new`, `check` and `dev` print
-zero budget lines and CT3 is green; on engine 0.1.100 both are red; waits CT2 and CT3 on ZONE-SIZE-LIMITS landing
-`plan/zsl` with dev and sdk pinned to engine 0.1.107 (that release is at staging); next CT2: `cd
-.worktrees/clean-template && git fetch origin main && git rebase origin/main && WS_LANE_NAME=<lane> node
-src/scripts/.kit/land.mjs`, then a Sonnet release lane for CT4 (Q55).
+Handoff opus-clean-template-2 18:40 Cancún: done CT2 `172fbb3f` (with the same-bytes fix `79b76d33`), CT3
+`172fbb3f`; release lane sonnet-clean-template-ship cutting the CLI patch for CT4; next CT4: in a fresh HOME,
+`npx @wildshard/cli@<version> new my-zone`, then `check .` and `dev`.
 
 > **State:** in progress, approved by Jake on 2026-11-30 at 15:36 Cancún (meta onboarding grill Q53 to Q56); lane
-> opus-clean-template-build builds CT1 to CT4. CT1 is on main. CT2 and CT3 are built on `plan/clean-template` and red
-> at `plan/zsl` on engine 0.1.100, as they should be; they land right after ZONE-SIZE-LIMITS lands `plan/zsl` with its
-> engine pin. Then a Sonnet release lane publishes the CLI (CT4).
+> opus-clean-template-2 finishes it. CT1 to CT3 are on main. A Sonnet release lane publishes the CLI, then CT4 runs it
+> in a fresh HOME.
 >
-> **Progress:** 1 of 4
+> **Progress:** 3 of 4
 
 ## Why
 
@@ -100,8 +95,8 @@ Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its en
 | Row | Title                                          | Waits on        |
 |-----|------------------------------------------------|-----------------|
 | CT1 | Mossgate authors no lamp past the 16 brightest | done 6d29e9f8   |
-| CT2 | The installed CLI's new, dev and check: quiet  | ZSL land        |
-| CT3 | check and the sdk read one set of lines        | ZSL land        |
+| CT2 | The installed CLI's new, dev and check: quiet  | done 172fbb3f   |
+| CT3 | check and the sdk read one set of lines        | done 172fbb3f   |
 | CT4 | **Ship and verify end to end**                 | a release       |
 
 ### CT1: Mossgate authors no lamp past the 16 brightest
@@ -110,25 +105,11 @@ done 6d29e9f8 (hero 9c14cc06)
 
 ### CT2: The installed CLI's new, dev and check are quiet on the template
 
-- **Work.** In the ring that runs the packed CLI outside the checkout, add a test. Use `installed-author.test.mjs` on
-  CI, or `src/scripts/verify-packed-install.mjs` if only that one reaches the published shape. The test runs
-  `wildshard new` from the real template, `wildshard check`, and the build `wildshard dev` serves, with no browser (use
-  an existing build-only hook, or stop `dev` once it prints its URL). It fails on any line matching a budget pattern
-  (`Output budget`, `report-only`, `over:` in the parts table, `exceeds budget`, `over the resident target`, `AP28`)
-  and prints each line it saw. check must pass. The unprepared-draft warning is allowed by name.
-- **Done when.** The test is on sharddev main and green on CI. A throwaway change that lowers one format line, or pins
-  dev to engine 0.1.100, turns it red and names the lines. Lands after ZONE-SIZE-LIMITS lands `plan/zsl` with its
-  engine pin, and after CT1.
+done 172fbb3f (same-bytes fix 79b76d33)
 
 ### CT3: check and the sdk read one set of lines
 
-- **Work.** dev's check report reads limits from the format copy the engine depends on. The sdk's build warnings read
-  them from the sdk's own pin. When the two drift, one prints old lines; on `a820bac0` the report refused the new
-  `merged` key. Add a dev test, run in the normal test ring, that compares the budget lines both copies export: the
-  view, tile, far and library lines and the merged-draw schema. It fails, naming both versions, when they differ.
-  `pinCheck.ts` and `check:bin-pins` are where pin checks live today; extend them if that fits better.
-- **Done when.** The test is on main and green, and goes red when the engine's format copy is an older line set
-  (proved with a stubbed copy). sharddev's release notes say an engine pin bump is needed when the format's lines move.
+done 172fbb3f
 
 ### CT4: Ship and verify end to end
 
