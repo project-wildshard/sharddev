@@ -176,7 +176,11 @@ async function shoot(browser, url, live, after = []) {
         if (!live && gridLamps) {
           // the grid cell lights every declared lamp the page's reserve holds (the slice's nearest to the camera when more)
           const lamps = await page.evaluate(() => { const st = window.__wildshard?.shard?.grid?.state?.(); const row = st?.sceneLife?.find((r) => r.instance === st.inside); return row === undefined ? null : { declared: row.lampsDeclared, lit: row.lampsLit, pool: row.lamps }; });
-          if (lamps === null || lamps.declared < 1 || lamps.lit !== Math.min(lamps.declared, lamps.pool) || lamps.pool < 1) throw new Error(`The built page's grid cell lights ${JSON.stringify(lamps)} of its declared look lamps`);
+          // engine 96f0d2e35: a look with more lamps than its reserved lights also holds one glow-card draw among the lamp group's
+          // children, which the engine's `lamps` readout counts; its lights are then one fewer
+          const lit = lamps === null ? false : lamps.lit === Math.min(lamps.declared, lamps.pool)
+            || (lamps.declared > lamps.lit && lamps.lit === Math.min(lamps.declared, lamps.pool - 1));
+          if (lamps === null || lamps.declared < 1 || !lit || lamps.pool < 1) throw new Error(`The built page's grid cell lights ${JSON.stringify(lamps)} of its declared look lamps`);
         }
         frames.push({ id, png: await page.screenshot(), texts: await page.evaluate(VISIBLE_TEXT) });
       }

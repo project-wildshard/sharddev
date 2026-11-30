@@ -5,20 +5,21 @@ import { ENGINE_MUSIC_STYLE, musicManifest } from '@wildshard/engine/audio/bootA
 import { withAssetTables } from '@wildshard/engine/boot/tables';
 import { ENGINE_TABLES, engineMusicLine } from './engineMusic';
 
-// Driftwood's rows: its `island` slot is the engine style's (set `base`), and it boots the title.
-const music = { id: 'driftwood', base: 'island', slots: ['island'], bootSlots: ['title', 'island'], controlTension: 'late', sets: { island: 'base' },
+// Driftwood's rows: it carries its own `island` set (SF23: the engine style keeps only its title), and it boots the title.
+const music = { id: 'driftwood', base: 'island', slots: ['island'], bootSlots: ['title', 'island'], controlTension: 'late', sets: { island: 'driftwood-isle' },
   catalogue: { mode: 'bank', extraStings: [], stingSets: {} } };
 const samples = { bed: 'island', set: 'fixture-isle', loopGains: { island: 0.5 },
   catalogue: { inventoryOmitSlots: [], loopOrder: [], overlaySamples: true, ownMusic: false, priorityOwn: false } };
 const section = (rows: Record<string, unknown>): unknown => ({ audio: { music: { ...music, ...rows }, samples } });
 
-test("Driftwood's line names the piano title, island calm and tension, and the engine stings", () => {
+test("Driftwood's line names the piano title and the engine stings, not its own island", () => {
   const piano = withAssetTables(ENGINE_TABLES, () => musicManifest(ENGINE_MUSIC_STYLE));
   const island = piano?.slots['island'], title = piano?.slots['title'];
-  const want = [island?.calm, island?.tension, title?.calm, ...Object.values(piano?.stings ?? {})];
+  const want = [title?.calm, ...Object.values(piano?.stings ?? {})];
   const line = engineMusicLine('driftwood-isle', section({}));
   expect(line).toMatch(new RegExp(`^driftwood-isle: engine music: ${want.length} files, \\d+\\.\\d\\d MB \\(`, 'u'));
   for (const file of want) expect(line).toContain(file);
+  for (const file of [island?.calm, island?.tension]) if (file !== undefined) expect(line).not.toContain(file);
 });
 
 test('a shard with no audio section prints nothing; one with no music prints no files', () => {
