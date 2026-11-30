@@ -16,6 +16,12 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.6 (2026-11-29)
+
+- wildshard upload with no file named builds the shard file first: the hero when it needs one, check, a commit, prepare, build.
+- npx @wildshard/cli new installs the new zone; dev, check and watch take the zone they run in, so the site's steps work.
+- wildshard whoami asks api.wildshard.io by default, as upload does.
+
 ## v0.9.5 (2026-11-29)
 
 - wildshard upload signs you in by email link when nothing is saved; wildshard login does it alone (J540).
