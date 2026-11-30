@@ -205,15 +205,21 @@ const viewKey = (name: string): string => (/^[a-z][a-z0-9.-]{0,62}$/u.test(name)
  * opaque lit surface, no card, motion or swing; its shadow folds into the tile's one shadow mesh a cast side, ZL28). An
  * alpha-cut surface casts itself, so it stays out. Written only when the installed format reads the field.
  */
-function viewMerged(): { add: (entry: Entry, name: string, casts: boolean) => void; row: () => { keys: string[]; draws: number; shadows: number } | null } {
-  const keys = new Set<string>(), sides = new Set<string>(); let draws = 0;
+function viewMerged(): { add: (entry: Entry, name: string, casts: boolean, count: number) => void; row: () => { keys: string[]; draws: number; shadows: number; vertices: number[] } | null } {
+  const keys = new Set<string>(), sides = new Set<string>(), vertices = new Map<string, number>(); let draws = 0;
   return {
-    add: (entry, name, casts) => {
+    add: (entry, name, casts, count) => {
       const material = entry.material;
       if (entry.card || entry.motion !== null || entry.swing === true || material.kind !== 'standard' || material.transparent || material.alphaTest > 0) return;
-      keys.add(viewKey(name)); draws += casts ? 2 : 1; if (casts) sides.add(material.side);
+      const key = viewKey(name);
+      keys.add(key); vertices.set(key, (vertices.get(key) ?? 0) + count); draws += casts ? 2 : 1; if (casts) sides.add(material.side);
     },
-    row: () => (keys.size === 0 || !('mergedWithinTile' in viewDrawsFormat) ? null : { keys: [...keys].sort(), draws, shadows: sides.size }),
+    // ZL32 (J556): each key's vertices, so a view counts a key the engine merges over the whole cell once (format 0.82.12)
+    row: () => {
+      if (keys.size === 0 || !('mergedWithinTile' in viewDrawsFormat)) return null;
+      const sorted = [...keys].sort();
+      return { keys: sorted, draws, shadows: sides.size, vertices: sorted.map((key) => vertices.get(key) ?? 0) };
+    },
   };
 }
 
@@ -438,6 +444,27 @@ function libraryCost(files: Shardfile['files'], roots: readonly string[]): { res
     resident += file.decoded + file.gpu; compressed += file.compressed; pending.push(...file.dependencies);
   }
   return { resident, compressed };
+}
+
+/**
+ * meta ZONE-SIZE-LIMITS ZL27 (J551, Jake 2026-11-30): a texture two or more tiles draw loads once, with the library (the
+ * engine builds every material's texture at entry), so each tile's totals leave it out: Mossgate's 17 shared textures
+ * were counted up to 29 times, 1.21 MB on the wire and 17.4 MB resident once. A fine tile keeps naming it (format asset
+ * admission leaves the library out of a tile's cost); a coarse tile reaches it only through its GLB, as J551 lets a coarse
+ * tile depend on a library image. Returns the shared textures, sorted, for the library.
+ */
+export function shareTileTextures(tiles: Shardfile['tiles'], files: Shardfile['files']): string[] {
+  const byHash = new Map(files.map((f) => [f.hash, f])), users = new Map<string, number>();
+  for (const tile of tiles) for (const hash of tile.files) if (byHash.get(hash)?.kind === 'image' || byHash.get(hash)?.kind === 'ktx2') users.set(hash, (users.get(hash) ?? 0) + 1);
+  const shared = new Set([...users].filter(([, count]) => count > 1).map(([hash]) => hash));
+  for (const tile of tiles) {
+    for (const hash of tile.files) {
+      const file = byHash.get(hash); if (file === undefined || !shared.has(hash)) continue;
+      tile.compressed -= file.compressed; tile.decoded -= file.decoded; tile.gpu -= file.gpu;
+    }
+    if (tile.lod === 1) tile.files = tile.files.filter((hash) => !shared.has(hash));
+  }
+  return [...shared].sort();
 }
 
 function chunks(merge: Merge, limit = 200_000): Merge[] {
@@ -765,7 +792,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     for (const [key, merge] of [...merges].sort(([p], [q]) => p.localeCompare(q))) {
       const entry = entries.get(key), material = entry?.material; if (entry === undefined || material === undefined || merge.position.length === 0) continue;
       for (const primitive of primitivesOf(merge, entry, glbNames.get(key) ?? key, casts.get(key) ?? true, true)) {
-        primitives.push(primitive); merged.add(entry, glbNames.get(key) ?? key, primitive.castShadow !== false);
+        primitives.push(primitive); merged.add(entry, glbNames.get(key) ?? key, primitive.castShadow !== false, primitive.geometry.getAttribute('position').count);
         // a card draws past its seats by its corners and its rise: the tile's drawn box holds that reach
         const corner = primitive.geometry.getAttribute('corner');
         if (entry.card && corner !== undefined) {
@@ -937,7 +964,8 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     if (phoneTable !== undefined && typeof phone === 'string') roots.push(phone, json(phoneTable, named(phoneTable)));
     return roots;
   });
-  const library = [...panels.map((panel) => panel.file), ...details.flatMap((row) => [row.mesh.file, row.mask, row.heights]), ...[...detailTextures].sort(), ...skins];
+  const shared = shareTileTextures(shardTiles, files);
+  const library = [...panels.map((panel) => panel.file), ...details.flatMap((row) => [row.mesh.file, row.mask, row.heights]), ...[...detailTextures].sort(), ...skins, ...shared];
   // colliders (AP4); a panel part's solids are its panel's one collider (AP16)
   // SS9d: a touchable panel is its own body (format `props.bodies`): its solids are the body, never a static collider
   const bodies = scene.parts.flatMap((part) => part.touch === undefined || part.panel === undefined ? [] : [{
