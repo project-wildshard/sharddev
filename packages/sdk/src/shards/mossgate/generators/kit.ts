@@ -58,9 +58,11 @@ export const boxGeo = new THREE.BoxGeometry(1, 1, 1), hidden = new THREE.MeshBas
 export function kit(part: THREE.Group, seed: number, M: Materials, tex: Textures) {
   const rand = T.rng(seed);
   const R = (a: number, b: number): number => a + (b - a) * rand();
-  const blockGeo = new RoundedBoxGeometry(1, 1, 1, 1, 0.07);
+  // meta J544 (Jake, 2026-11-29: "Respect 40k: flatten the stones"): a stone block is a plain box, 12 triangles, not a
+  // rounded one (108 at 1 segment), so a fine tile of the template fits the 40k phone line.
+  const blockGeo = new THREE.BoxGeometry(1, 1, 1);
   const capGeo = (() => {
-    const g = new RoundedBoxGeometry(1, 1, 1, 3, 0.38);
+    const g = new RoundedBoxGeometry(1, 1, 1, 1, 0.38);
     const p = g.attributes.position;
     if (p === undefined) return g;
     const c = new Float32Array(p.count * 3);

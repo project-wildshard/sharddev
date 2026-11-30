@@ -93,7 +93,7 @@ export function trees(part: THREE.Group, M: Materials, tex: Textures): void {
   for (let i = 0; i < 46; i++) { const a = R(0, Math.PI * 2), d = R(36, 72); spots.push([4 + Math.cos(a) * d, -2 + Math.sin(a) * d, R(1.1, 1.7)]); }
   const trunkGeo = new THREE.CylinderGeometry(0.13, 0.2, 1, 7); trunkGeo.translate(0, 0.5, 0);
   // a bumpy ball: big lumps plus small leafy bumps, smooth normals, sunlit crown and a darker underside
-  let core: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 6);
+  let core: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 4);
   core.deleteAttribute('normal'); core.deleteAttribute('uv'); core = mergeVertices(core);
   const p = core.attributes.position, v = new THREE.Vector3();
   if (p !== undefined) {
@@ -187,8 +187,8 @@ export function flora(part: THREE.Group, tex: Textures, world: ShardWorld): void
     world.detail('ferns', im, { cell: 1, radius: 30, sway: { amount: 0.06, rate: 0.5 }, shadow: true });
   }
   // mushrooms and flowers: the same small meshes, one shared geometry each (the cleanroom merged them per material)
-  const capGeo = new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-  const stemGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.16, 6), dotGeo = new THREE.SphereGeometry(0.018, 5, 4);
+  const capGeo = new THREE.SphereGeometry(0.12, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+  const stemGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.16, 6), dotGeo = new THREE.SphereGeometry(0.018, 4, 3);
   const capM = new THREE.MeshStandardMaterial({ color: '#c8462a', roughness: 0.5 });
   const stemM = new THREE.MeshStandardMaterial({ color: '#efe2c4', roughness: 0.8 });
   const dotM = new THREE.MeshBasicMaterial({ color: '#f4ead8' });
@@ -201,7 +201,7 @@ export function flora(part: THREE.Group, tex: Textures, world: ShardWorld): void
     for (let d = 0; d < 3; d++) { const dt = new THREE.Mesh(dotGeo, dotM); const a = R(0, 6); dt.position.set(x + Math.cos(a) * 0.06 * s, y + 0.15 * s + 0.07 * s, z + Math.sin(a) * 0.06 * s); dt.scale.setScalar(s); part.add(dt); }
   }
   const flowerM = [new THREE.MeshStandardMaterial({ color: '#f2eedc' }), new THREE.MeshStandardMaterial({ color: '#e8c050' })];
-  const flowerGeo = new THREE.SphereGeometry(0.035, 6, 4);
+  const flowerGeo = new THREE.SphereGeometry(0.035, 5, 3);
   for (let i = 0; i < 80; i++) {
     const b = pick();
     const x = b[0] + R(-1.4, 1.4), z = b[1] + R(-1.4, 1.4);

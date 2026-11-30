@@ -93,7 +93,7 @@ export function pathSlabs(): { slabs: Slab[]; R: (a: number, b: number) => numbe
 /** The stepping-stone paths: flat irregular stones flush with the moss, their corners squashed so they read worn. */
 export function paths(part: THREE.Group, M: Materials): void {
   const { slabs, R } = pathSlabs();
-  const base = new RoundedBoxGeometry(1, 0.12, 1, 3, 0.05);
+  const base = new RoundedBoxGeometry(1, 0.12, 1, 2, 0.05);
   const p = base.attributes.position;
   if (p !== undefined) for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
@@ -198,7 +198,7 @@ export function hut(part: THREE.Group, M: Materials, tex: Textures): void {
   }
   // roof: thick overlapping mossy shingles, deep overhang, a fat moss ridge and drapes off the eaves
   const over = 0.6, pitch = Math.atan2(RH, half), slopeLen = (half + over) / Math.cos(pitch);
-  const shGeo = new RoundedBoxGeometry(0.56, 0.2, 0.7, 1, 0.07);
+  const shGeo = new THREE.BoxGeometry(0.56, 0.2, 0.7);
   const shingles: { x: number; y: number; z: number; side: number }[] = [];
   for (const sd of [-1, 1]) {
     const rowsN = 7;
