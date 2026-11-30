@@ -40,3 +40,8 @@
   for Chromium and WebKit first; it returns at once when they are
   there. From a cold home the whole build took 146 s: browsers 22,
   hero 69 (with the game's client fetched), check 28, prepare 25.
+- OU8, one slug each: the site tells everyone `new my-zone`, and a slug
+  belongs to the first account that uploads it, so every builder after
+  the first would be refused. `new` run from npx's cache now names the
+  shard `my-zone-` plus four random letters or digits; the folder keeps
+  the typed name, and a slug named on purpose is kept.

@@ -1,5 +1,7 @@
 // oxlint-disable-next-line import/no-nodejs-modules -- `new` installs the project it made, with pnpm.
 import { spawnSync } from 'node:child_process';
+// oxlint-disable-next-line import/no-nodejs-modules -- the site slug's suffix is a fresh random pick, never a game's rng.
+import { randomInt } from 'node:crypto';
 // oxlint-disable-next-line import/no-nodejs-modules -- the pinned pnpm is the new project's `packageManager`.
 import { readFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- the project's package.json.
@@ -43,4 +45,18 @@ const PROJECT_VERBS: ReadonlySet<string> = new Set(['check', 'dev', 'watch']);
 export function projectArgs(given: readonly string[]): readonly string[] {
   const [verb, first] = given;
   return PROJECT_VERBS.has(verb ?? '') && (first === undefined || first.startsWith('--')) ? [verb ?? '', '.', ...given.slice(1)] : given;
+}
+
+/** Four base-36 characters: the suffix that keeps the site's `my-zone` one builder's own. */
+const SUFFIX_LENGTH = 4;
+
+/**
+ * OU8: every builder who follows the site types `new my-zone`, and a slug belongs to the first account that uploads it,
+ * so `new` run from npx's cache (the site's step) names the shard `my-zone-<4 letters or digits>`; the folder keeps the
+ * name typed. A slug named on purpose (`new my-zone my-slug`), or `new` from a project's own install, is kept as typed.
+ */
+export function siteSlug(base: string, pick: (below: number) => number = randomInt): string {
+  let suffix = '';
+  while (suffix.length < SUFFIX_LENGTH) suffix += pick(36).toString(36);
+  return `${base}-${suffix}`;
 }

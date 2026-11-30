@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Keep fixtures inside the test's owned scratch folder.
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { installCommand, packageManagerOf, projectArgs, runsFromCache } from './siteSteps';
+import { installCommand, packageManagerOf, projectArgs, runsFromCache, siteSlug } from './siteSteps';
 
 // Meta OPEN-UPLOADS OU8 (J540): wildshard.io says `npx @wildshard/cli new my-zone`, then `npx @wildshard/cli dev`.
 const parent = resolve(process.env['VITEST_TMP_ROOT'] ?? 'tmp/vitest');
@@ -33,5 +33,11 @@ describe('the site steps', () => {
     expect(projectArgs(['check', '--json'])).toEqual(['check', '.', '--json']);
     expect(projectArgs(['dev', 'other'])).toEqual(['dev', 'other']);
     expect(projectArgs(['build'])).toEqual(['build']);
+  });
+
+  it('gives the site\'s my-zone a slug of the builder\'s own', () => {
+    const picks = [0, 18, 35, 3];
+    expect(siteSlug('my-zone', () => picks.shift() ?? 0)).toBe('my-zone-0iz3');
+    expect(siteSlug('my-zone')).toMatch(/^my-zone-[a-z0-9]{4}$/u);
   });
 });

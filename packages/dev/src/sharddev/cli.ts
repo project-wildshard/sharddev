@@ -27,7 +27,7 @@ import { findShardSource, isHandwrittenSource, isRepoSource } from '@wildshard/u
 import { checkProject, readProofTape } from './checkProject';
 import type { AdmissionApi } from './admissionLine';
 import { checkLines } from './check';
-import { installProject, packageManagerOf, projectArgs, runsFromCache } from './siteSteps';
+import { installProject, packageManagerOf, projectArgs, runsFromCache, siteSlug } from './siteSteps';
 import { refusalCode, refusalHint, refusalNote, type RefusalStep } from '@wildshard/upload/sharddev/refusals';
 import { providePortalEntryProof } from '@wildshard/sdk/projectGeneration';
 
@@ -132,7 +132,9 @@ async function runCommand(given: readonly string[], options: CliOptions): Promis
     if (input.startsWith('--') || names.length > 1 || unknown || empty > 1 || templates.length > 1) throw new Error('usage: wildshard new <dir> [slug] [--template scene] [--empty]');
     // An unknown template refuses here, before anything is written.
     const template = templateNamed(templates[0] ?? DEFAULT_TEMPLATE);
-    const slug = names[0] ?? input.split('/').reverse().find((part) => part !== '') ?? '';
+    const typed = input.split('/').reverse().find((part) => part !== '') ?? '';
+    // OU8: the site's `npx @wildshard/cli new my-zone` gives each builder a slug of their own (siteSteps.ts).
+    const slug = names[0] ?? (runsFromCache(process.argv[1] ?? import.meta.filename) ? siteSlug(typed) : typed);
     writeShardRepo(resolve(input), slug, { template, empty: empty === 1 });
     // NEW-SHARD-E2E F8: say what was made and what to run next, never exit silently
     const shown = relative(process.cwd(), resolve(input)) || '.';
