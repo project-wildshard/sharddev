@@ -118,6 +118,7 @@ test('new, then upload with no flags, builds the shard file and uploads it', asy
     result.stdout,
     /upload: capturing the hero \(it is generated\)[\s\S]*upload: made a git repo here and committed[\s\S]*upload: shard file built in \d+ s[\s\S]*committed:/u,
   )
+  assert.doesNotMatch(result.stdout, /names this zone/u)
   assert.equal(git(project, ['status', '--porcelain', '-uno']), '')
   assert.equal(
     git(project, ['log', '--format=%s']),
@@ -129,18 +130,17 @@ test('new, then upload with no flags, builds the shard file and uploads it', asy
   )
 })
 
-test('a second upload in a clean repo commits only what the hero and check wrote', async (context: TestContext): Promise<void> => {
-  const project = await newProject(context)
-  const server = await openUploadServer(context)
-  const env = {
-    ...project.env,
-    WILDSHARD_API_URL: server.url,
-    WILDSHARD_API_KEY: server.apiKey,
-  }
-  await runCli(['upload'], env, { cwd: project.dir })
+/** A committed world change: an old hero, and (OU9) a name that is only the slug, "Coming soon" to players on the grid. */
+async function changeWorld(
+  project: Awaited<ReturnType<typeof newProject>>,
+): Promise<void> {
   await writeFile(
     path.join(project.dir, 'src', 'hero.json'),
     '{"content":"old"}\n',
+  )
+  await writeFile(
+    path.join(project.dir, 'src', 'identity.json'),
+    `{"slug":"${SLUG}","name":"${SLUG}"}\n`,
   )
   git(project, [
     '-c',
@@ -151,12 +151,28 @@ test('a second upload in a clean repo commits only what the hero and check wrote
     '-qam',
     'world change',
   ])
+}
+
+test('a second upload in a clean repo commits only what the hero and check wrote', async (context: TestContext): Promise<void> => {
+  const project = await newProject(context)
+  const server = await openUploadServer(context)
+  const env = {
+    ...project.env,
+    WILDSHARD_API_URL: server.url,
+    WILDSHARD_API_KEY: server.apiKey,
+  }
+  await runCli(['upload'], env, { cwd: project.dir })
+  await changeWorld(project)
 
   const again = await runCli(['upload', '--channel', 'staging'], env, {
     cwd: project.dir,
   })
 
   assert.match(again.stdout, /upload: committing src\/hero\.json/u)
+  assert.match(
+    again.stdout,
+    /upload: warning: identity\.json names this zone "my-zone", its slug;[^\n]*"Coming soon" to players/u,
+  )
   assert.equal(git(project, ['status', '--porcelain', '-uno']), '')
   assert.equal(
     git(project, ['log', '-1', '--format=%s']),

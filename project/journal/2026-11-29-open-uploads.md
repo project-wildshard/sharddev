@@ -45,3 +45,8 @@
   the first would be refused. `new` run from npx's cache now names the
   shard `my-zone-` plus four random letters or digits; the folder keeps
   the typed name, and a slug named on purpose is kept.
+- OU9, why a fresh upload showed Coming soon: not the cook, the packs or
+  a pin (all three were right on staging). `new` named the zone by its
+  bare slug, and the grid treats a zone named only by its slug as a test
+  placement, shown to Developers only. `new` now names it from what was
+  typed (`my-zone` becomes My Zone), and upload warns an older repo.

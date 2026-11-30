@@ -249,7 +249,7 @@ function writeRepoFiles(project: string, slug: string, template: RepoShape, empt
 
 /** AP37a: copy Mossgate Hollow's scene module (AP15) into `source` under this project's identity. Its only source is
  * three.js: `generators/world.ts` builds the scene, `wildshard build` compiles it, `wildshard watch` streams each save. */
-function writeSceneSource(source: string, slug: string): void {
+function writeSceneSource(source: string, slug: string, name: string): void {
   // The host-owned CLI bundle defines dirname as its installed source directory.
   const scene = resolve(import.meta.dirname, '../shards/mossgate');
   cpSync(scene, source, { recursive: true, errorOnExist: true, force: false,
@@ -263,7 +263,7 @@ function writeSceneSource(source: string, slug: string): void {
   // mounts.json); world.music({ own: true }) names the set for this project's slug, so the copy's folder and rows follow it
   renameOwnScoreSet(source, 'mossgate', slug);
   cpSync(resolve(import.meta.dirname, 'starter-proof.json'), resolve(source, 'proof.json'));
-  writeFileSync(resolve(source, 'identity.json'), encodeCanonicalJson({ slug, name: slug, author: 'Local author', revision: 1, seed: 357 }));
+  writeFileSync(resolve(source, 'identity.json'), encodeCanonicalJson({ slug, name, author: 'Local author', revision: 1, seed: 357 }));
   // TR-12: the scene is the cleanroom's (\`world.ts\`) plus what the player uses in it (\`play.ts\`) and fights (TR-12b,
   // \`creatures.ts\`); \`extend\` adds the quests, talks, rack and fights (\`gameplay.ts\`, \`fights.ts\`)
   writeFileSync(resolve(source, 'generators/shard.ts'), `import { defineShard } from '@wildshard/sdk/scene/shard';\nimport identity from '../identity.json' with { type: 'json' };\nimport { DECISIONS } from './fights';\nimport { gameplay } from './gameplay';\nimport { buildLandings } from './landings';\nimport { buildHollow } from './play';\n\n/** This shard: the scene \`world.ts\`, \`play.ts\` and \`creatures.ts\` build, and the quest beats \`landings.ts\` lands, under this project's identity, with the quests, talks, rack and fights \`gameplay.ts\` adds and the Warden's decision script (\`behaviour/warden.as\`). */\nexport const shard = defineShard(identity, (world) => { buildHollow(world); buildLandings(world); }, { extend: gameplay, decisions: DECISIONS });\n`);
@@ -290,9 +290,9 @@ function renameOwnScoreSet(source: string, from: string, slug: string): void {
 
 /** A9: `new --empty`'s source, a bare scene shard (`empty-scene/`): `defineShard` over one `generators/world.ts` with a
  * blue sky, flat green ground, a hemisphere light, a sun and the spawn, under this project's identity. */
-function writeEmptySceneSource(source: string, slug: string): void {
+function writeEmptySceneSource(source: string, slug: string, name: string): void {
   cpSync(resolve(import.meta.dirname, 'empty-scene'), source, { recursive: true, errorOnExist: true, force: false });
-  writeFileSync(resolve(source, 'identity.json'), encodeCanonicalJson({ slug, name: slug, author: 'Local author', revision: 1, seed: 1 }));
+  writeFileSync(resolve(source, 'identity.json'), encodeCanonicalJson({ slug, name, author: 'Local author', revision: 1, seed: 1 }));
 }
 
 /** Write the runtime-free bare shard file source (`emptyShardfile`, no scene) into `source`: the sdk API's fixture. */
@@ -313,16 +313,21 @@ export function writeEmptyShardSource(source: string, slug: string): void {
   writeEmptySource(source, slug);
 }
 
-/** `wildshard new <dir> [slug] [--template scene] [--empty]` (and the retired `blender` shape, for tests): a whole single-shard repo, its shard source at `src/`. */
-export function writeShardRepo(project: string, slug: string, options: { readonly template?: RepoShape; readonly empty?: boolean } = {}): void {
-  const template = options.template ?? DEFAULT_TEMPLATE;
+/** OU9: a new zone's readable name, `my-zone` → `My Zone`. The grid shows a zone named only by its slug as a test placement
+ * (engine `placedCards.ts`, STAGING-BUGBASH SB12): Developer only, "Coming soon" to a player, so a new zone never starts so. */
+export const zoneName = (slug: string): string => slug.split(/[-_]+/u).filter(word => word !== '').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+
+/** `wildshard new <dir> [slug] [--template scene] [--empty]` (and the retired `blender` shape, for tests): a whole single-shard repo, its shard source at `src/`.
+ * Its name is `options.name`, or the slug made readable (`zoneName`). */
+export function writeShardRepo(project: string, slug: string, options: { readonly template?: RepoShape; readonly empty?: boolean; readonly name?: string } = {}): void {
+  const template = options.template ?? DEFAULT_TEMPLATE, name = options.name ?? zoneName(slug);
   assertTarget(project, slug);
   mkdirSync(project, { recursive: true });
   const source = resolve(project, SHARD_SOURCE_FOLDER);
   try {
-    if (options.empty === true) writeEmptySceneSource(source, slug);
+    if (options.empty === true) writeEmptySceneSource(source, slug, name);
     else if (template === 'blender') writeHandwrittenSource(source, slug);
-    else writeSceneSource(source, slug);
+    else writeSceneSource(source, slug, name);
     const headerPath = resolve(source, 'shard.json');
     const header: unknown = existsSync(headerPath) ? JSON.parse(readFileSync(headerPath, 'utf8')) : {};
     if (typeof header !== 'object' || header === null) throw new Error('Invalid shard.json header');

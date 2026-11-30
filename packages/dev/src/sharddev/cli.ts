@@ -20,7 +20,7 @@ import { formatJsonSchemas, schemaAt, schemaDeclaration } from '@wildshard/sdk/f
 import { decisionModuleContracts } from '@wildshard/format/scriptContract';
 import { outputPlatformPayloads, outputScriptAdmissionRows, validateOutputProduct } from '@wildshard/sdk/outputProduct';
 import { locatedError } from '@wildshard/sdk/internal/authorError';
-import { DEFAULT_TEMPLATE, templateNamed, writeShardRepo } from '@wildshard/sdk/internal/newProject';
+import { DEFAULT_TEMPLATE, templateNamed, writeShardRepo, zoneName } from '@wildshard/sdk/internal/newProject';
 import { updateShardRepo } from '@wildshard/sdk/internal/agentFiles';
 import { updatePins } from '@wildshard/sdk/internal/updatePins';
 import { findShardSource, isHandwrittenSource, isRepoSource } from '@wildshard/upload/sharddev/shardSource';
@@ -135,7 +135,8 @@ async function runCommand(given: readonly string[], options: CliOptions): Promis
     const typed = input.split('/').reverse().find((part) => part !== '') ?? '';
     // OU8: the site's `npx @wildshard/cli new my-zone` gives each builder a slug of their own (siteSteps.ts).
     const slug = names[0] ?? (runsFromCache(process.argv[1] ?? import.meta.filename) ? siteSlug(typed) : typed);
-    writeShardRepo(resolve(input), slug, { template, empty: empty === 1 });
+    // OU9: named for what was typed (`my-zone` → My Zone), never the site's suffix nor the bare slug a player never sees
+    writeShardRepo(resolve(input), slug, { template, empty: empty === 1, name: zoneName(names[0] ?? typed) });
     // NEW-SHARD-E2E F8: say what was made and what to run next, never exit silently
     const shown = relative(process.cwd(), resolve(input)) || '.';
     console.info(`wildshard new: made ${shown}/, shard ${slug} (${empty === 1 ? 'a bare three.js scene: blue sky, flat green ground' : template === 'scene' ? 'a three.js scene shard' : 'the Template, a three.js scene module'}) at ${shown}/src/`);

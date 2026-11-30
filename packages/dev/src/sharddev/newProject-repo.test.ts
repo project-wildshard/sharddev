@@ -51,7 +51,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     for (const file of ['src/shard.config.ts', 'src/identity.json', 'src/generators/shard.ts', 'src/generators/world.ts', 'src/generators/quests.ts', 'src/proof.json']) expect(existsSync(resolve(repo, file)), file).toBe(true);
     // No legacy Template data, no tests, no Mossgate card or hero stamp, and no mossgate identity carried over.
     for (const gone of ['src/data', 'src/generators/generate.ts', 'src/generators/mossgate.test.ts', 'src/card', 'src/hero.json', 'src/package.json']) expect(existsSync(resolve(repo, gone)), gone).toBe(false);
-    expect(JSON.parse(readFileSync(resolve(repo, 'src/identity.json'), 'utf8'))).toMatchObject({ slug: 'my-scene', name: 'my-scene' });
+    expect(JSON.parse(readFileSync(resolve(repo, 'src/identity.json'), 'utf8'))).toMatchObject({ slug: 'my-scene', name: 'My Scene' });
     const { version } = JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { version: string };
     expect(JSON.parse(readFileSync(resolve(repo, 'src/shard.json'), 'utf8'))).toEqual({ shardVersion: version });
     expect(readFileSync(resolve(repo, 'src/generators/shard.ts'), 'utf8')).not.toContain('mossgate');

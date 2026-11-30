@@ -1,4 +1,4 @@
-import { access } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { heroState } from '@wildshard/upload/cli/hero/stamp.ts'
@@ -154,6 +154,40 @@ async function browsersStep(steps: Steps): Promise<string | undefined> {
   return undefined
 }
 
+/** The identity's slug and name, when both are strings. */
+async function identityOf(
+  source: string,
+): Promise<Readonly<{ slug: string; name: string }> | undefined> {
+  try {
+    const identity: unknown = JSON.parse(
+      await readFile(path.join(source, 'identity.json'), 'utf8'),
+    )
+    if (
+      typeof identity === 'object' &&
+      identity !== null &&
+      'slug' in identity &&
+      'name' in identity &&
+      typeof identity.slug === 'string' &&
+      typeof identity.name === 'string'
+    ) {
+      return { slug: identity.slug, name: identity.name }
+    }
+  } catch {
+    // No identity.json, or not JSON: check names it.
+  }
+  return undefined
+}
+
+/** OU9: a zone named only by its slug is a test placement on the grid (engine `placedCards.ts`, SB12): "Coming soon" to a player. */
+async function warnSlugName(steps: Steps, source: string): Promise<void> {
+  const identity = await identityOf(source)
+  if (identity !== undefined && identity.name.trim() === identity.slug) {
+    steps.report(
+      `upload: warning: identity.json names this zone "${identity.slug}", its slug; the grid shows a zone named only by its slug to Developers only ("Coming soon" to players). Give it a real name there, commit, ${AGAIN}`,
+    )
+  }
+}
+
 /** Browsers, hero, check, commit, prepare, build; what stopped it, if anything. */
 async function allSteps(
   steps: Steps,
@@ -161,6 +195,7 @@ async function allSteps(
   before: Before,
 ): Promise<string | undefined> {
   const folder = path.join('out', shardFolderName(source))
+  await warnSlugName(steps, source)
   return (
     (await browsersStep(steps)) ??
     (await heroStep(steps, source)) ??
