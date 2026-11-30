@@ -28,6 +28,7 @@ import type { DecisionScripts } from '@wildshard/format/decisionScripts';
 import type { ActorMoveInput } from '@wildshard/format/actorMoves';
 import type { WorldTargets } from '@wildshard/format/worldTargets';
 import { parseCompletion, type CompletionRows } from '@wildshard/format/completion';
+import * as viewDrawsFormat from '@wildshard/format/viewDraws';
 import { emitPlatformSections, type PlatformSectionName } from '../platformSections';
 
 /**
@@ -167,7 +168,7 @@ function clipToTile(triangle: readonly Vertex[], x: number, z: number): Vertex[]
 }
 
 /** Expand every draw of one entry into per-tile world triangles. */
-function mergeDraws(key: string, draws: readonly SceneDraw[], scene: ShardScene, tiles: Map<string, Map<string, Merge>>, swingOf: (draw: SceneDraw) => number = () => 0): void {
+function mergeDraws(key: string, draws: readonly SceneDraw[], scene: ShardScene, tiles: Map<string, Map<string, Merge>>, swingOf: (draw: SceneDraw) => number = () => 0, foldOf: (draw: SceneDraw) => Rgb | null = () => null): void {
   const p = new Vector3(), n = new Vector3(), world = new Matrix4(), local = new Matrix4(), normalMatrix = new Matrix3();
   for (const draw of draws) {
     const geometry = scene.geometries[draw.geometry], material = scene.materials[draw.material];
@@ -178,9 +179,42 @@ function mergeDraws(key: string, draws: readonly SceneDraw[], scene: ShardScene,
       normalMatrix.getNormalMatrix(world);
       const flip = world.determinant() < 0;
       const tint = draw.instances?.colours ? new Vector3(draw.instances.colours[copy * 3] ?? 1, draw.instances.colours[copy * 3 + 1] ?? 1, draw.instances.colours[copy * 3 + 2] ?? 1) : new Vector3(1, 1, 1);
+      const fold = foldOf(draw); if (fold !== null) tint.multiply(new Vector3(...fold));
       appendCopy(geometry, material, world, normalMatrix, flip, tint, key, tiles, p, n, draw.motion?.kind === 'sway' ? draw.motion.amount : 0, swingOf(draw));
     }
   }
+}
+
+/**
+ * meta ZONE-SIZE-LIMITS ZL30 (J551: the engine draws a material once): a plain lit material's colour rides the vertex
+ * colours (a pbr look already multiplies them in), so materials that differ only in colour share one merge entry and
+ * one engine merge. Mossgate's 130 materials are 68 such looks. The look's key, or null for a material that keeps its
+ * own entry (an authored entry, see-through or alpha-cut, or not lit).
+ */
+export function foldedLook(material: SceneMaterial): string | null {
+  if (material.kind !== 'standard' || material.entry !== null || material.transparent || material.alphaTest > 0) return null;
+  const look: Record<string, unknown> = { ...material }; delete look['key']; delete look['name']; delete look['colour']; delete look['vertexColours'];
+  return `look.${hashOf((h) => h.json(look)).slice(0, 16)}`;
+}
+
+/** A shard-format name (`[a-z][a-z0-9.-]*`) for a merge key: the GLB material name, or a hash of it. */
+const viewKey = (name: string): string => (/^[a-z][a-z0-9.-]{0,62}$/u.test(name) ? name : `m${hashOf((h) => h.json(name)).slice(0, 16)}`);
+
+/**
+ * meta ZONE-SIZE-LIMITS ZL29 (J551): a fine tile's `merged` row, the draws the engine merges for the view (AP8: a plain
+ * opaque lit surface, no card, motion or swing; its shadow folds into the tile's one shadow mesh a cast side, ZL28). An
+ * alpha-cut surface casts itself, so it stays out. Written only when the installed format reads the field.
+ */
+function viewMerged(): { add: (entry: Entry, name: string, casts: boolean) => void; row: () => { keys: string[]; draws: number; shadows: number } | null } {
+  const keys = new Set<string>(), sides = new Set<string>(); let draws = 0;
+  return {
+    add: (entry, name, casts) => {
+      const material = entry.material;
+      if (entry.card || entry.motion !== null || entry.swing === true || material.kind !== 'standard' || material.transparent || material.alphaTest > 0) return;
+      keys.add(viewKey(name)); draws += casts ? 2 : 1; if (casts) sides.add(material.side);
+    },
+    row: () => (keys.size === 0 || !('mergedWithinTile' in viewDrawsFormat) ? null : { keys: [...keys].sort(), draws, shadows: sides.size }),
+  };
 }
 
 /** AP15: one instanced draw's copies in one tile: its base geometry (local, uvs and vertex colours as the merge writes
@@ -622,24 +656,37 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
   }
   // static parts (AP2): merged per entry (a material and the motion its draws declare) per tile
   const draws = scene.parts.filter((part) => part.panel === undefined).flatMap((part) => part.draws), byEntry = new Map<string, SceneDraw[]>(), entries = new Map<string, Entry>();
+  // ZL30: each folded look's white material, by its key
+  const looks = new Map<string, SceneMaterial>();
   const entryOf = (material: string, motion: SceneMotion | null, card = false, swing = false): string | null => {
-    const found = scene.materials[material]; if (found === undefined) return null;
+    const found = scene.materials[material] ?? looks.get(material); if (found === undefined) return null;
     const key = entryKey(material, motion, card, swing); if (!entries.has(key)) entries.set(key, { material: found, motion, card, ...(swing ? { swing } : {}) }); return key;
   };
   // SS8d: every part's hung bodies, numbered across the shard; a draw, card or lamp's channel is its number + 1
   const { swings, swingBase } = shardSwings(scene.parts);
   const swingChannel = new Map<SceneDraw, number>();
   for (const part of scene.parts) for (const draw of part.draws) if (draw.swing !== undefined) swingChannel.set(draw, (swingBase.get(part) ?? 0) + draw.swing + 1);
-  const instanced = new Map<string, InstancedGroup[]>();
+  const instanced = new Map<string, InstancedGroup[]>(), drawKeys = new Map<SceneDraw, string>(), folds = new Map<SceneDraw, Rgb>();
   for (const draw of draws) {
-    const key = entryOf(draw.material, draw.motion, false, draw.swing !== undefined); if (key === null) continue;
-    // AP15: a still InstancedMesh stays instanced, its copies in the tiles of their seats
-    const groups = draw.motion === null && draw.swing === undefined && (draw.instances?.count ?? 0) >= INSTANCE_MIN ? instanceGroups(key, draw, scene) : null;
-    if (groups !== null) { for (const [tile, group] of groups) { const list = instanced.get(tile) ?? []; list.push(group); instanced.set(tile, list); } continue; }
+    const still = draw.motion === null && draw.swing === undefined;
+    // AP15: a still InstancedMesh stays instanced, its copies in the tiles of their seats (its own material's entry)
+    const groups = still && (draw.instances?.count ?? 0) >= INSTANCE_MIN && scene.materials[draw.material] !== undefined ? instanceGroups(entryKey(draw.material, null), draw, scene) : null;
+    if (groups !== null) {
+      const key = entryOf(draw.material, null); if (key === null) continue;
+      drawKeys.set(draw, key);
+      for (const [tile, group] of groups) { const list = instanced.get(tile) ?? []; list.push(group); instanced.set(tile, list); }
+      continue;
+    }
+    // ZL30: a still draw on a plain lit material merges under its look, its colour in its vertex colours
+    const material = scene.materials[draw.material], look = still && material !== undefined ? foldedLook(material) : null;
+    if (look !== null && material !== undefined && !looks.has(look)) looks.set(look, { ...material, key: look, name: look, colour: [1, 1, 1], vertexColours: true });
+    if (look !== null && material !== undefined) folds.set(draw, material.colour);
+    const key = entryOf(look ?? draw.material, draw.motion, false, draw.swing !== undefined); if (key === null) continue;
+    drawKeys.set(draw, key);
     const list = byEntry.get(key) ?? []; list.push(draw); byEntry.set(key, list);
   }
   const tiles = new Map<string, Map<string, Merge>>();
-  for (const [key, list] of byEntry) mergeDraws(key, list, scene, tiles, (draw) => swingChannel.get(draw) ?? 0);
+  for (const [key, list] of byEntry) mergeDraws(key, list, scene, tiles, (draw) => swingChannel.get(draw) ?? 0, (draw) => folds.get(draw) ?? null);
   // cards (AP11): every sprite and every point a camera-facing quad in its seat's tile
   let cards = 0;
   for (const part of scene.parts) {
@@ -663,7 +710,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     return { id: part.panel ?? part.name, merges, shadows };
   });
   const names = new Map<string, string>(), glbNames = new Map([...entries].map(([key, entry]) => [key, glbName({ ...entry.material, key, name: entry.card || entry.motion !== null ? `${entry.material.name}-${key.slice(entry.material.key.length + 1)}` : entry.material.name }, names)]));
-  const casts = new Map<string, boolean>(); for (const draw of draws) { const key = entryKey(draw.material, draw.motion, false, draw.swing !== undefined); casts.set(key, (casts.get(key) ?? false) || draw.castShadow); }
+  const casts = new Map<string, boolean>(); for (const draw of draws) { const key = drawKeys.get(draw) ?? entryKey(draw.material, draw.motion, false, draw.swing !== undefined); casts.set(key, (casts.get(key) ?? false) || draw.castShadow); }
   const lookMaterials: Record<string, unknown> = {}, propMaterials: Record<string, unknown> = {};
   for (const [key, entry] of entries) {
     const name = glbNames.get(key) ?? key, file = entry.material.map === null ? undefined : textureFiles.get(entry.material.map);
@@ -714,11 +761,11 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
   for (const address of addresses) {
     const merges = tiles.get(address) ?? new Map<string, Merge>();
     const [x = 0, z = 0] = address.split('/').map(Number);
-    const primitives: GlbPrimitive[] = [], dependencies = new Set<string>(), drawn = new Box3();
+    const primitives: GlbPrimitive[] = [], dependencies = new Set<string>(), drawn = new Box3(), merged = viewMerged();
     for (const [key, merge] of [...merges].sort(([p], [q]) => p.localeCompare(q))) {
       const entry = entries.get(key), material = entry?.material; if (entry === undefined || material === undefined || merge.position.length === 0) continue;
       for (const primitive of primitivesOf(merge, entry, glbNames.get(key) ?? key, casts.get(key) ?? true, true)) {
-        primitives.push(primitive);
+        primitives.push(primitive); merged.add(entry, glbNames.get(key) ?? key, primitive.castShadow !== false);
         // a card draws past its seats by its corners and its rise: the tile's drawn box holds that reach
         const corner = primitive.geometry.getAttribute('corner');
         if (entry.card && corner !== undefined) {
@@ -760,6 +807,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     const sum = (pick: (f: Shardfile['files'][number]) => number): number => rows.reduce((n, f) => n + pick(f), 0) + textures.reduce((n, f) => n + pick(f), 0);
     tile.compressed += sum((f) => f.compressed); tile.decoded += sum((f) => f.decoded); tile.gpu += sum((f) => f.gpu);
     tile.triangles += rows.reduce((n, f) => n + f.triangles, 0); tile.draws += rows.reduce((n, f) => n + f.draws, 0);
+    const mergedRow = merged.row(); if (mergedRow !== null) Object.assign(tile, { merged: mergedRow });
     if (!drawn.isEmpty()) {
       tile.bounds.min[1] = Math.min(tile.bounds.min[1], drawn.min.y); tile.bounds.max[1] = Math.max(tile.bounds.max[1], drawn.max.y);
       // AP15: an instanced copy is whole in its seat's tile, so it may hang over the tile's edge: its draw bounds say so

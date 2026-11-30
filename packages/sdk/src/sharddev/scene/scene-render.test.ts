@@ -133,10 +133,11 @@ test('a three.js node material compiles its TSL slots through graph() (AP13)', (
 // material's map kept, and a graph material's card or motion refused rather than dropped.
 test('a material colour leaves the compiler in sRGB, as the format and the engine read it', () => {
   const lowered = lowerShard({ slug: 'c', name: 'c' }, (world) => {
-    world.part('pond', (part) => { part.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2), new THREE.MeshStandardMaterial({ color: '#7a8a36', emissive: '#ff9a3a' }))); });
+    world.part('pond', (part) => { part.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2), new THREE.MeshStandardMaterial({ color: '#7a8a36', emissive: '#ff9a3a', alphaTest: 0.5 }))); });
   });
   const entry = Object.entries(sceneShardfile(lowered).shard.look.materials).find(([id]) => id !== 'scene.ground')?.[1] as { colour: number[]; emissive: number[] };
-  // three holds '#7a8a36' as linear (0.195, 0.254, 0.037); the shardfile says the hex the author typed
+  // three holds '#7a8a36' as linear (0.195, 0.254, 0.037); the shardfile says the hex the author typed (an alpha-cut
+  // material keeps its own entry: a plain one's colour rides its vertex colours, scene-colour-fold.test.ts)
   expect(entry.colour.map((c) => Math.round(c * 255))).toEqual([0x7a, 0x8a, 0x36]);
   expect(entry.emissive.map((c) => Math.round(c * 255))).toEqual([0xff, 0x9a, 0x3a]);
   // the engine's hemisphere takes the ambient key's intensity as is: the cleanroom's HemisphereLight number, never x pi
