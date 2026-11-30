@@ -16,6 +16,13 @@ does, for example "nothing: `wildshard upgrade` runs the migration",
 or the manual step it prints. The procedure is the
 `sdk-breaking-release` skill.
 
+## v0.9.7 (2026-11-29)
+
+- npx @wildshard/cli new gives each builder a slug of their own and names the zone from what was typed.
+- A zone named only by its slug shows Coming soon to players, so upload now warns about it.
+- wildshard upload installs the headless browsers it needs the first time.
+- The engine pin is the final 0.1.100, so this release is the one npx gives everyone.
+
 ## v0.9.6 (2026-11-29)
 
 - wildshard upload with no file named builds the shard file first: the hero when it needs one, check, a commit, prepare, build.
