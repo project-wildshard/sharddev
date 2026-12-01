@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.11 (2026-11-30)
+
+- A zone that keeps library models no longer counts them as a budget line, so check and build report only what the zone adds.
+- A new zone prints no budget line, so a fresh template stays clean.
+
 ## v0.9.10 (2026-11-30)
 
 - A fresh template from npm create now passes wildshard check with no output, so a new zone starts clean.
