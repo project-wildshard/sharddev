@@ -2,15 +2,12 @@
 
 > Written by: Claude
 
-Handoff opus-clean-template-2 18:40 Cancún: done CT2 `172fbb3f` (with the same-bytes fix `79b76d33`), CT3
-`172fbb3f`; release lane sonnet-clean-template-ship cutting the CLI patch for CT4; next CT4: in a fresh HOME,
-`npx @wildshard/cli@<version> new my-zone`, then `check .` and `dev`.
+Handoff opus-clean-template-2 19:45 Cancún: done CT4 on v0.9.11 (`943c69f8`); plan done; nothing running.
 
-> **State:** in progress, approved by Jake on 2026-11-30 at 15:36 Cancún (meta onboarding grill Q53 to Q56); lane
-> opus-clean-template-2 finishes it. CT1 to CT3 are on main. A Sonnet release lane publishes the CLI, then CT4 runs it
-> in a fresh HOME.
+> **State:** done, 2026-11-30: approved by Jake at 15:36 Cancún (meta onboarding grill Q53 to Q56). On the published
+> CLI 0.9.11, a fresh HOME's `new`, `check .` and `dev` print zero budget lines, and check passes.
 >
-> **Progress:** 3 of 4
+> **Progress:** 4 of 4
 
 ## Why
 
@@ -97,7 +94,7 @@ Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its en
 | CT1 | Mossgate authors no lamp past the 16 brightest | done 6d29e9f8   |
 | CT2 | The installed CLI's new, dev and check: quiet  | done 172fbb3f   |
 | CT3 | check and the sdk read one set of lines        | done 172fbb3f   |
-| CT4 | **Ship and verify end to end**                 | a release       |
+| CT4 | **Ship and verify end to end**                 | done v0.9.11    |
 
 ### CT1: Mossgate authors no lamp past the 16 brightest
 
@@ -113,11 +110,7 @@ done 172fbb3f
 
 ### CT4: Ship and verify end to end
 
-- **Done when.** After the sharddev release that carries `plan/zsl`, its engine pin and CT1 to CT3, a clean HOME runs
-  `npx @wildshard/cli@<that version> new my-zone`, then `npx @wildshard/cli dev` and `npx @wildshard/cli check .`.
-  Both print zero budget lines by CT2's patterns, and check passes. The counts go in the commit body and a receipt.
-  ONBOARDING ON2's rerun shows no snag (e). This can share the run with ZONE-SIZE-LIMITS ZL13, which checks the same
-  fresh template from the published sdk.
+done v0.9.11 (`943c69f8`): new 0, check 0 (pass, 0 warnings), dev 0 budget lines
 
 ## Seams
 
