@@ -24,6 +24,12 @@ describe('clientPage', () => {
     expect(clientPage(html, '{}', 'a<b', true)).toContain(`"slug":"a${String.fromCodePoint(92)}u003cb"`);
     expect(clientPage(page('{}'), '{}', 'isle', true), 'a client with no catalogue gets none').not.toContain('ws-catalogue');
   });
+  it('meta QA 12-01 row 2: drops a draft\'s slug from the cooked spawn rows, so a live zone\'s draft never reads the platform\'s packs', () => {
+    const rows = { cacheName: 'ws-assets-v1', client: { isle: { phone: { url: '/a' } }, other: { phone: { url: '/b' } } }, grid: { '100': { isle: {}, other: {} }, '000': { other: {} } } };
+    expect(bank(clientPage(page(JSON.stringify({ spawnManifests: rows })), '{}', 'isle', false))).toEqual({ entryPrograms: { isle: false },
+      spawnManifests: { cacheName: 'ws-assets-v1', client: { other: { phone: { url: '/b' } } }, grid: { '100': { other: {} }, '000': { other: {} } } } });
+    expect(bank(clientPage(page(JSON.stringify({ spawnManifests: rows })), '{}', 'isle', true)), 'a cooked page keeps its own rows').toEqual({ spawnManifests: rows });
+  });
   it('leaves the bank alone when the programs are recorded', () => {
     expect(bank(clientPage(page('{"common":[]}'), '{}', 'isle', true))).toEqual({ common: [] });
   });
