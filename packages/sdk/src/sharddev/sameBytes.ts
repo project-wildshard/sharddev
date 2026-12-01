@@ -158,6 +158,29 @@ function renameDeep(value: unknown, rename: (text: string) => string, sizes: Rea
   return out;
 }
 
+/** meta QA 12-01 row 2 (t24's zone reviews): a JSON row that names a re-encoded blob by file and declares its `bytes` (a
+ *  painted look's atlas: `{ file: 'models/painted/atlas-<hash>.png', bytes }`) kept the old size, so the page refused the
+ *  new bytes ("Binary source byte count differs") and Nalati never loaded. Each such `bytes`, still the old size, takes the
+ *  new one. `resized` maps a re-encoded blob's new name to its old and new sizes. */
+function resizeRows(value: unknown, resized: ReadonlyMap<string, { readonly from: number; readonly to: number }>): boolean {
+  if (Array.isArray(value)) { let changed = false; for (const item of value) changed = resizeRows(item, resized) || changed; return changed; }
+  if (!isRecord(value)) return false;
+  let changed = false;
+  if (typeof value['bytes'] === 'number') for (const field of Object.values(value)) {
+    if (typeof field !== 'string') continue;
+    const size = [...field.matchAll(HASH)].map(([word]) => resized.get(word)).find(entry => entry !== undefined);
+    if (size !== undefined && value['bytes'] === size.from) { value['bytes'] = size.to; changed = true; break; }
+  }
+  for (const item of Object.values(value)) changed = resizeRows(item, resized) || changed;
+  return changed;
+}
+/** A renamed JSON text whose rows declare a re-encoded blob's old size, with each such size the new one. */
+function resizeText(text: string, resized: ReadonlyMap<string, { readonly from: number; readonly to: number }>): string {
+  if (resized.size === 0 || ![...text.matchAll(HASH)].some(([word]) => resized.has(word))) return text;
+  const value: unknown = JSON.parse(text);
+  return resizeRows(value, resized) ? JSON.stringify(value) : text;
+}
+
 const MOUNT_ENCODED = /\.(?:png|jpe?g|glb)$/iu;
 
 export interface SameBytesOptions {
@@ -200,6 +223,7 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   };
   // 1. the binary blobs: each re-encode that keeps every declared cost
   const binary = new Map<string, string>(), newBytes = new Map<string, Uint8Array>(), costs = new Map<string, Costs>();
+  const resized = new Map<string, { from: number; to: number }>();
   const assets = new Map<string, Uint8Array>();
   for (const [reference, bytes] of input.assets) {
     const declaration = declarations.get(reference);
@@ -213,7 +237,7 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     const image = declaration.kind === 'image';
     if (actual === undefined || (image ? COST_KEYS.some(key => actual[key] > declaration[key]) : actual.triangles > declaration.triangles || actual.draws > declaration.draws)) { assets.set(reference, bytes); continue; }
     const hash = sha(out);
-    binary.set(reference, hash); newBytes.set(hash, out); assets.set(hash, out);
+    binary.set(reference, hash); newBytes.set(hash, out); assets.set(hash, out); resized.set(hash, { from: bytes.length, to: out.length });
     if (!image) costs.set(hash, actual);
     files++; before += bytes.length; after += out.length;
   }
@@ -228,7 +252,7 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     if (out === undefined) { mountBytes.push({ url: mount.url, bytes: mount.bytes }); continue; }
     if (!declarations.has(old)) { files++; before += mount.bytes.length; after += out.length; }
     const hash = sha(out);
-    if (named) { binary.set(old, hash); newBytes.set(hash, out); }
+    if (named) { binary.set(old, hash); newBytes.set(hash, out); resized.set(hash, { from: mount.bytes.length, to: out.length }); }
     mountBytes.push({ url: mount.url, bytes: out });
   }
   // 3. the JSON blobs, server JSON and JSON mounts take their new names to a fixed point
@@ -239,30 +263,31 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   const serverJson = (input.output.server ?? []).map(blob => ({ blob, text: jsonText(blob.bytes) }));
   let names = new Map(binary);
   const renameText = (text: string, map: ReadonlyMap<string, string>): string => text.replaceAll(HASH, word => map.get(word) ?? word);
+  const renameJson = (text: string, map: ReadonlyMap<string, string>): string => { const out = renameText(text, map); return out === text ? text : resizeText(out, resized); };
   for (let round = 0; ; round++) {
     const next = new Map(binary);
-    for (const { reference, text } of jsonAssets) { const out = renameText(text, names); if (out !== text) next.set(reference, sha(new TextEncoder().encode(out))); }
-    for (const { blob, text } of serverJson) { if (text === undefined || pinned.has(blob.file.hash)) continue; const out = renameText(text, names); if (out !== text) next.set(blob.file.hash, sha(new TextEncoder().encode(out))); }
+    for (const { reference, text } of jsonAssets) { const out = renameJson(text, names); if (out !== text) next.set(reference, sha(new TextEncoder().encode(out))); }
+    for (const { blob, text } of serverJson) { if (text === undefined || pinned.has(blob.file.hash)) continue; const out = renameJson(text, names); if (out !== text) next.set(blob.file.hash, sha(new TextEncoder().encode(out))); }
     for (const mount of mountBytes) {
       if (mount.text === undefined) continue;
-      const old = sha(mount.bytes), out = renameText(mount.text, names);
+      const old = sha(mount.bytes), out = renameJson(mount.text, names);
       if (out !== mount.text && mount.url.includes(old) && !pinned.has(old)) next.set(old, sha(new TextEncoder().encode(out)));
     }
     if (next.size === names.size && [...next].every(([key, value]) => names.get(key) === value)) break;
     if (round > jsonAssets.length + mountBytes.length + 2) throw new Error('same-bytes: JSON renames did not settle');
     names = next;
   }
-  const rename = (text: string): string => renameText(text, names);
+  const rename = (text: string): string => renameText(text, names), renameJsonText = (text: string): string => renameJson(text, names);
   const sizes = new Map<string, number>([...newBytes].map(([hash, bytes]) => [hash, bytes.length] as const));
   for (const { reference, text } of jsonAssets) {
-    const out = rename(text);
+    const out = renameJsonText(text);
     if (out === text) continue;
     const bytes = new TextEncoder().encode(out), hash = sha(bytes);
     assets.delete(reference); assets.set(hash, bytes); sizes.set(hash, bytes.length);
   }
   const server = (input.output.server ?? []).map(blob => {
     const text = serverJson.find(row => row.blob === blob)?.text;
-    const out = text === undefined || pinned.has(blob.file.hash) ? undefined : rename(text);
+    const out = text === undefined || pinned.has(blob.file.hash) ? undefined : renameJsonText(text);
     if (out === undefined || out === text) return blob;
     const bytes = new TextEncoder().encode(out), hash = sha(bytes);
     sizes.set(hash, bytes.length);
@@ -270,13 +295,13 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   });
   const cookMounts = mountBytes.map(mount => {
     if (mount.text === undefined) return { url: rename(mount.url), bytes: mount.bytes };
-    const out = rename(mount.text);
+    const out = renameJsonText(mount.text);
     return { url: rename(mount.url), bytes: out === mount.text ? mount.bytes : new TextEncoder().encode(out) };
   });
   const platform = input.output.platform === undefined ? undefined : (() => {
     const { sections, files: sectionFiles } = input.output.platform;
     const filesOut = new Map([...sectionFiles].map(([path, bytes]) => {
-      const text = jsonText(bytes), out = text === undefined ? undefined : rename(text);
+      const text = jsonText(bytes), out = text === undefined ? undefined : renameJsonText(text);
       return [rename(path), out === undefined || out === text ? bytes : new TextEncoder().encode(out)] as const;
     }));
     return { sections: sections.map(row => {

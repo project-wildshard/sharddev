@@ -123,6 +123,24 @@ it('renames each re-encoded blob and every reference, so the written product res
   expect(() => { assertNoRenamedBlobNames(directory, same.renamed); }).toThrow(/stale\.json names/u);
 }, 120_000);
 
+// meta QA 12-01 row 2 (t24's zone reviews): Nalati's painted look names its atlas by file and declares its bytes; the atlas
+// was packed smaller but the row kept the old size, so the page refused it and the zone never loaded under `wildshard dev`.
+it('a row that names a packed blob by file and declares its bytes takes the new size', async () => {
+  const pngHash = hashImmutableBytes(png), shard = emptyShardfile({ slug: 'same-bytes-sized', name: 'Sized', author: 'Test', revision: 1, seed: 3 });
+  const look = new TextEncoder().encode(JSON.stringify({ source: { atlas: { file: `models/painted/atlas-${pngHash}.png`, bytes: png.length }, other: { file: 'x.bin', bytes: png.length } } }));
+  const lookHash = hashImmutableBytes(look);
+  shard.files = [{ hash: pngHash, kind: 'image', compressed: png.length, ...assetCost('image', png), dependencies: [], critical: false },
+    { hash: lookHash, kind: 'json', compressed: look.length, ...assetCost('json', look), dependencies: [pngHash], critical: false }];
+  const same = await sameBytesProduct({ shard, assets: new Map([[pngHash, png], [lookHash, look]]), output: {} }, { encode: bytes => sameBytesEncode(bytes) });
+  const newPng = same.assets.get(same.renamed.get(pngHash) ?? ''), newLook = same.assets.get(same.renamed.get(lookHash) ?? '');
+  if (newPng === undefined || newLook === undefined) throw new Error('renamed blobs missing');
+  expect(newPng.length).toBeLessThan(png.length);
+  const rows = JSON.parse(new TextDecoder().decode(newLook)) as { source: { atlas: { file: string; bytes: number }; other: { bytes: number } } };
+  expect(rows.source.atlas).toEqual({ file: `models/painted/atlas-${same.renamed.get(pngHash) ?? ''}.png`, bytes: newPng.length });
+  expect(rows.source.other.bytes, 'a row naming no packed blob keeps its size').toBe(png.length);
+  expect(hashImmutableBytes(newLook)).toBe(same.renamed.get(lookHash));
+});
+
 it('leaves a GLB under a declared critical, tile, far or near cost as it is: meshopt declares more decoded bytes', async () => {
   const glbHash = hashImmutableBytes(glb), shard = emptyShardfile({ slug: 'same-bytes-budget', name: 'Budget', author: 'Test', revision: 1, seed: 3 });
   shard.files = [{ hash: glbHash, kind: 'glb', compressed: glb.length, ...assetCost('glb', glb), dependencies: [], critical: true }];
