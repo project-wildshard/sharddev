@@ -69,7 +69,7 @@ Those products are not standalone yet: C0 still has to move shard-owned
 `/assets` files into them, and Pine's 270.4 MB has 29.6 MB of room. The
 optional author data (D5: `fence-reads.json`, `packs-set.json`, program
 lists) needs format to admit it first, or the validator calls it
-unlisted. Both are rows in `docs/plans/`.
+unlisted. Both are rows in `docs/plans-jake/`.
 
 ## Upload
 
