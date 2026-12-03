@@ -18,13 +18,13 @@ The scaffold, plus the two commands that get a built product to the server:
 - `src/web/`: the Preact web app, with its own `tsconfig.json` (DOM lib).
 - `src/tools/build-web.ts`: esbuild into `src/dist/web` (`--dev` watches and serves).
 - `src/e2e/`: Playwright smoke test (CI).
-- `src/scripts/.kit/`: repo tooling (asks, md-wrap, lint), plain JS (J329).
+- `src/scripts/.kit/`: repo tooling (asks, md-wrap, lint), plain JS (Jake, 2026-11-13).
 
 ## The shard file
 
 `wildshard build <project> [folder]` builds the shard file folder, then
-writes the shard file, the tarball `api-server` takes (C0, J137), as
-`<slug>.shardfile` beside the folder (meta SHARD-AUTHORING SA3, J170: there
+writes the shard file, the tarball `api-server` takes (Jake, 2026-11-05; C0), as
+`<slug>.shardfile` beside the folder (meta SHARD-AUTHORING SA3; Jake, 2026-11-07: there
 is no separate pack step). `wildshard check` does the same in its build
 step and names the file in its note. `wildshard build <folder> [file]`
 writes the shard file of a folder already built (a shard repo's
@@ -51,7 +51,7 @@ program as `sharddev`, a second name on the `bin`.
 4. **Write**, by rename, to `<slug>.shardfile` beside the folder, or the
    path given. Over 450 MB
    (`api-server`'s D31) it warns and still writes: that cap is the
-   server's to raise (J137).
+   server's to raise (Jake, 2026-11-05).
 
 Measured on this Mac on products under singleplayer's `out/`, read only:
 
@@ -75,11 +75,11 @@ unlisted. Both are rows in `docs/plans-jake/`.
 
 `sharddev upload <shardfile> --channel staging|prod [--server <url>]
 [--level <n>]` sends a built shardfile to `api-server`, whose
-`docs/design.md` owns the protocol. J96 puts the compression here; the
-server only checks and stores. `--channel` has no default (J301): a
+`docs/design.md` owns the protocol. Jake's 2026-11-05 decision puts the compression here; the
+server only checks and stores. `--channel` has no default (Jake, 2026-11-12): a
 missing or other value refuses before the file is read, and `prod` goes
 on the wire as `production`. The commit also names the sharddev, engine
-and shard-format versions the shard was built with (J306): engine's and
+and shard-format versions the shard was built with (Jake, 2026-11-12): engine's and
 shard-format's from the nearest `node_modules` at or above the shard
 project, else the copy this sharddev carries.
 
@@ -90,7 +90,7 @@ project, else the copy this sharddev carries.
    `heroHash` (meta SHARD-AUTHORING UP4) and it equals this card's
    digest, a new version refuses here and names `wildshard hero`.
 2. **Sign.** Ed25519 over the raw 32 bytes of the tarball's SHA-256
-   (J69), with `WILDSHARD_CREATOR_PRIVATE_KEY` (base64 PKCS#8).
+   (Jake, 2026-11-05), with `WILDSHARD_CREATOR_PRIVATE_KEY` (base64 PKCS#8).
 3. **Already there?** `GET /api/shardfiles` lists stored hashes, so a
    re-upload prints the revision and sends nothing.
 4. **Compress**, in memory. Below a 1% saving the plain tarball goes
@@ -109,14 +109,14 @@ the function runs.
 
 The tarball reader, the strip-types hook and the wire shapes come from
 `@wildshard/format` (`tar`, `formatHook`, `uploadWire`), which `api-server`
-uses too: neither repo depends on the other (J27). Format ships raw
+uses too: neither repo depends on the other (Jake, 2026-11-04). Format ships raw
 .ts, so it never loads by a static import: `upload/wire.ts` installs the
 hook and uses a top-level `await import`. A reply that does not parse
 fails the upload rather than guess.
 
 ### The Brotli level
 
-Default **6**. J84 said 11; these numbers replace that. Measured on this
+Default **6**. Jake's 2026-11-05 decision said 11; these numbers replace that. Measured on this
 Mac with no real shard available to read: a 271.2 MB ustar of real,
 deduplicated game assets (KTX2, GLB, binary streams, JSON) mixed so
 level 5 lands on what the real 270.4 MB Pine Hollow saved at level 5
@@ -159,7 +159,7 @@ the whole-tarball one above.
 - Shard authors install this package with `npm install @wildshard/sdk`.
   `docs/dev.md` records the temporary pnpm fallback until NP7 ships.
 - `package.json` and the lockfile name the engine and format versions.
-  Format keeps the `@wildshard/format` import key until J308 completes.
+  Format keeps the `@wildshard/format` import key until the rename (Jake, 2026-11-12) completes.
   NPM-PUBLISH NP7 moves the SDK's own dependency specs to npm.
 
 ## Boundaries the checks enforce

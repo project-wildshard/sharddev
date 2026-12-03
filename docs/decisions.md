@@ -6,9 +6,9 @@ this repo's own decisions are D-numbers.
 
 ## Cross-repo (J)
 
-- **J7**: `shardfile` holds spec + validator. The bake/build CLI goes to `sharddev`
-- **J8**: `sharddev` runs the engine's client build against its server build. It also holds the explorers, the arena and the drafts tool
-- **J21**: The **author SDK** (what shard generators import) lives in **`sharddev`**, which re-exports what it needs from `engine`
+- **Jake's 2026-11-04 decision**: `shardfile` holds spec + validator. The bake/build CLI goes to `sharddev`
+- **Jake's 2026-11-04 decision**: `sharddev` runs the engine's client build against its server build. It also holds the explorers, the arena and the drafts tool
+- **Jake's 2026-11-04 decision**: The **author SDK** (what shard generators import) lives in **`sharddev`**, which re-exports what it needs from `engine`
 
 ## This repo (D)
 
@@ -16,7 +16,7 @@ this repo's own decisions are D-numbers.
   `project/journal/` entry (from greenroom; `.githooks/pre-commit`).
 - **D27**: 2026-11-04: main only: no branches, no worktrees, every
   agent commits on `main` by pathspec (from greenroom).
-  Replaced for plan work by J240/J290 (2026-11-12): a plan may use
+  Replaced for plan work by Jake's decisions of 2026-11-10 and 2026-11-12 (2026-11-12): a plan may use
   `.worktrees/<slug>` on `plan/<slug>`, pushed and landed only by
   `land`; everything else still commits on `main`.
 - **D28**: 2026-11-05: lint is the strictest of greenroom and
