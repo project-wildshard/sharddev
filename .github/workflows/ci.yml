@@ -49,7 +49,7 @@ jobs:
     needs: release-gate
     if: ${{ !cancelled() && needs.release-gate.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') && 5 || 15 }}
+    timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') && 5 || 20 }}
     env:
       APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
     steps:
@@ -111,7 +111,8 @@ jobs:
       - run: node src/scripts/.kit/bin-pins.mjs
       - name: Prove the installed global store layout
         run: node src/scripts/.kit/assert-store-layout.mjs
-      # The same members as pnpm check bar check:watch-build (a GPU and a devserver client: pre-push only); author tests run in products.
+      # Every member of pnpm check runs here or in products (PUSH-GATE PG1, PG2): the pre-push proves only
+      # what a change touches (D1, 3 minutes), so CI is where the whole suite runs. Author tests run in products.
       - run: node scripts/check-lift-review.mjs
         working-directory: packages/sdk
       - run: pnpm typecheck
@@ -181,6 +182,17 @@ jobs:
       - run: pnpm check:agent-sync
       - run: node --test '.agents/hooks/test/*.test.mjs'
       - run: pnpm check:parity
+      # PUSH-GATE PG1: the members of pnpm check that only the pre-push ran until 2026-12-03.
+      - name: Kit content tests
+        run: pnpm test:content
+      - name: Root kit and hook tests
+        run: node --test --test-concurrency=2 'src/test/.kit/*.test.mjs' '.githooks/*.test.mjs'
+      - run: pnpm check:agents
+      - run: node --check src/scripts/.kit/chromium-keychain-check.mjs
+      - name: Repo gate tests
+        run: node --test --test-concurrency=2 src/test/format-api-gate.test.mjs src/test/disk-land.test.mjs src/test/grid-pointer.test.mjs src/test/sdk-exports.test.mjs src/test/main-watch.test.mjs src/test/own-peers.test.mjs src/test/package-engines.test.mjs src/test/retired-vocabulary.test.mjs src/test/full-suite-guard.test.mjs
+      - run: node src/scripts/retired-vocabulary.mjs
+      - run: node src/scripts/sdk-exports.mjs check
       - run: pnpm exec vitest run --config test/ci/generation-cache.vitest.mjs
         working-directory: packages/build
       - run: node --test ../dev/test/ci/generation-cli.test.mjs
@@ -365,6 +377,20 @@ jobs:
       - name: End-to-end
         if: ${{ !cancelled() && matrix.suite == 'browser' }}
         run: pnpm test:e2e
+      # PUSH-GATE PG2 (D3): watch equals build, on SwiftShader. It left the pre-push (74 s plus a browser slot); here a
+      # skipped comparison is red (WS_PARITY_REQUIRED), and the frames are kept when it fails.
+      - name: Watch equals build
+        if: ${{ !cancelled() && matrix.suite == 'browser' }}
+        env:
+          WS_PARITY_REQUIRED: '1'
+          WS_PARITY_FRAMES: ${{ github.workspace }}/tmp/watch-parity
+        run: pnpm check:watch-build
+      - if: failure() && matrix.suite == 'browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: watch-parity-frames
+          path: tmp/watch-parity/
+          if-no-files-found: ignore
       # MEMORY-STRUCTURE STR10, MEMORY-GATES MG2: the phone memory probe a shard repo runs, booted online with the
       # local Node world and no in-page server, on the starter (an under-line control).
       - name: Online phone memory reading of Mossgate

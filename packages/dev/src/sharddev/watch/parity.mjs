@@ -11,7 +11,7 @@
 //
 //   node src/sharddev/watch/parity.mjs [--source <dir>] [--out <dir>]   one comparison; exit 1 when red (frames: --out, else
 //                                                                        $WS_PARITY_FRAMES, else the repo's tmp/watch-parity)
-//   node src/sharddev/watch/parity.mjs --check                           sharddev's pre-push: the clean run must be green,
+//   node src/sharddev/watch/parity.mjs --check                           hosted CI (PUSH-GATE PG2): the clean run is green,
 //                                                                        and the live page with its roof colour halved (a
 //                                                                        planted material difference) must be red
 //   node src/sharddev/watch/parity.mjs --rebase                          write this run's drift as the baseline
@@ -207,6 +207,9 @@ async function settled(page, live, first) {
   throw new Error(`watch equals build: the ${side} page's ${id} frame changed while its camera stood still (${score.mean}/255 ${(score.share * 100).toFixed(2)}% between its first shot and one after the other cameras${gone.length > 0 ? `; gone since: ${said(gone)}` : ''}${came.length > 0 ? `; new since: ${said(came)}` : ''}): the page was shot before it settled, so the parity would measure this machine's speed. Wait for what changed before the first shot (both shots: ${out}).`);
 }
 
+/** Metal on a Mac; elsewhere (the hosted CI runner, PUSH-GATE PG2, D3) the software GPU, SwiftShader. */
+const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
 /** The planted difference: the live page's roof colour halved (page code, passed as text). */
 const PLANT = `window.__wildshard.world.game.rootScene.getObjectByName('devScene')?.traverse((o) => { if (o.material?.name === 'roof') o.material.color.multiplyScalar(0.5); })`;
 
@@ -225,7 +228,7 @@ async function compare(a, b) {
 /** Both back ends, every camera: the clean comparison, and with `plant` the planted one too. */
 async function run(plant) {
   const live = serve('watch'), built = serve('dev');
-  const browser = await chromium.launch({ headless: true, args: ['--use-mock-keychain', '--password-store=basic', '--mute-audio', '--use-angle=metal', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ headless: true, args: ['--use-mock-keychain', '--password-store=basic', '--mute-audio', ...GPU_ARGS] });
   try {
     const [liveUrl, builtUrl] = await Promise.all([live.url, built.url]);
     const watched = await shoot(browser, liveUrl, true, plant ? [PLANT] : []), [baked] = await shoot(browser, builtUrl, false);
@@ -262,7 +265,8 @@ async function main() {
     // an engine pin from before this sdk's dev hook serves no page watch can drive, and a machine with no client (offline, no
     // release asset) or no browser has nothing to compare: the check says so and passes. Only a comparison goes red.
     const message = cause instanceof Error ? cause.message : String(cause);
-    if (values.check !== true || !/dev hook|dev client|engine release .* has no|fetch failed|browserType\.launch/u.test(message)) throw cause;
+    // CI sets WS_PARITY_REQUIRED=1 (PUSH-GATE PG2): there the comparison is the gate, so a skip is a red.
+    if (values.check !== true || process.env.WS_PARITY_REQUIRED === '1' || !/dev hook|dev client|engine release .* has no|fetch failed|browserType\.launch/u.test(message)) throw cause;
     console.info(`watch equals build: skipped, ${/(this engine client[^\n]*|the page's dev hook[^\n]*)/u.exec(message)?.[1] ?? message.split('\n')[0]}`);
     return;
   }

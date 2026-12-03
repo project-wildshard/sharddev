@@ -8,3 +8,21 @@ it sharddev only: the `check:push` switch goes in sharddev's own
 the kit, and PG8 (the other repos) is dropped. The plan drops its
 `0review-` prefix and builds, CI first: nothing leaves the local gate
 before CI runs it green.
+
+Built by meta-59 itself (Jake's /goal: "no subagents do it yourself"),
+CI first. PG1 adds every member of `pnpm check` that only the pre-push
+ran to ci.yml's `check` job (kit content tests, the root `.kit` and hook
+tests, eight named gate tests, check:agents, retired vocabulary, sdk
+exports); each ran green locally first, one at a time (the hook tests
+310 s at load 14). PG2 moves the watch parity into `products (browser)`
+on SwiftShader (D3): off a Mac `parity.mjs` launches
+`--use-angle=swiftshader`, and `WS_PARITY_REQUIRED=1` makes a skipped
+comparison red there, so CI can't pass by not comparing. PG3 to PG7:
+`run-checks.mjs` runs `check:push` with the pushed range's files and a
+mode (docs, related, ci-only), prints step times and writes an AMBER
+receipt over 180 s without blocking (D2); `src/scripts/push-check.mjs`
+is the gate (full typecheck per D4, lint and format of the change, the
+cheap checks, then `vitest related` and the node tests that name the
+changed file); `test/hosted-only.json` holds the files over 20 s
+(J222), the hook suites over 40 s included; `pnpm check` now refuses a
+lane unless `CI=true` or `WS_FULL_SUITE=1` (PG7).
