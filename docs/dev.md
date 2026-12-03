@@ -12,7 +12,10 @@ command from `packages/sdk`.
 
 - `pnpm install`: installs deps and points `core.hooksPath` at `.githooks/`,
   through `pnpm:devPreinstall`. Never use `prepare` here (`../leftover/docs/repo-kit.md`).
-- `pnpm check`: typecheck + lint + format:check + unit tests + asks. The pre-push hook runs it.
+- `pnpm check`: the whole suite (typecheck, lint, format, every test, the watch parity). Hosted CI runs it;
+  a lane runs it only with `WS_FULL_SUITE=1` (a release, a named red; PUSH-GATE PG7).
+- `pnpm check:push`: the pre-push, at most 3 minutes (PUSH-GATE D1): typecheck, lint and format of the change,
+  the cheap repo checks, then only the tests the change reaches (`src/scripts/push-check.mjs`).
 - `pnpm test`: `node:test` on `src/**/*.test.ts` outside `src/ci`, run as .ts by Node's type stripping.
 - `pnpm test` (it runs the `.githooks/` suite): the `.githooks/` suite (CI, and pre-commit when hooks change).
 - `pnpm dev`: esbuild watch + the server on http://127.0.0.1:4403.
@@ -324,12 +327,17 @@ release. It waits until every package resolves to that version on
 | commit-msg | Conventional Commits subject ≤ 50, body ≤ 72, one `Assisted-by: AGENT:MODEL` trailer, no AI `Co-Authored-By` | `SKIP_ATTRIB=1` (human-only commit) |
 | pre-commit | `main` in the main checkout (D27), staged set echo, whitespace, 5 MB cap (Jake, 2026-11-16), credentials, sh / mjs syntax, new-plan Status line, journal (D25) | `ALLOW_BRANCH=1`, `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_JOURNAL=1` |
 | pre-commit | lint + format:check on staged code, typecheck; 8 s budget | `SKIP_BUDGET=1` (time only), `SKIP_CHECK=1` |
-| pre-push | outgoing commits: size, credentials, syntax; then `pnpm check` | `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_CHECK=1` |
+| pre-push | outgoing commits: size, credentials, syntax; then `pnpm check:push` (over 180 s warns, AMBER receipt) | `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_CHECK=1` |
 
 Bypasses are for the case they name, never for a red gate: fix the code,
 not the gate.
 
-pre-push runs `pnpm check` in a clean copy of the pushed commit. When it
+pre-push runs `pnpm check:push` in a clean copy of the pushed commit, with the
+pushed range in `WS_PUSH_FILES` and `WS_PUSH_MODE`: `docs` (prose only: no
+tests), `ci-only` (a lockfile, `package.json`, a tsconfig, Vitest config or
+`.github/`: static checks, the suite on hosted CI) or `related` (the tests the
+change reaches). `test/hosted-only.json` lists the files over 20 s that only
+hosted CI runs (J222). When it
 is red and a local run is green, run the step the gate's way:
 `node .githooks/push-gate-copy.mjs -- pnpm check:watch-build` (any
 command; a commit before `--`). The watch parity keeps its frames in

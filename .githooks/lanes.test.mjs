@@ -85,4 +85,49 @@ describe('check lanes', () => {
     assert.notEqual(result.status, 0, 'push should have been blocked');
     assert.match(result.stderr, /push lane: pnpm check[\s\S]*knip: unused export/);
   });
+
+  // PUSH-GATE PG3 (meta asks 2026-12-03 row 22; D1, D2, D5, D6): sharddev's own push switch.
+  const origin = (box) => {
+    const remote = mkdtempSync(join(tmpdir(), 'repo-remote-'));
+    roots.push(remote);
+    spawnSync('git', ['init', '-q', '--bare', remote], { env: ENV });
+    box.git(['remote', 'add', 'origin', remote]);
+  };
+  // A check:push that records the mode and the changed files the gate handed it.
+  const seen = (file) => `node -e "require('fs').writeFileSync('${file}', JSON.stringify([process.env.WS_PUSH_MODE, process.env.WS_PUSH_FILES]))"`;
+  const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+  test('with check:push the push lane runs it and never check', () => {
+    const box = sandbox(), file = join(box.root, 'push.seen');
+    toolchain(box, { ...pass, check: 'node -e "process.exit(1)"', 'check:push': seen(file) });
+    origin(box);
+    const result = box.git(['push', '-q', 'origin', 'main']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /push lane: pnpm check:push\b/);
+    // a first push has no main to compare with: static checks here, the suite on hosted CI (D6)
+    assert.equal(read(file)[0], 'ci-only');
+  });
+  test('the gate hands check:push the changed files and a mode: docs, related, ci-only', () => {
+    const box = sandbox(), file = join(box.root, 'push.seen');
+    toolchain(box, { ...pass, 'check:push': seen(file) });
+    origin(box);
+    assert.equal(box.git(['push', '-q', 'origin', 'main'], { SKIP_CHECK: '1' }).status, 0);
+    box.commit({ 'docs/x.md': '# x\n' }, MSG);
+    assert.equal(box.git(['push', '-q', 'origin', 'main']).status, 0);
+    assert.deepEqual(read(file), ['docs', 'docs/x.md\nproject/journal/2026-11-04.md']);
+    box.commit({ 'src/a.ts': 'export const a = 1;\n' }, MSG);
+    assert.equal(box.git(['push', '-q', 'origin', 'main']).status, 0);
+    assert.deepEqual(read(file), ['related', 'project/journal/2026-11-04.md\nsrc/a.ts']);
+    box.commit({ 'src/b.ts': 'export const b = 1;\n', 'tsconfig.json': '{}\n' }, MSG);
+    assert.equal(box.git(['push', '-q', 'origin', 'main']).status, 0);
+    assert.equal(read(file)[0], 'ci-only');
+  });
+  test('a push gate over the line warns, writes an AMBER receipt and still pushes (D2)', () => {
+    const box = sandbox(), receipts = join(box.root, 'receipts.log');
+    toolchain(box, { ...pass, 'check:push': 'node -e "setTimeout(()=>{},300)"' });
+    origin(box);
+    const result = box.git(['push', '-q', 'origin', 'main'], { WS_PUSH_LIMIT_S: '0.1', WS_LANE_RECEIPTS: receipts, WS_LANE_NAME: 'lane-test' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /!! AMBER sharddev push gate took [\d.]+ s, over the 0\.1 s line/);
+    assert.match(readFileSync(receipts, 'utf8'), /lane-test AMBER sharddev push gate/);
+  });
 });

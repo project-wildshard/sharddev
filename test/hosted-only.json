@@ -1,0 +1,34 @@
+{
+  "about": "PUSH-GATE PG6 (J222: files over 20 s go hosted-only). src/scripts/push-check.mjs never runs these in the pre-push; hosted CI runs every one of them (pnpm test:author, test:kit and the root suites). A file joins when it passes 20 s in a gate twice; the list shrinks first: a file made fast leaves it. seconds: its time in the timed run of 2026-12-03 (load 9 to 17, Vitest at 2 workers).",
+  "files": [
+    { "path": "packages/dev/test/kit-art-pack.test.ts", "seconds": 370 },
+    { "path": "packages/dev/src/sharddev/dev-signal.test.ts", "seconds": 129 },
+    { "path": "packages/dev/src/sharddev/watch/watch.test.ts", "seconds": 62 },
+    {
+      "path": "packages/dev/src/sharddev/kitCreatureFixture.test.ts",
+      "seconds": 39
+    },
+    {
+      "path": "packages/dev/src/sharddev/newProject-repo.test.ts",
+      "seconds": 26
+    },
+    { "path": "packages/dev/src/sharddev/creatureCaps.test.ts", "seconds": 25 },
+    {
+      "path": "packages/dev/test/scripts/mossgate-warden.test.ts",
+      "seconds": 25
+    },
+    {
+      "path": "packages/dev/test/prove-output-sections.test.ts",
+      "seconds": 25
+    },
+    { "path": "packages/sdk/test/template-typecheck.test.ts", "seconds": 32 },
+    {
+      "path": "packages/sdk/src/shards/mossgate/generators/mossgate.test.ts",
+      "seconds": 27
+    },
+    { "path": ".githooks/agents-md.test.mjs", "seconds": 115 },
+    { "path": ".githooks/pre-commit.test.mjs", "seconds": 48 },
+    { "path": ".githooks/hc-guard.test.mjs", "seconds": 43 },
+    { "path": ".githooks/plan-gate.test.mjs", "seconds": 41 }
+  ]
+}

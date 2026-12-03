@@ -26,3 +26,9 @@ cheap checks, then `vitest related` and the node tests that name the
 changed file); `test/hosted-only.json` holds the files over 20 s
 (J222), the hook suites over 40 s included; `pnpm check` now refuses a
 lane unless `CI=true` or `WS_FULL_SUITE=1` (PG7).
+
+The gate measured by hand before it went live, load 11 to 12: a one-file
+change to `bake/annulus.ts` ran typecheck 25.7 s and one related test,
+49.4 s in all; `bake/glb.ts`, which half the sdk imports, reached 112
+test files and took 269.7 s, which D2 lets through with an AMBER line.
+A planted `expect(1).toBe(2)` in the related test turned the gate red.
