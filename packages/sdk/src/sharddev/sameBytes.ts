@@ -124,7 +124,10 @@ function closure(roots: readonly string[], declarations: ReadonlyMap<string, { r
   return seen;
 }
 type Costs = Readonly<Record<(typeof COST_KEYS)[number], number>>;
-interface Declaration { readonly hash: string; readonly kind: string; readonly decoded: number; readonly gpu: number; readonly triangles: number; readonly draws: number; readonly dependencies?: readonly string[] }
+interface Declaration { readonly hash: string; readonly kind: string; readonly compressed?: number; readonly decoded: number; readonly gpu: number; readonly triangles: number; readonly draws: number; readonly dependencies?: readonly string[] }
+/** What a re-encoded image takes off its declared row: its old declared bytes less its new ones. */
+type Shrink = Readonly<Record<'decoded' | 'gpu' | 'compressed', number>>;
+const SHRINK_KEYS = ['decoded', 'gpu', 'compressed'] as const;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value) && !ArrayBuffer.isView(value);
 const plainObject = (value: unknown): value is Record<string, unknown> => isRecord(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 const textOf = (bytes: Uint8Array): string | undefined => { try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return undefined; } };
@@ -141,12 +144,12 @@ function binaryNames(bytes: Uint8Array, into: Set<string>): void {
 
 /** A copy of `value` with every 64-hex word (in strings and keys) renamed, and each `compressed` / `bytes` beside a renamed
  *  `hash` set to the new size. Plain objects and arrays only; anything else is kept as it is. */
-function renameDeep(value: unknown, rename: (text: string) => string, sizes: ReadonlyMap<string, number>, costs: ReadonlyMap<string, Costs>): unknown {
+function renameDeep(value: unknown, rename: (text: string) => string, sizes: ReadonlyMap<string, number>, costs: ReadonlyMap<string, Costs>, measured: ReadonlyMap<string, Costs> = new Map()): unknown {
   if (typeof value === 'string') return rename(value);
-  if (Array.isArray(value)) return value.map(item => renameDeep(item, rename, sizes, costs));
+  if (Array.isArray(value)) return value.map(item => renameDeep(item, rename, sizes, costs, measured));
   if (!plainObject(value)) return value;
   const out: Record<string, unknown> = {};
-  for (const [key, item] of Object.entries(value)) out[rename(key)] = renameDeep(item, rename, sizes, costs);
+  for (const [key, item] of Object.entries(value)) out[rename(key)] = renameDeep(item, rename, sizes, costs, measured);
   // a dependency list whose tail was sorted stays so (a skin file names its GLB, then its textures sorted: OF27b)
   const before = value['dependencies'], after = out['dependencies'];
   if (Array.isArray(before) && Array.isArray(after) && before.length > 2 && before.every(item => typeof item === 'string')
@@ -155,7 +158,31 @@ function renameDeep(value: unknown, rename: (text: string) => string, sizes: Rea
   if (size !== undefined) for (const field of ['compressed', 'bytes'] as const) if (typeof out[field] === 'number') out[field] = size;
   // a meshopt GLB holds its packed streams beside the plain buffer, so its declared decoded bytes rise to what it measures
   if (cost !== undefined) for (const field of COST_KEYS) if (typeof out[field] === 'number') out[field] = Math.max(out[field], cost[field]);
+  // a re-encoded image declares what its new bytes measure (the format charges an image four times its file bytes decoded)
+  const exact = hash === undefined ? undefined : measured.get(hash);
+  if (exact !== undefined) for (const field of COST_KEYS) if (typeof out[field] === 'number') out[field] = exact[field];
   return out;
+}
+
+/** A tile or far row declares a ceiling over its closure's costs outside the library (the format's `assetAdmission`), and
+ *  the engine's tile census moves that ceiling by each closure file's cooked cost against the file's own row. A re-encoded
+ *  image's row takes its new size and measured decoded bytes, so every tile and far row whose closure holds it drops by
+ *  the same amount: else the census charged the old PNG's bytes beside the cooked KTX2's, and open plots' tile bake
+ *  refused unchanged tiles on sdk 0.9.13 (meta DEV-TOOLS DT3b). `shrunk` is keyed by each image's old name. */
+function shrinkRows<Shard>(shard: Shard, shrunk: ReadonlyMap<string, Shrink>, declarations: ReadonlyMap<string, Declaration>): Shard {
+  if (shrunk.size === 0 || !isRecord(shard)) return shard;
+  const library = closure(Array.isArray(shard['library']) ? shard['library'].filter((ref): ref is string => typeof ref === 'string') : [], declarations);
+  const row = (value: unknown): unknown => {
+    if (!isRecord(value) || !Array.isArray(value['files'])) return value;
+    const out: Record<string, unknown> = { ...value };
+    for (const ref of closure(value['files'].filter((file): file is string => typeof file === 'string'), declarations)) {
+      const by = library.has(ref) ? undefined : shrunk.get(ref);
+      if (by !== undefined) for (const field of SHRINK_KEYS) if (typeof out[field] === 'number') out[field] = Math.max(0, out[field] - by[field]);
+    }
+    return out;
+  };
+  const { tiles, far } = shard;
+  return { ...shard, ...(Array.isArray(tiles) ? { tiles: tiles.map(row) } : {}), ...(isRecord(far) ? { far: row(far) } : {}) } as Shard;
 }
 
 /** meta QA 12-01 row 2 (t24's zone reviews): a JSON row that names a re-encoded blob by file and declares its `bytes` (a
@@ -224,6 +251,7 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   // 1. the binary blobs: each re-encode that keeps every declared cost
   const binary = new Map<string, string>(), newBytes = new Map<string, Uint8Array>(), costs = new Map<string, Costs>();
   const resized = new Map<string, { from: number; to: number }>();
+  const shrunk = new Map<string, Shrink>(), measured = new Map<string, Costs>();
   const assets = new Map<string, Uint8Array>();
   for (const [reference, bytes] of input.assets) {
     const declaration = declarations.get(reference);
@@ -239,6 +267,10 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     const hash = sha(out);
     binary.set(reference, hash); newBytes.set(hash, out); assets.set(hash, out); resized.set(hash, { from: bytes.length, to: out.length });
     if (!image) costs.set(hash, actual);
+    else {
+      measured.set(hash, actual);
+      shrunk.set(reference, { decoded: declaration.decoded - actual.decoded, gpu: declaration.gpu - actual.gpu, compressed: (declaration.compressed ?? bytes.length) - out.length });
+    }
     files++; before += bytes.length; after += out.length;
   }
   // 2. the binary mounts: same bytes as a blob name that blob (`cookRow`), so the same encode keeps them matched; a mount
@@ -314,13 +346,13 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   // each field keeps its own type: names and sizes change, never a shape
   const output = {
     ...input.output,
-    ...(input.output.namedFiles === undefined ? {} : { namedFiles: renameDeep(input.output.namedFiles, rename, sizes, costs) as readonly OutputFile[] }),
+    ...(input.output.namedFiles === undefined ? {} : { namedFiles: renameDeep(input.output.namedFiles, rename, sizes, costs, measured) as readonly OutputFile[] }),
     ...(platform === undefined ? {} : { platform }),
     ...(input.output.server === undefined ? {} : { server }),
-    ...(input.output.discovery === undefined ? {} : { discovery: renameDeep(input.output.discovery, rename, sizes, costs) }),
+    ...(input.output.discovery === undefined ? {} : { discovery: renameDeep(input.output.discovery, rename, sizes, costs, measured) }),
   };
   return {
-    shard: renameDeep(input.shard, rename, sizes, costs) as Shard, assets, output: output as Output,
+    shard: renameDeep(shrinkRows(input.shard, shrunk, declarations), rename, sizes, costs, measured) as Shard, assets, output: output as Output,
     ...(input.cook === undefined ? {} : { cook: { ...input.cook, mounts: cookMounts } }),
     renamed, stats: { files, before, after },
   };
