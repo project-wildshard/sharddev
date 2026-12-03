@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.13 (2026-12-03)
+
+- New `wildshard lane` verb runs the engine's lanes from the cli, and `export` reads the lane it was given.
+- The SDK now ships the shard author lint rules and base, so a shard repo takes them from `@wildshard/sdk`.
+- `wildshard upgrade` keeps a new repo's oxlint pin instead of dropping it.
+
 ## v0.9.12 (2026-12-02)
 
 - A live zone now boots under `wildshard dev` and keeps its catalogue frame, so the player spawns and moves instead of freezing.
