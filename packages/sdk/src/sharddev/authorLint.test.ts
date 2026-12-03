@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Lay out a scratch sdk and shard repo.
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { authorLintPlan, tsgolintFrom } from './authorLint';
+import { authorLintPlan, tsgolintFrom, typeCoverage } from './authorLint';
 
 // SS3 follow-up: `wildshard check` lints an npm-installed shard repo with the repo's own `.oxlintrc.author.json`.
 describe('the author lint check runs (authorLintPlan)', () => {
@@ -66,6 +66,7 @@ describe('the author lint check runs (authorLintPlan)', () => {
     const typed = resolve(scratch, 'shard-typed'), config = resolve(typed, '.oxlintrc.author.json');
     write(config, '{ "extends": [], "overrides": [] }');
     write(resolve(typed, 'src/shard.config.ts'), 'export default {};\n');
+    write(resolve(typed, 'tsconfig.json'), '{ "include": ["src"] }');
     const tsgolint = (root: string): string | undefined => (root === typed ? `${typed}/tsgolint` : undefined);
     expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', tsgolint)).toEqual({ kind: 'run', bin: 'oxlint', cwd: typed,
       args: ['-c', config, '--type-aware', '--format', 'json', 'src'], env: { OXLINT_TSGOLINT_PATH: `${typed}/tsgolint` } });
@@ -78,6 +79,33 @@ describe('the author lint check runs (authorLintPlan)', () => {
     const plan = authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', () => undefined);
     expect(plan.kind === 'skip' ? plan.note : '').toMatch(/asks for type-aware lint, .*npr install --frozen/u);
     expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', tsgolint)).toMatchObject({ kind: 'run', args: ['-c', config, '--type-aware', '--format', 'json', 'src'] });
+  });
+
+  it('lints type-aware only the files a tsconfig program includes; the rest get the plain rules (DT3c)', () => {
+    const split = resolve(scratch, 'shard-split'), config = resolve(split, '.oxlintrc.author.json');
+    write(config, '{ "extends": [], "overrides": [] }');
+    write(resolve(split, 'package.json'), '{}');
+    // The root tsconfig names a.ts, which imports c.ts; a nested one includes its own folder; b.ts and [slug].ts are in none.
+    write(resolve(split, 'tsconfig.json'), '{ "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true }, "files": ["src/a.ts"] }');
+    write(resolve(split, 'src/a.ts'), "import { c } from './c.ts';\nexport const a = c;\n");
+    write(resolve(split, 'src/c.ts'), 'export const c = 1;\n');
+    write(resolve(split, 'src/b.ts'), 'export const b = 2;\n');
+    write(resolve(split, 'src/[slug].ts'), 'export const slug = 3;\n');
+    write(resolve(split, 'src/notes.md'), 'not source\n');
+    write(resolve(split, 'src/sub/tsconfig.json'), '{ "include": ["*.ts"] }');
+    write(resolve(split, 'src/sub/d.ts'), 'export const d = 4;\n');
+    write(resolve(split, 'src/node_modules/e/index.ts'), 'export const e = 5;\n');
+    const coverage = typeCoverage(split, resolve(split, 'src'));
+    expect(coverage).toEqual({ typed: ['src/a.ts', 'src/c.ts', 'src/sub/d.ts'].map(file => resolve(split, file)),
+      untyped: ['src/[slug].ts', 'src/b.ts'].map(file => resolve(split, file)) });
+    expect(typeCoverage(split, resolve(split, 'src/b.ts'))).toEqual({ typed: [], untyped: [resolve(split, 'src/b.ts')] });
+    // The type-aware run leaves the untyped files out and the plain run lints only them; both walk src, so oxlint's ignores hold.
+    const ignore = (files: readonly string[]): string[] => files.flatMap(file => ['--ignore-pattern', file]);
+    expect(authorLintPlan(resolve(split, 'src'), sdk, () => 'oxlint', () => 'tsgolint')).toEqual({ kind: 'run', bin: 'oxlint', cwd: split,
+      args: ['-c', config, '--type-aware', ...ignore(['src/\\[slug\\].ts', 'src/b.ts']), '--format', 'json', 'src'], env: { OXLINT_TSGOLINT_PATH: 'tsgolint' },
+      untyped: ['-c', config, ...ignore(['src/a.ts', 'src/c.ts', 'src/sub/d.ts']), '--format', 'json', 'src'] });
+    // No type-aware lint, no split.
+    expect(authorLintPlan(resolve(split, 'src'), sdk, () => 'oxlint', () => undefined)).not.toHaveProperty('untyped');
   });
 
   it('finds oxlint-tsgolint from the environment or a normal install, and nothing in a repo without one (DT3c)', () => {

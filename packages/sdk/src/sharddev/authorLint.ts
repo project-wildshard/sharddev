@@ -1,16 +1,19 @@
 // oxlint-disable-next-line import/no-nodejs-modules -- Ask the repo's npr where its pinned oxlint-tsgolint is (DT3c).
 import { spawnSync } from 'node:child_process';
 // oxlint-disable-next-line import/no-nodejs-modules -- Find the repo's and the SDK's lint config and oxlint on disk.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Find oxlint the way the repo (or this package) resolves it.
 import { createRequire } from 'node:module';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve the repo root, its config and the linted folder.
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import ts from '@typescript/typescript6';
 import { shardRepoRoot } from '@wildshard/upload/sharddev/shardSource';
 
 /** How `wildshard check` runs the author lint for one project, or why it skips it. */
 export type AuthorLintPlan =
-  | { readonly kind: 'run'; readonly bin: string; readonly cwd: string; readonly args: readonly string[]; readonly env: Readonly<Record<string, string>> }
+  | { readonly kind: 'run'; readonly bin: string; readonly cwd: string; readonly args: readonly string[]; readonly env: Readonly<Record<string, string>>;
+    /** DT3c: a second, plain (not type-aware) run over the files no tsconfig includes, which `args` leaves out. */
+    readonly untyped?: readonly string[] }
   | { readonly kind: 'skip'; readonly note: string };
 
 export const AUTHOR_LINT_CONFIG = '.oxlintrc.author.json';
@@ -58,6 +61,68 @@ export function tsgolintFrom(root: string, environment: Readonly<Record<string, 
   } catch { return undefined; }
 }
 
+/** The files oxlint lints by extension; type-aware lint reads each of them through a TypeScript program. */
+const LINTED_SOURCE = /\.[cm]?[jt]sx?$/u;
+
+/** The JS and TS files at or under `path`, node_modules and .git aside (oxlint's own ignores still apply when it runs). */
+function sourceFiles(path: string): string[] {
+  if (statSync(path).isFile()) return LINTED_SOURCE.test(path) ? [path] : [];
+  const found: string[] = [];
+  const walk = (folder: string): void => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.git') continue;
+      const at = resolve(folder, entry.name);
+      if (entry.isDirectory()) walk(at);
+      else if (entry.isFile() && LINTED_SOURCE.test(entry.name)) found.push(at);
+    }
+  };
+  walk(path);
+  return found.sort();
+}
+
+/**
+ * The files in the program of the tsconfig at `config` (its own and what they import) and of the configs it references.
+ * Only the file graph is read: no lib, no type check. A config TypeScript cannot read holds no files.
+ */
+function programFiles(config: string, seen: Map<string, ReadonlySet<string>>): ReadonlySet<string> {
+  const known = seen.get(config);
+  if (known !== undefined) return known;
+  const files = new Set<string>();
+  seen.set(config, files);
+  const read = ts.readConfigFile(config, path => ts.sys.readFile(path));
+  if (read.error !== undefined) return files;
+  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(config), undefined, config);
+  const program = ts.createProgram({ rootNames: parsed.fileNames, options: { ...parsed.options, noLib: true, noEmit: true } });
+  for (const file of program.getSourceFiles()) files.add(resolve(file.fileName));
+  for (const reference of parsed.projectReferences ?? []) {
+    for (const file of programFiles(ts.resolveProjectReferencePath(reference), seen)) files.add(file);
+  }
+  return files;
+}
+
+/**
+ * DEV-TOOLS DT3c: the source files under `project` that no tsconfig.json program includes. Type-aware lint finds a file's
+ * program through the tsconfig.json files above it, up to the repo `root`; a file none includes is linted in an inferred
+ * program with default options, where the repo's imports do not resolve, so every value from them reads as `error` or
+ * `any` typed and the no-unsafe-* rules report what the repo's own type check never sees (shard-driftwood: 104 such
+ * findings in 8 files). `check` lints these files without type-aware rules instead. Returns both sets, sorted.
+ */
+export function typeCoverage(root: string, project: string): { readonly typed: readonly string[]; readonly untyped: readonly string[] } {
+  const seen = new Map<string, ReadonlySet<string>>(), top = resolve(root), typed: string[] = [], untyped: string[] = [];
+  for (const file of sourceFiles(resolve(project))) {
+    for (let at = dirname(file); ; at = dirname(at)) {
+      const config = resolve(at, 'tsconfig.json');
+      if (existsSync(config) && programFiles(config, seen).has(file)) { typed.push(file); break; }
+      if (at === top || dirname(at) === at) { untyped.push(file); break; }
+    }
+  }
+  return { typed, untyped };
+}
+
+/** `file` as an oxlint path from `root`: forward slashes, and an ignore pattern's glob characters escaped. */
+const lintPath = (root: string, file: string): string => relative(root, file).split(sep).join('/');
+const literalPattern = (path: string): string => path.replaceAll(/[\\*?[\]{}!#]/gu, character => `\\${character}`);
+
 /** What a repo's own config says about type-aware lint (`"typeAware": true | false` in its own text), if anything. */
 function ownTypeAware(configText: string): boolean | undefined {
   const match = /"typeAware"\s*:\s*(true|false)/u.exec(configText);
@@ -92,8 +157,15 @@ export function authorLintPlan(projectPath: string, sdkRoot: string, findOxlint:
     const ratchet = resolve(root, 'lint/ratchet.json'), asked = ownTypeAware(configText);
     const tsgolint = asked === false ? undefined : findTsgolint(root);
     if (asked === true && tsgolint === undefined) return { kind: 'skip', note: `${AUTHOR_LINT_CONFIG} asks for type-aware lint, but ${root} has no oxlint-tsgolint installed: run pnpm exec npr install --frozen (its binDependencies pin) or add oxlint-tsgolint` };
-    return { kind: 'run', bin, cwd: root, args: ['-c', repoConfig, ...(tsgolint === undefined ? [] : ['--type-aware']), '--format', 'json', relative(root, project) || '.'],
-      env: { ...(existsSync(ratchet) ? { WILDSHARD_RATCHET_FILE: ratchet } : {}), ...(tsgolint === undefined ? {} : { OXLINT_TSGOLINT_PATH: tsgolint }) } };
+    const env = { ...(existsSync(ratchet) ? { WILDSHARD_RATCHET_FILE: ratchet } : {}), ...(tsgolint === undefined ? {} : { OXLINT_TSGOLINT_PATH: tsgolint }) };
+    const folder = relative(root, project) || '.';
+    if (tsgolint === undefined) return { kind: 'run', bin, cwd: root, args: ['-c', repoConfig, '--format', 'json', folder], env };
+    // DT3c: type-aware rules only where a tsconfig gives the file its types; the files none includes get the plain rules.
+    // Both runs walk the folder, so oxlint's own ignores (.gitignore, the config's) hold in each; each leaves the other's out.
+    const coverage = typeCoverage(root, project);
+    const ignore = (files: readonly string[]): string[] => files.flatMap(file => ['--ignore-pattern', literalPattern(lintPath(root, file))]);
+    return { kind: 'run', bin, cwd: root, args: ['-c', repoConfig, '--type-aware', ...ignore(coverage.untyped), '--format', 'json', folder], env,
+      ...(coverage.untyped.length === 0 ? {} : { untyped: ['-c', repoConfig, ...ignore(coverage.typed), '--format', 'json', folder] }) };
   }
   const sdkConfig = resolve(sdkRoot, AUTHOR_LINT_CONFIG), bin = findOxlint(sdkRoot);
   // The SDK's jsPlugins resolve engine from the working directory: run from the SDK root, as `pnpm lint:author` does. Only

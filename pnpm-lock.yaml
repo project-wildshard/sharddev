@@ -237,6 +237,9 @@ importers:
 
   packages/kit:
     dependencies:
+      '@types/three':
+        specifier: 0.186.0
+        version: 0.186.0
       '@wildshard/shard-format':
         specifier: 0.82.12
         version: 0.82.12(typescript@6.0.3)
@@ -256,9 +259,6 @@ importers:
       '@types/node':
         specifier: 24.3.1
         version: 24.3.1
-      '@types/three':
-        specifier: 0.186.0
-        version: 0.186.0
       '@wildshard/sdk':
         specifier: workspace:*
         version: link:../sdk

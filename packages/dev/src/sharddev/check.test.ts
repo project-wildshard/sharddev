@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLines, lintOutcome, runCheck, type CheckSteps, type StepOutcome } from './check';
+import { checkLines, lintedFiles, lintOutcome, runCheck, splitLintOutcome, type CheckSteps, type StepOutcome } from './check';
 
 const pass = async (): Promise<StepOutcome> => await Promise.resolve({ status: 'pass' });
 const steps = (overrides: Partial<CheckSteps> = {}): CheckSteps => ({ lint: pass, build: pass, validate: pass, prove: pass, report: pass, ...overrides });
@@ -52,5 +52,20 @@ describe('wildshard check (SA4)', () => {
     expect(lintOutcome(JSON.stringify({ number_of_files: 3, diagnostics: [] }), 0)).toEqual({ status: 'pass' });
     expect(lintOutcome('No files found to lint. Please check your paths and ignore patterns.', 1).status).toBe('skip');
     expect(lintOutcome('Failed to parse oxlint configuration file.', 1).status).toBe('fail');
+  });
+
+  it('joins the type-aware run and the plain run over files no tsconfig includes, noting how many were skipped (DT3c)', () => {
+    const clean = JSON.stringify({ number_of_files: 2, diagnostics: [] });
+    const found = JSON.stringify({ number_of_files: 1, diagnostics: [{ message: 'Unsafe call of an `any` typed value.', code: 'typescript-eslint(no-unsafe-call)', filename: 'src/a.ts' }] });
+    const none = 'No files found to lint. Please check your paths and ignore patterns.';
+    expect(lintedFiles(clean)).toBe(2);
+    expect(lintedFiles(none)).toBe(0);
+    const note = 'type-aware lint skipped 2 files no tsconfig.json includes (without one their imports have no types); they had the other rules';
+    expect(splitLintOutcome(lintOutcome(clean, 0), lintOutcome(clean, 0), lintedFiles(clean))).toEqual({ status: 'pass', note });
+    // A finding in either run fails the step; a run that found no files (every file on one side) is no verdict.
+    expect(splitLintOutcome(lintOutcome(found, 1), lintOutcome(clean, 0), 2)).toMatchObject({ status: 'fail', note, refusals: [{ file: 'src/a.ts' }] });
+    expect(splitLintOutcome(lintOutcome(none, 1), lintOutcome(found, 1), 1)).toMatchObject({ status: 'fail', note: expect.stringMatching(/^type-aware lint skipped 1 file no /u) });
+    expect(splitLintOutcome(lintOutcome(clean, 0), lintOutcome(none, 1), 0)).toEqual({ status: 'pass' });
+    expect(splitLintOutcome(lintOutcome(none, 1), lintOutcome(none, 1), 0).status).toBe('skip');
   });
 });

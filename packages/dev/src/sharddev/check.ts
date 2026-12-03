@@ -110,6 +110,27 @@ export function lintOutcome(stdout: string, exitCode: number | null): StepOutcom
   return refusals.length === 0 && exitCode === 0 ? { status: 'pass' } : { status: 'fail', refusals };
 }
 
+/** The number of files an oxlint JSON report says it linted (0 for anything else). */
+export function lintedFiles(stdout: string): number {
+  try {
+    const parsed: unknown = JSON.parse(stdout);
+    return isRecord(parsed) && typeof parsed['number_of_files'] === 'number' ? parsed['number_of_files'] : 0;
+  } catch { return 0; }
+}
+
+/**
+ * DEV-TOOLS DT3c: the lint step from its two runs, the type-aware one over the files a tsconfig includes and the plain
+ * one over the `untypedFiles` none does, with one note saying how many files type-aware lint skipped and why.
+ */
+export function splitLintOutcome(typed: StepOutcome, untyped: StepOutcome, untypedFiles: number): StepOutcome {
+  const ran = [typed, untyped].filter(outcome => outcome.status !== 'skip');
+  if (ran.length === 0) return typed;
+  const refusals = ran.flatMap(outcome => outcome.refusals ?? []);
+  const note = untypedFiles === 0 ? undefined
+    : `type-aware lint skipped ${String(untypedFiles)} file${untypedFiles === 1 ? '' : 's'} no tsconfig.json includes (without one their imports have no types); they had the other rules`;
+  return { status: ran.some(outcome => outcome.status === 'fail') ? 'fail' : 'pass', ...(note === undefined ? {} : { note }), ...(refusals.length === 0 ? {} : { refusals }) };
+}
+
 const SECONDS = 1000;
 /** The plain-text form: one line per step, each refusal and warning with its rule, fix and guide link, then the verdict. */
 export function checkLines(result: CheckResult): string[] {

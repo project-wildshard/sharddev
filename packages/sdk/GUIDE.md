@@ -1638,7 +1638,9 @@ message says which.
 code; its printed fix says what to change. In a shard repo it runs the repo's own `.oxlintrc.author.json` from the repo
 root, as the repo's `pnpm lint` does (with its `lint/ratchet.json`). `wildshard new` writes one (the sdk's own rules, its plugins
 under `node_modules/@wildshard/sdk/lint/`; oxlint comes with the sdk), so a new repo lints from its first check; a repo
-without one skips lint and says so.
+without one skips lint and says so. With the repo's `oxlint-tsgolint` installed the lint is type-aware, but only over
+the files a `tsconfig.json` program includes: a file none includes has no types for its imports, so it gets the other
+rules, and the lint line says how many files that was.
 
 #### pin-not-sdk
 

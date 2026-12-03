@@ -24,7 +24,7 @@ import { validateOutputProduct } from '@wildshard/sdk/outputProduct';
 import { engineMusicLine } from './engineMusic';
 import { admissionLine, type AdmissionApi } from './admissionLine';
 import { rewardCheck } from './rewardCheck';
-import { lintOutcome, runCheck, type CheckResult, type StepOutcome } from './check';
+import { lintedFiles, lintOutcome, runCheck, splitLintOutcome, type CheckResult, type StepOutcome } from './check';
 import { pinRefusals, sdkPins } from './pinCheck';
 import type { ProjectManifestSource } from '@wildshard/sdk/projectManifest';
 import { authorErrorText } from '@wildshard/sdk/internal/authorError';
@@ -51,9 +51,16 @@ const SDK_ROOT = resolve(import.meta.dirname, '../../../sdk');
 function lintProject(project: string): StepOutcome {
   const plan = authorLintPlan(project, SDK_ROOT);
   if (plan.kind === 'skip') return { status: 'skip', note: plan.note };
-  const done = spawnSync(plan.bin, plan.args, { cwd: plan.cwd, env: { ...process.env, ...plan.env }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (done.error !== undefined) return { status: 'fail', refusals: [{ message: `oxlint did not run: ${done.error.message}` }] };
-  return lintOutcome(`${done.stdout}${done.stdout.trim() === '' ? done.stderr : ''}`, done.status);
+  const lint = (args: readonly string[]): { readonly outcome: StepOutcome; readonly files: number } => {
+    const done = spawnSync(plan.bin, args, { cwd: plan.cwd, env: { ...process.env, ...plan.env }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (done.error !== undefined) return { outcome: { status: 'fail', refusals: [{ message: `oxlint did not run: ${done.error.message}` }] }, files: 0 };
+    return { outcome: lintOutcome(`${done.stdout}${done.stdout.trim() === '' ? done.stderr : ''}`, done.status), files: lintedFiles(done.stdout) };
+  };
+  const typed = lint(plan.args).outcome;
+  if (plan.untyped === undefined) return typed;
+  // DT3c: the files no tsconfig includes, linted without type-aware rules.
+  const untyped = lint(plan.untyped);
+  return splitLintOutcome(typed, untyped.outcome, untyped.files);
 }
 
 /** CP18: a format or engine pin that is not the SDK's fails the lint step, whatever lint found. */

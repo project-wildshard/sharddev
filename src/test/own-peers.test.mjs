@@ -34,6 +34,22 @@ test('the workspace\'s own peer ranges admit its version and the next minor', ()
   }
 });
 
+// DEV-TOOLS DT3c: kit listed @types/three as a dev dependency only, so in a shard repo the kit's three types were missing
+// and type-aware lint read its three values as error typed; shard-pine-hollow and shard-driftwood each added a pnpm
+// packageExtensions line giving kit @types/three. A package whose source uses three ships its types, at three's one version.
+test('every package that uses three ships @types/three as a dependency, one version for both', () => {
+  const versions = new Set();
+  for (const name of ['kit', 'upload', 'sdk', 'build', 'dev', 'cli']) {
+    const manifest = JSON.parse(readFileSync(new URL(`../../packages/${name}/package.json`, import.meta.url), 'utf8'));
+    const three = manifest.dependencies?.three ?? manifest.peerDependencies?.three;
+    if (three === undefined) continue;
+    assert.ok(manifest.dependencies?.['@types/three'] !== undefined, `@wildshard/${name} uses three but does not depend on @types/three`);
+    for (const version of [three, manifest.dependencies['@types/three'], manifest.devDependencies?.three, manifest.devDependencies?.['@types/three']])
+      if (version !== undefined) versions.add(version);
+  }
+  assert.equal(versions.size, 1, `three and @types/three pin one version across the packages, not ${[...versions].join(', ')}`);
+});
+
 test('a final release refuses an engine prerelease dependency; a prerelease SDK may carry one (QA 11-25 row 139)', () => {
   const dev = { name: '@wildshard/dev', dependencies: { '@wildshard/engine': '0.1.93-next.4daadc70' } };
   assert.equal(prereleaseEngineProblems(dev, '0.7.0').length, 1);
