@@ -9,7 +9,7 @@ import { attribute, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { expect, test } from 'vitest';
 import { validateGraph, type GraphIr, type GraphNode } from '@wildshard/format/materialGraph';
 import { parseKtx2 } from '@wildshard/format/ktx2Cost';
-import { GraphMaterial, gerstnerNormal, graph, graphInputs, instanceTransform, windGustAt } from '../src/sharddev/materials.ts';
+import { GraphMaterial, gerstnerNormal, graph, graphInputs, instanceTransform, meshMap, namedMeshMap, windGustAt } from '../src/sharddev/materials.ts';
 import { bakeRawColourTexture } from '../src/sharddev/bake/texture.ts';
 import { writeImagePixels } from '../src/sharddev/bake/image.ts';
 
@@ -93,4 +93,29 @@ test('graph-data-texture: a linear raw texture bakes lossless numerical channels
   const decoded = zstdDecompressSync(wire.subarray(offset, offset + length));
   expect((decoded[0] ?? -1) / 255).toBeCloseTo((raster.pixels[0] ?? 0) / 255);
   expect((decoded[5] ?? -1) / 255).toBeCloseTo((raster.pixels[5] ?? 0) / 255);
+});
+
+// DEV-TOOLS DT3c: the three graph() gaps the shard repos' hand-written graphs hit.
+test('dt3c post alpha: a post graph passes the scene alpha through stages.post.alpha', () => {
+  const scene = graphInputs.sceneColour;
+  const authored = graph({ post: { colour: scene.xyz.mul(0.5), alpha: scene.w } });
+  expect(authored.kind).toBe('post');
+  const alpha = authored.stages.post?.alpha;
+  expect(typeof alpha).toBe('string');
+  expect(authored.nodes[String(alpha)]).toEqual({ op: 'swizzle', in: [expect.any(String)], mask: 'w' });
+  expect(graph({ post: { colour: scene.xyz } }).stages.post).not.toHaveProperty('alpha');
+});
+
+test('dt3c named meshMap: namedMeshMap writes its binding name, one node per name; meshMap stays unnamed', () => {
+  const map = namedMeshMap('colourOrVertex');
+  const authored = graph({ model: 'unlit', surface: { colour: map.xyz.mul(namedMeshMap('colourOrVertex').w) } });
+  const maps = Object.values(authored.nodes).filter(node => node.op === 'meshMap');
+  expect(maps).toEqual([{ op: 'meshMap', name: 'colourOrVertex' }]);
+  expect(Object.values(graph({ model: 'unlit', surface: { colour: meshMap.xyz } }).nodes).filter(node => node.op === 'meshMap')).toEqual([{ op: 'meshMap' }]);
+});
+
+test('dt3c effect state: graph() writes a material effectState as given', () => {
+  const authored = graph({ model: 'unlit', effectState: { fog: false, output: 'colour' }, surface: { colour: namedMeshMap('colourOrVertex').xyz.toVar('rgb') } });
+  expect(authored).toEqual({ version: 1, kind: 'material', model: 'unlit', effectState: { fog: false, output: 'colour' },
+    nodes: { n0: { op: 'meshMap', name: 'colourOrVertex' }, rgb: { op: 'swizzle', in: ['n0'], mask: 'xyz' } }, stages: { surface: { colour: 'rgb' } } });
 });

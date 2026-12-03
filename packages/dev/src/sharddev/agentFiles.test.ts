@@ -1,7 +1,7 @@
 // oxlint-disable-next-line import/no-nodejs-modules -- repo-kit's agent-sync runs as a process.
 import { spawnSync } from 'node:child_process';
 // oxlint-disable-next-line import/no-nodejs-modules -- Scaffold shard repos and a fake newer sdk into a scratch folder.
-import { appendFileSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve the package root and scratch projects.
 import { relative, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -176,14 +176,14 @@ describe('wildshard update and the agent files (SA28)', () => {
 
   // Ask A8: a repo on repo-kit's agent-sync keeps skills as real folders in .agents/skills/, which sync links from
   // .claude/skills/, and its hooks in .agents/hooks.json; update follows that layout, and `--guide` moves GUIDE.md.
-  /** An org shard repo as repo-kit stamps it: a hooks spec, a skill of its own linked by sync, and an AGENTS.md. */
+  /** An org shard repo as repo-kit stamps it: a hooks spec, a skill of its own linked by sync, and an AGENTS.md (and no
+   *  CLAUDE.md: repo-kit deletes it). */
   function orgRepo(name: string): string {
     const project = resolve(scratch, name);
     mkdirSync(resolve(project, '.agents/skills/grill-me'), { recursive: true });
     mkdirSync(resolve(project, '.claude/skills'), { recursive: true });
     writeFileSync(resolve(project, 'package.json'), `${JSON.stringify({ name, private: true, dependencies: { '@wildshard/sdk': '0.4.12' } }, null, 2)}\n`);
     writeFileSync(resolve(project, AGENTS_FILE), '# AGENTS.md\n\nThe org\'s rules.\n');
-    writeFileSync(resolve(project, CLAUDE_FILE), CLAUDE_TEXT);
     writeFileSync(resolve(project, '.agents/hooks.json'), `${JSON.stringify({ hooks: [] }, null, 2)}\n`);
     writeFileSync(resolve(project, '.agents/skills/grill-me/SKILL.md'), '---\nname: grill-me\ndescription: mine\n---\n');
     symlinkSync('../../.agents/skills/grill-me', resolve(project, '.claude/skills/grill-me'), 'dir');
@@ -209,6 +209,9 @@ describe('wildshard update and the agent files (SA28)', () => {
     expect(lines).toContain(`  added ${agentSkillFile('wildshard')}`);
     expect(lines.at(-1)).toMatch(/^ {2}run pnpm agents:sync: .*sync links the new \.agents\/skills folders from \.claude\/skills$/u);
     expect(after.get(AGENTS_FILE)).toBe('# AGENTS.md\n\nThe org\'s rules.\n');
+    // DEV-TOOLS DT3c: repo-kit removed CLAUDE.md; update does not write it back.
+    expect(after.has(CLAUDE_FILE)).toBe(false);
+    expect(lines.some(line => line.includes(CLAUDE_FILE))).toBe(false);
 
     // repo-kit's sync links them; then its check is green and a second update writes nothing.
     expect(agentSync(project, '--check').status).not.toBe(0);
@@ -248,6 +251,16 @@ describe('wildshard update and the agent files (SA28)', () => {
     const link = skillLink('wildshard-goldens');
     expect(lines).toContain(`  left ${agentSkillFile('wildshard-goldens')}: ${link} is a link to ${skillLinkTarget('wildshard-goldens')}, but agent-sync keeps skills as real folders there: rm ${link} && git mv .claude/skills/wildshard-goldens ${link}, then wildshard update and pnpm agents:sync`);
     expect(lstatSync(resolve(project, '.claude/skills/wildshard-goldens'), { throwIfNoEntry: false })).toBeUndefined();
+  });
+
+  it('in an agent-sync repo never writes CLAUDE.md, and leaves one the repo still keeps (DT3c)', () => {
+    const project = orgRepo('org-claude');
+    updateShardRepo(project);
+    expect(existsSync(resolve(project, CLAUDE_FILE))).toBe(false);
+    writeFileSync(resolve(project, CLAUDE_FILE), CLAUDE_TEXT);
+    const lines = updateShardRepo(project);
+    expect(readFileSync(resolve(project, CLAUDE_FILE), 'utf8')).toBe(CLAUDE_TEXT);
+    expect(lines.some(line => line.includes(CLAUDE_FILE))).toBe(false);
   });
 
   it('--guide docs/GUIDE.md writes the guide there, records it, and later updates keep it there', async () => {

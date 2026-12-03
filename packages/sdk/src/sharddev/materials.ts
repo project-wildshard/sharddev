@@ -5,7 +5,7 @@ import {
   positionWorld, screenCoordinate, screenUV, smoothstep, step, time,
 } from 'three/tsl';
 import { GRAPH_PRESET_VERSION, parseFamilyMaterial, type PainterlyMaterialParams, type ToonMaterialParams } from '@wildshard/format/materialFamilies';
-import { validateGraph, type GraphBudget, type GraphIr, type GraphLiteral, type GraphNode, type GraphParam, type GraphRef, type GraphStages, type GraphValueType } from '@wildshard/format/materialGraph';
+import { validateGraph, type GraphBudget, type GraphEffectState, type GraphIr, type GraphLiteral, type GraphNode, type GraphParam, type GraphRef, type GraphStages, type GraphValueType } from '@wildshard/format/materialGraph';
 import type { MaterialEntry } from '@wildshard/format/materials';
 
 /**
@@ -35,11 +35,13 @@ interface GraphOpInfo {
   readonly args: readonly GraphValue[];
   readonly paramName: string | undefined;
   readonly paramDef: GraphParam | undefined;
+  /** the graph node's own `name` field (a `meshMap`'s binding), written as it is */
+  readonly nodeName?: string;
 }
 const graphOps = new WeakMap<object, GraphOpInfo>();
-function op<T extends GraphValueType>(graphOp: string, type: T, args: readonly GraphValue[] = [], paramName?: string, paramDef?: GraphParam): Node<T> {
+function op<T extends GraphValueType>(graphOp: string, type: T, args: readonly GraphValue[] = [], paramName?: string, paramDef?: GraphParam, nodeName?: string): Node<T> {
   const node = new Node<T>(type);
-  graphOps.set(node, { graphOp, args, paramName, paramDef });
+  graphOps.set(node, { graphOp, args, paramName, paramDef, ...(nodeName === undefined ? {} : { nodeName }) });
   return node;
 }
 function isVar(node: Node): node is VarNode<unknown, Node> { return node instanceof VarNode; }
@@ -74,6 +76,17 @@ export function sampleArray(texture: Node, at: GraphValue, layer: GraphValue): N
 }
 /** The original mesh material's colour map at its own UV, or white RGBA when unmapped. */
 export const meshMap: Node<"vec4"> = op('meshMap', 'vec4');
+/** What a named `meshMap` reads: `colourOrVertex` the colour map, or the linear vertex colour where no map is bound (the
+ *  bake binds the mesh's colour to it at runtime); `bump` the mesh's bump map. */
+export type MeshMapName = 'colourOrVertex' | 'bump';
+const namedMeshMaps = new Map<MeshMapName, Node<'vec4'>>();
+/** DEV-TOOLS DT3c: a `meshMap` with its binding name (`{ op: 'meshMap', name }`); one node per name, so every read of
+ *  `namedMeshMap('colourOrVertex')` in a graph is the same graph node. */
+export function namedMeshMap(name: MeshMapName): Node<'vec4'> {
+  let node = namedMeshMaps.get(name);
+  if (node === undefined) { node = op('meshMap', 'vec4', [], undefined, undefined, name); namedMeshMaps.set(name, node); }
+  return node;
+}
 
 /** MaterialX noise over a position (`noise`, about 40 instructions). */
 export function noise(at: GraphValue): Node<'float'> { return op('noise', 'float', [at]); }
@@ -224,6 +237,8 @@ export interface GraphSpec {
   readonly kind?: 'material' | 'post';
   /** Toon borrows the runtime catalogue's live family bands, cloud clock and caustics. */
   readonly model?: 'standard' | 'unlit' | 'toon';
+  /** DEV-TOOLS DT3c: a material's effect render state (blend, fog, depth write, `output: 'colour'`), written as it is */
+  readonly effectState?: GraphEffectState;
   readonly doubleSided?: boolean;
   /** false: borrowed normal maps keep the front-face basis on back faces; culling is unchanged. */
   readonly flipBackfaceNormals?: boolean;
@@ -244,7 +259,8 @@ export interface GraphSpec {
   };
   readonly lighting?: { readonly sun: GraphValue; readonly sunSpecular?: GraphValue; readonly ambient?: GraphValue; readonly grade?: GraphValue };
   readonly outline?: { readonly offset: GraphValue; readonly colour: GraphValue };
-  readonly post?: { readonly colour: GraphValue };
+  /** a post pass: its colour, and the alpha it writes (the scene's own, `sceneColour.a`); without `alpha`, opaque */
+  readonly post?: { readonly colour: GraphValue; readonly alpha?: GraphValue };
 }
 
 function isLiteral(value: GraphValue): value is number | readonly number[] { return typeof value === 'number' || Array.isArray(value); }
@@ -311,7 +327,7 @@ export function graph(spec: GraphSpec, host: { readonly budget?: GraphBudget } =
         return define(key, name, { op: 'param', param: paramName });
       }
       const inputs = info.args.map(refOf);
-      return define(key, name, { op: info.graphOp, ...(inputs.length === 0 ? {} : { in: inputs }), ...(info.paramName === undefined ? {} : { param: info.paramName }) });
+      return define(key, name, { op: info.graphOp, ...(info.nodeName === undefined ? {} : { name: info.nodeName }), ...(inputs.length === 0 ? {} : { in: inputs }), ...(info.paramName === undefined ? {} : { param: info.paramName }) });
     }
     if (key instanceof AttributeNode) {
       const attributeName: unknown = Reflect.get(key, '_attributeName'), type = key.nodeType;
@@ -372,7 +388,8 @@ export function graph(spec: GraphSpec, host: { readonly budget?: GraphBudget } =
   const lighting: GraphStages['lighting'] = l === undefined ? undefined
     : { sun: refOf(l.sun), ...(l.sunSpecular === undefined ? {} : { sunSpecular: refOf(l.sunSpecular) }), ...(l.ambient === undefined ? {} : { ambient: refOf(l.ambient) }), ...(l.grade === undefined ? {} : { grade: refOf(l.grade) }) };
   const outline: GraphStages['outline'] = spec.outline === undefined ? undefined : { offset: refOf(spec.outline.offset), colour: refOf(spec.outline.colour) };
-  const post: GraphStages['post'] = spec.post === undefined ? undefined : { colour: refOf(spec.post.colour) };
+  const post: GraphStages['post'] = spec.post === undefined ? undefined
+    : { colour: refOf(spec.post.colour), ...(spec.post.alpha === undefined ? {} : { alpha: refOf(spec.post.alpha) }) };
   const stages: GraphStages = {
     ...(spec.shadow === undefined ? {} : { 'shadow.offset': { offset: refOf(spec.shadow.offset) } }),
     ...(vertex === undefined ? {} : { 'vertex.offset': vertex }), ...(surface === undefined ? {} : { surface }), ...(lighting === undefined ? {} : { lighting }),
@@ -381,6 +398,7 @@ export function graph(spec: GraphSpec, host: { readonly budget?: GraphBudget } =
   const kind = spec.kind ?? (spec.post !== undefined ? 'post' : 'material');
   const ir = {
     version: 1, kind, ...(spec.budget === undefined ? {} : { budget: spec.budget }), ...(kind === 'material' ? { model: spec.model ?? 'standard' } : {}),
+    ...(spec.effectState === undefined ? {} : { effectState: structuredClone(spec.effectState) }),
     ...(spec.doubleSided === undefined ? {} : { doubleSided: spec.doubleSided }), ...(spec.flipBackfaceNormals === undefined ? {} : { flipBackfaceNormals: spec.flipBackfaceNormals }), ...(spec.toonCaustics === undefined ? {} : { toonCaustics: spec.toonCaustics }), ...(spec.flatShading === undefined ? {} : { flatShading: spec.flatShading }),
     ...(Object.keys(paramDefs).length === 0 ? {} : { params: paramDefs }), nodes, stages,
   };

@@ -9,7 +9,8 @@ import { AGENT_SYNC_LOCAL_SPEC, syncSessionHook, usesAgentSync } from './session
 
 // SHARD-AUTHORING SA28 (J314 Q7, Q8, Q27): the agent files of a shard repo. `new` and `update` both run
 // `syncAgentFiles`: GUIDE.md and the four skills are the sdk's and are rewritten from the installed sdk; the
-// `.agents/skills` links, AGENTS.md and CLAUDE.md are written when missing and otherwise left as the author keeps them.
+// `.agents/skills` links, AGENTS.md and CLAUDE.md are written when missing and otherwise left as the author keeps them
+// (CLAUDE.md never in an agent-sync repo: repo-kit keeps AGENTS.md alone, DEV-TOOLS DT3c).
 // Ask A8: a repo on repo-kit's agent-sync (`.agents/hooks.json`) keeps skills the other way round, real folders in
 // `.agents/skills/` that `pnpm agents:sync` links from `.claude/skills/`, so there update writes the folders there and
 // never touches `.claude/skills/`. `update --guide <path>` keeps GUIDE.md elsewhere (`docs/GUIDE.md`), recorded in
@@ -167,7 +168,7 @@ function writeGuideField(project: string, guide: string): AgentFileAction {
 
 /**
  * SA28: `new` and `update`. Rewrite the guide and the four skills from the sdk at `root` (the installed one), and write
- * the `.agents/skills` links, AGENTS.md and CLAUDE.md when missing. SDK 0.5.0 M5: and register the SessionStart
+ * the `.agents/skills` links, AGENTS.md and (outside an agent-sync repo) CLAUDE.md when missing. SDK 0.5.0 M5: and register the SessionStart
  * `wildshard status --brief` hook once (sessionHook.ts). Touches nothing else: a file whose bytes already match is not
  * rewritten, and an AGENTS.md, CLAUDE.md or link the author changed is left as it is. A8: the guide goes where
  * package.json says (readGuide); an agent-sync repo gets its skills as real folders in `.agents/skills/` and no links.
@@ -184,7 +185,9 @@ export function syncAgentFiles(project: string, root: string = SDK_ROOT, pastAge
   // the guide's old path when --guide moves it).
   const agents = agentsText(guide, layout), past = [...pastAgentsTexts, AGENTS_TEXT, agentsText(DEFAULT_GUIDE, 'agent-sync')].filter(text => text !== agents);
   changes.push({ file: AGENTS_FILE, action: writeAuthored(project, AGENTS_FILE, agents, past) });
-  changes.push({ file: CLAUDE_FILE, action: writeAuthored(project, CLAUDE_FILE, CLAUDE_TEXT, []) });
+  // DEV-TOOLS DT3c: repo-kit's layout keeps AGENTS.md alone (Claude Code reads it itself) and deletes CLAUDE.md, so an
+  // agent-sync repo never gets one back; one it still keeps is left as it is.
+  if (layout === 'default') changes.push({ file: CLAUDE_FILE, action: writeAuthored(project, CLAUDE_FILE, CLAUDE_TEXT, []) });
   changes.push(...syncSessionHook(project));
   return changes;
 }

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Lay out a scratch sdk and shard repo.
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { authorLintPlan } from './authorLint';
+import { authorLintPlan, tsgolintFrom } from './authorLint';
 
 // SS3 follow-up: `wildshard check` lints an npm-installed shard repo with the repo's own `.oxlintrc.author.json`.
 describe('the author lint check runs (authorLintPlan)', () => {
@@ -60,5 +60,35 @@ describe('the author lint check runs (authorLintPlan)', () => {
     expect(plan.kind === 'skip' ? plan.note : '').toMatch(/loads \.\/node_modules\/@wildshard\/sdk\/lint\/author\.json, .*run pnpm install/u);
     write(resolve(fresh, 'node_modules/@wildshard/sdk/lint/author.json'), '{}');
     expect(authorLintPlan(resolve(fresh, 'src'), sdk, (root: string) => (root === sdk ? 'sdk-oxlint' : undefined))).toMatchObject({ kind: 'run', cwd: fresh });
+  });
+
+  it("runs type-aware with the repo's own oxlint-tsgolint, unless its config turns it off (DT3c)", () => {
+    const typed = resolve(scratch, 'shard-typed'), config = resolve(typed, '.oxlintrc.author.json');
+    write(config, '{ "extends": [], "overrides": [] }');
+    write(resolve(typed, 'src/shard.config.ts'), 'export default {};\n');
+    const tsgolint = (root: string): string | undefined => (root === typed ? `${typed}/tsgolint` : undefined);
+    expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', tsgolint)).toEqual({ kind: 'run', bin: 'oxlint', cwd: typed,
+      args: ['-c', config, '--type-aware', '--format', 'json', 'src'], env: { OXLINT_TSGOLINT_PATH: `${typed}/tsgolint` } });
+    // No helper and no ask: the plain lint, as before.
+    expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', () => undefined)).toMatchObject({ kind: 'run', args: ['-c', config, '--format', 'json', 'src'], env: {} });
+    write(config, '{ "options": { "typeAware": false } }');
+    expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', tsgolint)).toMatchObject({ kind: 'run', args: ['-c', config, '--format', 'json', 'src'], env: {} });
+    // A config that asks for it with no helper installed says how to install it, instead of oxlint's bare failure.
+    write(config, '{ "options": { "typeAware": true } }');
+    const plan = authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', () => undefined);
+    expect(plan.kind === 'skip' ? plan.note : '').toMatch(/asks for type-aware lint, .*npr install --frozen/u);
+    expect(authorLintPlan(resolve(typed, 'src'), sdk, () => 'oxlint', tsgolint)).toMatchObject({ kind: 'run', args: ['-c', config, '--type-aware', '--format', 'json', 'src'] });
+  });
+
+  it('finds oxlint-tsgolint from the environment or a normal install, and nothing in a repo without one (DT3c)', () => {
+    const installed = resolve(scratch, 'shard-installed'), binary = resolve(installed, `node_modules/@oxlint-tsgolint/${process.platform}-${process.arch}/tsgolint`);
+    write(resolve(installed, 'package.json'), '{ "name": "shard-installed" }');
+    expect(tsgolintFrom(installed, {})).toBeUndefined();
+    write(resolve(installed, 'node_modules/oxlint-tsgolint/package.json'), '{ "name": "oxlint-tsgolint", "version": "7.0.2004" }');
+    write(binary, '');
+    expect(tsgolintFrom(installed, {})).toBe(binary);
+    expect(tsgolintFrom(installed, { OXLINT_TSGOLINT_PATH: resolve(installed, 'package.json') })).toBe(resolve(installed, 'package.json'));
+    expect(tsgolintFrom(installed, { OXLINT_TSGOLINT_PATH: resolve(installed, 'missing') })).toBeUndefined();
+    expect(tsgolintFrom(resolve(scratch, 'nowhere'), {})).toBeUndefined();
   });
 });
