@@ -101,3 +101,42 @@ test('the guard refuses the engine, so the build test proves something', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /engine loaded/u);
 });
+
+// Meta DEV-TOOLS DT1a (D2): `wildshard lane browser|heavy` runs the installed engine's own lane scripts.
+test('lane routes to bin/lane.mjs, and lane --help to dev\'s help', () => {
+  const LANE = resolve(import.meta.dirname, '../bin/lane.mjs');
+  assert.equal(route(['lane', 'browser', '--', 'node', '-e', '0']), LANE);
+  assert.equal(route(['lane']), LANE);
+  assert.equal(route(['lane', 'browser', '--', 'node', 'x.mjs', '--help']), LANE, 'a --help of the command is the command\'s');
+  for (const args of [['lane', '--help'], ['lane', '-h'], ['help', 'lane']]) assert.equal(route(args), DEV_BIN, args.join(' '));
+  const help = run(['lane', '--help']);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /^Usage: wildshard lane browser/u);
+});
+
+test('lane names the installed engine\'s scripts and passes the arguments through', async () => {
+  const { laneCommand } = await import('../bin/lane.mjs');
+  const from = [inPackage('@wildshard/dev', '.')];
+  const engine = resolve(inPackage('@wildshard/dev', 'node_modules/@wildshard/engine'));
+  const browser = laneCommand(['browser', '--max', '5', '--', 'node', '-e', '0'], from);
+  assert.deepEqual(browser, { program: 'bash', argv: [join(engine, 'src/scripts/browser-lane.sh'), '--max', '5', '--', 'node', '-e', '0'] });
+  const heavy = laneCommand(['heavy', 'build', '--', 'pnpm', 'build'], from);
+  assert.deepEqual(heavy, { program: 'python3', argv: [join(engine, 'src/scripts/heavy-lane.py'), 'build', '--', 'pnpm', 'build'] });
+  assert.match(laneCommand(['gpu'], from).error, /unknown lane gpu\nusage: wildshard lane browser/u);
+  assert.match(laneCommand([], from).error, /name a lane/u);
+});
+
+test('lane with no engine installed names the install command', () => {
+  mkdirSync(TMP, { recursive: true });
+  const dir = mkdtempSync(join(TMP, 'lane-'));
+  try {
+    // The lane module alone, run from a folder with no node_modules, resolves no engine anywhere.
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e',
+      `const { runLane } = await import(${JSON.stringify(pathToFileURL(resolve(import.meta.dirname, '../bin/lane.mjs')).href)});
+       process.exitCode = await runLane(['browser', '--', 'node', '-e', '0'], [process.cwd()]);`],
+    { encoding: 'utf8', cwd: dir });
+    assert.equal(result.status, 64, result.stderr);
+    assert.match(result.stderr, /no @wildshard\/engine installed here/u);
+    assert.match(result.stderr, /pnpm add -D @wildshard\/cli/u);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

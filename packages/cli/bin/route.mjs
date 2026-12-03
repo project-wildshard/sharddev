@@ -17,7 +17,15 @@ export function buildBin(args) {
   return ['scripts/run-source.mjs', 'dist/build.mjs'].map(file => inPackage('@wildshard/build', file)).find(file => existsSync(file));
 }
 
+/**
+ * Meta DEV-TOOLS DT1a: `lane …` runs this package's bin/lane.mjs, except `lane --help`, which dev's help prints like
+ * every verb's.
+ * @param {readonly string[]} args @returns {boolean} whether this invocation is the lane verb's to run
+ */
+export const isLane = args => args[0] === 'lane' && args[1] !== '--help' && args[1] !== '-h';
+
 /** @param {readonly string[]} args @returns {string} the script this invocation runs. */
 export function route(args) {
+  if (isLane(args)) return resolve(import.meta.dirname, 'lane.mjs');
   return buildBin(args) ?? inPackage('@wildshard/dev', 'bin/wildshard.mjs');
 }

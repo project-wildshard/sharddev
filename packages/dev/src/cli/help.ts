@@ -1,5 +1,7 @@
 import { DEFAULT_BROTLI_LEVEL } from '@wildshard/upload/cli/upload/compress.ts'
 
+import { TOOL_VERBS } from './help-tools.ts'
+
 // SHARD-AUTHORING SA2 (J317): every verb's help in the glossary's words (meta
 // docs/architecture/README.md § Glossary): shard source, shard file, build
 // (which bakes), check, hero, prepare, upload, channel, flip. Never product,
@@ -250,15 +252,7 @@ const VERBS: Readonly<Record<string, string>> = {
                        of one section (<root>), or of the part at a JSON
                        pointer; list names every root`,
   serve: `serve [--port <n>]   Start the sharddev server on localhost`,
-  'build-shards': `build-shards [--shard=<slug>[,<slug>]] [--reuse]
-                       Build every shard source under src/shards into its
-                       shard file folders (one per output) under out/.
-                       --shard builds only those outputs; --reuse keeps a
-                       folder whose inputs are unchanged`,
-  content: `content <built-shard-dir> [--bar templates]
-                       Count player-facing content in a built shard's sections.
-                       --bar templates checks the template content minimums
-                       and names every short line`,
+  ...TOOL_VERBS,
   pack: PACK_ALIAS,
 }
 
