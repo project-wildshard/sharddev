@@ -1,4 +1,4 @@
-import {beforeAll,expect,test} from 'vitest';
+import {beforeAll,expect,test,vi} from 'vitest';
 import {AnimalSim} from '@wildshard/engine/entities/AnimalSim';
 import {GroupBrain,type GroupGuestFrameV2,type GroupGuestProjectionV2,type GroupGuestPublicationV2} from '@wildshard/engine/ai/GroupBrain';
 import {GroupStepV2,type GroupStepNativeResultV2} from '@wildshard/engine/script/groupStepV2';
@@ -10,6 +10,13 @@ import {compileScriptV2} from './compileScriptV2';
 import {v2CoreSource} from '../as/wsV2';
 import {groupBankSourceV2} from '../as/groupBankV2';
 import {groupStepSourceV2} from '../as/groupStepV2';
+// oxlint-disable-next-line import/no-nodejs-modules -- PUSH-GATE PG6 reads the machine's load to scale its limits.
+import {availableParallelism,loadavg} from 'node:os';
+import {loadScaled} from '../test/loadTimeout';
+
+// The cold AS compile in beforeAll passed the 10 s hook limit under a loaded pre-push (PUSH-GATE PG6).
+const load=loadavg()[0]??0,cores=availableParallelism();
+vi.setConfig({testTimeout:loadScaled(30_000,load,cores),hookTimeout:loadScaled(10_000,load,cores)});
 
 const rows=parseGroupStepV2({bank:[{name:'value',kind:'number'},{name:'pc',kind:'number',integer:true,min:0,max:1}],columns:[{name:'reply',id:1,source:{kind:'result',channel:'reply'}}],members:1,signals:['step'],actions:[{id:1,words:2,native:{kind:'normal',channel:'reply'}},{id:2,words:2,member:0,native:{kind:'memory',key:'aw'}}],outputs:2,pages:1,fuel:40000,randomStreams:2});
 let bytes:Uint8Array;

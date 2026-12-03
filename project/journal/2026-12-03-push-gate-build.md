@@ -32,3 +32,8 @@ change to `bake/annulus.ts` ran typecheck 25.7 s and one related test,
 49.4 s in all; `bake/glb.ts`, which half the sdk imports, reached 112
 test files and took 269.7 s, which D2 lets through with an AMBER line.
 A planted `expect(1).toBe(2)` in the related test turned the gate red.
+
+PG6 gives the two 12-03 timeout files that are under 20 s quiet
+(`bake/whole-geometry-pacing`, `bake/group-guest-loop`) a load-scaled
+limit, `src/sharddev/test/loadTimeout.ts`: the base on a quiet machine
+or CI, up to 4x when the load is four times the cores. They stay local.

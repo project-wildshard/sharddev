@@ -13,6 +13,13 @@ import { provideRuntimeFolder } from '@wildshard/engine/game/shardfile/runtimeFo
 import { emptyShardfile } from '../author';
 import { staticGlb } from './glb';
 import { hashImmutableBytes } from '../immutable';
+// oxlint-disable-next-line import/no-nodejs-modules -- PUSH-GATE PG6 reads the machine's load to scale its limits.
+import { availableParallelism, loadavg } from 'node:os';
+import { loadScaled } from '../test/loadTimeout';
+
+// 18 s quiet, it passed the 30 s test limit under a loaded pre-push (PUSH-GATE PG6).
+const load = loadavg()[0] ?? 0, cores = availableParallelism();
+vi.setConfig({ testTimeout: loadScaled(30_000, load, cores), hookTimeout: loadScaled(10_000, load, cores) });
 
 const owners: Scope[] = [], geometries: BufferGeometry[] = [], materials: MeshBasicMaterial[] = [];
 const nativeFetch = globalThis.fetch, nativeDecoder = globalThis.DecompressionStream;
