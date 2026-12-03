@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.12 (2026-12-02)
+
+- A live zone now boots under `wildshard dev` and keeps its catalogue frame, so the player spawns and moves instead of freezing.
+- `wildshard dev` no longer asks for the cooked packs book, and its watch and leave routes answer instead of 404.
+- A packed atlas whose bytes are unchanged keeps its declared size true, so a re-pack no longer leaves a stale size.
+
 ## v0.9.11 (2026-11-30)
 
 - A zone that keeps library models no longer counts them as a budget line, so check and build report only what the zone adds.
