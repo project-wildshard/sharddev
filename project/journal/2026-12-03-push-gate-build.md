@@ -40,3 +40,12 @@ or CI, up to 4x when the load is four times the cores. They stay local.
 
 The lanes test for a tree with no `check:push` now asserts the push lane
 ran `pnpm check` itself, not `check:push` (PG3 done-when).
+
+The first CI run with PG1 and PG2 (a045442d) went red twice, and both
+are fixed: the kit test that reads an original asset by commit needed
+that commit in a one-deep checkout (CI now fetches the commits the kit
+tests name), and on SwiftShader the parity page booted the phone tier
+and drew no late frame in 2.5 s. Both pages now boot `?tier=desktop`,
+the parity waits for three late frames per camera, and the voice tip
+is hidden with the other overlays. SwiftShader and Metal both pass the
+old baseline (clean green, planted roof red), so D3 needs no rebase.

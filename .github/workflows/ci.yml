@@ -184,7 +184,13 @@ jobs:
       - run: pnpm check:parity
       # PUSH-GATE PG1: the members of pnpm check that only the pre-push ran until 2026-12-03.
       - name: Kit content tests
-        run: pnpm test:content
+        # The checkout is one commit deep; a kit test that reads an original asset by commit (`git show <sha>:<path>`)
+        # gets that commit fetched first, read from the test sources so the two never drift.
+        run: |
+          for sha in $(grep -rhoE "'[0-9a-f]{40}:" packages/kit/src | tr -d "':" | sort -u); do
+            git fetch -q --no-tags --depth=1 origin "$sha"
+          done
+          pnpm test:content
       - name: Root kit and hook tests
         run: node --test --test-concurrency=2 'src/test/.kit/*.test.mjs' '.githooks/*.test.mjs'
       - run: pnpm check:agents

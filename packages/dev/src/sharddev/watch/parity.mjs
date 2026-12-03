@@ -100,7 +100,9 @@ async function shoot(browser, url, live, after = []) {
     await page.addInitScript({ content: 'window.__wildshardHarness=Object.assign(window.__wildshardHarness??{},{seed:357});' });
     // MEMORY-STRUCTURE STR5: dev boots online, and an online page asks the device's Name once before the world.
     await page.addInitScript({ content: saveFixtureCode(NAME_ASKED) });
-    await page.goto(`${url}?skipintro`);
+    // Both pages at the desktop tier, the baseline's: SwiftShader (hosted CI, PUSH-GATE PG2) boots as a slow GPU and would
+    // pick the phone tier, whose sky water and lamps differ from the desktop look this compares.
+    await page.goto(`${url}?skipintro&tier=desktop`);
     // the grid page's arrival reveal (engine grid/reveal.ts) ends first: its caption over the first shot read as drift
     await page.waitForFunction((watched) => window.__wildshard?.world?.player !== undefined && (!watched || (window.__wsDevScene?.framedRevision ?? 0) > 0)
       && (window.__wsReveal === undefined || window.__wsReveal.endedMs !== null),
@@ -114,6 +116,7 @@ async function shoot(browser, url, live, after = []) {
       w.freeCamera = true;
       w.game.onLate(() => {
         const eye = window.__ap20Eye;
+        window.__ap20Frames = (window.__ap20Frames ?? 0) + 1;
         // Sample this static material fixture at one presentation instant.
         // Capture mode holds the tier's render scale; pause holds scheduled
         // systems. Water, lamp, sway and mote accumulators need their own explicit sample.
@@ -152,9 +155,10 @@ async function shoot(browser, url, live, after = []) {
         w.game.app.clock.restore({ version: 1, elapsed: 5, wall: 5, frames: 300, captureFps: 60, paused: true, scale: 1 });
       }, 'ap20.camera');
     }, PRESENTATION_CLOCKS);
-    // The watch panel and minimap are overlays: the map intentionally differs
+    // The watch panel, minimap and the voice tip (engine voiceUi.ts: up for its first seconds, so a slow page's first shot
+    // held it and a later one did not) are overlays: the map intentionally differs
     // between the authored preview and dev's cooked tile (MSZ41b). Compare the scene.
-    await page.addStyleTag({ content: '#wildshard-watch { display: none !important; } .ws-minimap, .ws-grid-reveal { visibility: hidden !important; }' });
+    await page.addStyleTag({ content: '#wildshard-watch { display: none !important; } .ws-minimap, .ws-grid-reveal, #ws-voice-tip { visibility: hidden !important; }' });
     const gridLamps = !live && await page.evaluate(() => (window.__wildshard?.shard?.grid?.state?.()?.sceneLife ?? []).some((row) => 'lampsDeclared' in row));
     if (!live) builtLights = gridLamps;
     const sets = [];
@@ -162,14 +166,13 @@ async function shoot(browser, url, live, after = []) {
       if (change !== null) await page.evaluate(change);
       const frames = [];
       for (const [id, x, z, yaw, pitch] of CAMERAS) {
-        await page.evaluate((eye) => { window.__ap20Eye = eye; }, [x, EYE, z, yaw, pitch]);
-        await page.waitForTimeout(2500);
+        await aim(page, [x, EYE, z, yaw, pitch]);
         const phases = await page.evaluate(() => window.__ap20Phases);
         // QA 11-25 row 138: the built page is the slice's one grid cell (CHUNK-PARAM-REMOVAL CP25), whose entered cell lights
         // its look lamps (engine grid/cellSceneLife.ts); both pages hold lamps and the pond's water, or the parity is void
         // An engine pin from before that fix (its grid readout names no lampsDeclared) still draws the cell unlit: then the built
         // page is held to the unlit baseline (`unlitGrid`), which goes when the pin moves past engine f837437c3
-        if (phases === undefined || phases.water < 1 || ((live || gridLamps) && phases.lamps < 1)) throw new Error('Parity scene lacks its controlled water or lamp presentation');
+        if (phases === undefined || phases.water < 1 || ((live || gridLamps) && phases.lamps < 1)) throw new Error(`Parity scene lacks its controlled water or lamp presentation (${live ? 'live' : 'build'} page, camera ${id}: ${JSON.stringify(phases ?? null)})`);
         // QA 11-25 row 155: the built slice sways and drifts its motes on a presentation clock the page must hold (a renamed
         // engine uniform would set them moving again unseen; the still check would catch the motion, this names it)
         if (!live && phases.clocks < 1) throw new Error(`The built page holds none of its presentation clocks (${PRESENTATION_CLOCKS.join(', ')}): its sway and motes would move between shots`);
@@ -191,13 +194,23 @@ async function shoot(browser, url, live, after = []) {
   } finally { await page.close(); }
 }
 
+/** Late frames drawn from a camera's eye before its frame is taken. */
+const AIM_FRAMES = 3;
+/** Move the camera to `eye`, wait for `AIM_FRAMES` late frames drawn from there, then hold still. A fixed wait alone
+ *  assumed a GPU's frame rate: on hosted CI's SwiftShader (PUSH-GATE PG2) no late frame ran in 2.5 s, so the page's
+ *  presentation sample was never taken. */
+async function aim(page, eye) {
+  await page.evaluate((at) => { window.__ap20Eye = at; window.__ap20Phases = undefined; window.__ap20Frames = 0; }, eye);
+  await page.waitForFunction((n) => (window.__ap20Frames ?? 0) >= n && window.__ap20Phases !== undefined, AIM_FRAMES, { timeout: 120_000, polling: 250 });
+  await page.waitForTimeout(2500);
+}
+
 /** QA 11-25 row 149: the first camera, shot again after the others, must match its first shot. A frame that changes while
  *  its camera stands still was shot before the page settled (the gate's red: the grid reveal's caption, still up on a
  *  loaded machine, over the build's first frame), and comparing it measures the machine's speed, not the back ends. */
 async function settled(page, live, first) {
   const [id, x, z, yaw, pitch] = CAMERAS[0];
-  await page.evaluate((eye) => { window.__ap20Eye = eye; }, [x, EYE, z, yaw, pitch]);
-  await page.waitForTimeout(2500);
+  await aim(page, [x, EYE, z, yaw, pitch]);
   const again = { png: await page.screenshot(), texts: await page.evaluate(VISIBLE_TEXT) };
   const score = await compare(first.png, again.png);
   if (score.mean <= STILL_MEAN && score.share <= STILL_SHARE) return;
@@ -208,7 +221,9 @@ async function settled(page, live, first) {
 }
 
 /** Metal on a Mac; elsewhere (the hosted CI runner, PUSH-GATE PG2, D3) the software GPU, SwiftShader. */
-const GPU_ARGS = process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+// Metal on a Mac, SwiftShader on hosted CI (D3); WS_PARITY_ANGLE=swiftshader shoots CI's renderer on a Mac to reproduce it.
+const ANGLE = process.env.WS_PARITY_ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'swiftshader');
+const GPU_ARGS = ANGLE === 'swiftshader' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [`--use-angle=${ANGLE}`, '--ignore-gpu-blocklist'];
 
 /** The planted difference: the live page's roof colour halved (page code, passed as text). */
 const PLANT = `window.__wildshard.world.game.rootScene.getObjectByName('devScene')?.traverse((o) => { if (o.material?.name === 'roof') o.material.color.multiplyScalar(0.5); })`;
