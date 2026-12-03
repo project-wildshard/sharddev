@@ -2,8 +2,9 @@
 
 > Written by: Claude
 
-> **State:** draft, waiting on Jake to review, 2026-12-03. Audit done by lane opus-sharddev-check-audit; nothing is
-> built. Owner of meta asks 2026-12-03 row 19.
+> **State:** building, 2026-12-03. Jake approved it at 17:27 Cancún ("Approve, build now", meta asks 2026-12-03 row
+> 22) with D1 to D6; lane opus-push-gate builds it. D5 made it sharddev only, so PG3 and PG7 are sharddev's own and PG8
+> is dropped. Owner of meta asks 2026-12-03 rows 19 and 22.
 
 ## Why
 
@@ -139,9 +140,9 @@ over 20 s (J222).
 
 With all three, a loaded gate is the 58 s of static checks plus at most 90 s of tests plus the copy: under 180 s.
 
-**Who builds what.** The switch itself (`check:push`, the changed-file list, the step timings, the 180 s line) is a
-repo-kit change, so all 19 consumers get it; which tests are related is each repo's own `check:push`. sharddev goes
-first. Other repos, from their gate logs (`push lane green in` lines, all of `tmp/`, 2026-12-03):
+**Who builds what (D5: sharddev only).** The switch itself (`check:push`, the changed-file list, the step timings, the
+180 s line) goes in sharddev's own `.githooks/run-checks.mjs`, already a listed local variant in repo-kit
+`local-variants.json`, so no other repo changes. Other repos, for the record only, from their gate logs (`push lane green in` lines, all of `tmp/`, 2026-12-03):
 
 | Repo | Greens | Median s | Max s |
 |---|---|---|---|
@@ -166,30 +167,30 @@ related command. Its lease machinery is engine's; the refusal is worth bringing 
 |---|---|---|---|
 | PG1 | **CI runs what only the pre-push ran.** sharddev `ci.yml` `check` job gains `pnpm test:content`, the root `node --test 'src/test/.kit/*.test.mjs' '.githooks/*.test.mjs'`, the eight other named `src/test/*.test.mjs` files, `pnpm check:agents`, `node src/scripts/retired-vocabulary.mjs`, `node src/scripts/sdk-exports.mjs check` and `node --check src/scripts/.kit/chromium-keychain-check.mjs`; the stale "same members" comment goes. Lands before PG4 switches anything off. | A main `ci` run is green with each new step named in its log, and one deliberately failing case (a planted retired word on a throwaway branch run by `workflow_dispatch`) goes red in CI first | open |
 | PG2 | **The watch-build parity runs in CI.** `pnpm check:watch-build` becomes a step in `products (browser)` (it already installs Chromium), on SwiftShader. If its frames don't match on SwiftShader, D3 decides. | `products (browser)` runs it green on main, and its frames are an upload on failure | open |
-| PG3 | **repo-kit: the push lane runs `check:push`.** Kit `files/.githooks/run-checks.mjs`: when `package.json` has a `check:push` script the push lane runs it instead of `check`, with `WS_PUSH_FILES` (the paths the pushed range changes against the destination, as engine's `pushSelection` reads them) and `WS_PUSH_MODE` (`docs`, `related` or `ci-only`); each step's seconds go to the log; over 180 s it prints a warning and writes an AMBER receipt (D2). A repo with no `check:push` runs `check` as today. Fold sharddev's variant in at the same time: the kit gains its load-aware commit budget, the main-watch follow, the `packages/<name>/src` staged paths, the Vitest ceiling and `WS_PARITY_FRAMES`, so `.githooks/run-checks.mjs` leaves sharddev's `local-variants.json` entry. | Kit `lanes.test.mjs` proves: a repo with `check:push` runs it and never `check`; one without runs `check`; a docs-only range gets `docs`. A kit release is stamped into sharddev and sharddev's `run-checks.mjs` is byte-equal to the kit's | open |
+| PG3 | **sharddev's push lane runs `check:push` (D5: sharddev only, no repo-kit change).** sharddev's own `.githooks/run-checks.mjs` (a repo-kit local variant): when `package.json` has a `check:push` script the push lane runs it instead of `check`, with `WS_PUSH_FILES` (the paths the pushed range changes against the destination, as engine's `pushSelection` reads them) and `WS_PUSH_MODE` (`docs`, `related` or `ci-only`); each step's seconds go to the log; over 180 s it prints a warning and writes an AMBER receipt (D2) to `~/.cache/wildshard/lane-receipts.log`. A tree with no `check:push` runs `check` as today. | sharddev's own `lanes.test.mjs` proves: a repo with `check:push` runs it and never `check`; one without runs `check`; a docs-only range gets `docs`; a slow gate writes the AMBER receipt and still pushes | open |
 | PG4 | **sharddev `check:push`.** `src/scripts/push-check.mjs` reads `WS_PUSH_FILES` and runs, in order: bin-pins; typecheck (D4); lint and format:check on the changed files (the commit lane's own lists); check:asks, check:agents, check:agent-sync, check:parity, retired-vocabulary, sdk-exports; then the related tests (PG5). A docs-only range runs the cheap checks only. A range it can't map (lockfile, `package.json`, a Vitest or tsconfig file, `.github/`) runs the static steps and says "hosted CI runs the suite" (D6). `pnpm check` stays the full suite for CI and releases. `docs/dev.md` (lines 15, 327, 332) and `AGENTS.md` say what the gate runs. | Three real pushes from lanes print the gate's step times: a docs push under 30 s, a one-file `packages/sdk` change under 180 s, a `.githooks` change under 180 s; each lists the tests it ran | open |
 | PG5 | **Related tests only.** In each Vitest package (sdk, build, dev): `vitest related --run <changed files of that package and of the packages it imports>`, 2 workers. node tests: a changed test file runs itself; a changed source runs the test files beside it that import it; a change under `packages/kit` runs `test:content`, `packages/cli` its tests, `packages/upload` its tests. A `.githooks/` or `src/scripts/.kit/` file byte-equal to repo-kit's runs nothing here (the kit's own gate and CI proved it), which keeps a kit sync push under the line; a sharddev-own hook runs its own test file. A file listed in `test/hosted-only.json` never runs locally. | A `packages/sdk/src/sharddev/bake/` change runs fewer than 40 files locally (the gate log names them), and a planted failure in one related test refuses the push | open |
 | PG6 | **Slow files go hosted-only (J222: over 20 s).** Seed `test/hosted-only.json` with the timed run's ten files over 20 s (dev: `kit-art-pack` 370 s, `dev-signal` 129 s, `watch` 62 s, `kitCreatureFixture`, `newProject-repo`, `creatureCaps`, `mossgate-warden`, `prove-output-sections`; sdk: `template-typecheck`, mossgate `generators`) and the node hook suites over 40 s (pre-commit, hooks in sandbox repos, plan gate); CI still runs them. The 12-03 timeout files under 20 s quiet (`whole-geometry-pacing` 18 s, `group-guest-loop`) stay local and get a load-scaled timeout instead (engine's stuck limits scale with load). A file joins when it passes 20 s in a gate twice; the list is shrink-first, like `script-paths`. | The list exists with each file's measured seconds; no gate red in a week names a file on it | open |
-| PG7 | **A lane's full `pnpm check` is refused (engine SF74 W1, light).** Outside CI and outside the gate, `pnpm check` prints engine's refusal text with the related commands and exits 1; `WS_FULL_SUITE=1` runs it (a release, or naming a red, RULES section 2). A repo-kit change if D5 says every repo. | `pnpm check` in a shell refuses with the related command; `CI=true pnpm check` and `WS_FULL_SUITE=1 pnpm check` run | open |
-| PG8 | **Each other repo under 3 min.** From PG3's step timings over a week, any kit consumer whose push lane p90 passes 180 s gets a row in its own `docs/plans-jake/` for its own `check:push` (today's candidates: repo-kit, shard-format; engine's own gate is engine's). | A week of gate times per repo is in this row, and each repo over the line has a row in its own plan | open |
+| PG7 | **A lane's full `pnpm check` is refused in sharddev (engine SF74 W1, light; D5: sharddev only).** Outside CI and outside the gate, `pnpm check` prints engine's refusal text with the related commands and exits 1; `WS_FULL_SUITE=1` runs it (a release, or naming a red, RULES section 2). | `pnpm check` in a shell refuses with the related command; `CI=true pnpm check` and `WS_FULL_SUITE=1 pnpm check` run | open |
+| PG8 | **Each other repo under 3 min.** From PG3's step timings over a week, any kit consumer whose push lane p90 passes 180 s gets a row in its own `docs/plans-jake/` for its own `check:push` (today's candidates: repo-kit, shard-format; engine's own gate is engine's). | A week of gate times per repo is in this row, and each repo over the line has a row in its own plan | dropped: D5, sharddev only; the other repos' gates stay as they are |
 | PG9 | **Ship and verify end to end** | Ten consecutive sharddev pushes by lanes, at the load they push under, show the push lane at most 180 s (p90) with no red that names a file the change didn't touch; main `ci` stays green with PG1's and PG2's steps in it | open |
 
 ## Seams
 
 - **opus-kit321-fix** is pushing repo-kit v3.2.1 to sharddev from `tmp/opus-kit321-fix/sharddev` (`e78c0b7b`); it
-  touches `.githooks/`. PG3's stamp lands after it.
+  touches `.githooks/`; PG3 edits only sharddev's own variants, so no stamp waits on it.
 - **Meta QA 2026-12-01 row 9** (`humanoidSource.test.ts` flakes under load in this gate) is the same disease; PG6
   covers it if the file is over 20 s, else it stays that row's fix.
 - **Engine** is not touched: its split gate is the model. Engine's `browser-machine-policy.mjs` admission (the 5 min
   wait) stops reaching this gate once PG2 moves the parity to CI.
-- Files this plan owns: sharddev `.github/workflows/ci.yml` (two steps), `package.json` (`check:push`),
-  `src/scripts/push-check.mjs`, `test/hosted-only.json`, `docs/dev.md`; repo-kit `files/.githooks/run-checks.mjs`,
-  `local-variants.json`.
+- Files this plan owns: sharddev `.github/workflows/ci.yml`, `package.json` (`check:push`),
+  `.githooks/run-checks.mjs` and `lanes.test.mjs` (both sharddev's own variants), `src/scripts/push-check.mjs`,
+  `test/hosted-only.json`, `docs/dev.md`. No repo-kit file (D5).
 
 ## Verification
 
 The real path is a real push: the pre-push prints each step's seconds and the tests it chose (PG3), and main-watch's
-receipt says whether main's `ci` stayed green after it. Kit `lanes.test.mjs` and `pre-push.test.mjs` prove the switch;
+receipt says whether main's `ci` stayed green after it. sharddev's `lanes.test.mjs` proves the switch;
 CI proves PG1 and PG2 by running them.
 
 ## Sync
@@ -204,15 +205,10 @@ CI proves PG1 and PG2 by running them.
 
 - **D1 (Jake, 2026-12-03 16:10 Cancún):** the pre-push takes at most 3 minutes; everything else moves to the GitHub
   Actions CI.
-
-## Open decisions for Jake
-
-- **D2. Over 180 s, warn or stop the push?** Recommended: warn and write an AMBER receipt that becomes a fix row;
-  stopping on time alone refuses pushes for machine load, which is the failure this plan removes.
-- **D3. The watch-build parity on SwiftShader.** Recommended: CI only (PG2). If its frames don't match there, run it
-  locally only when `packages/dev/src/sharddev/watch/` or the renderer changes.
-- **D4. Typecheck the whole repo every push, or only the changed packages and what imports them?** Recommended: whole
-  repo while it stays under 40 s on a loaded machine (31 s at load 11 in the timed run, 44 s on CI).
-- **D5. The full-suite refusal (PG7): sharddev only, or every kit repo?** Recommended: every kit repo, through repo-kit.
-- **D6. A change the gate can't map (a lockfile, `package.json`, a test config):** static checks locally and the
-  suite on CI (recommended), or the full suite locally as J192 said (15 min, over D1)?
+- **D2 (Jake, 2026-12-03 17:27 Cancún):** a pre-push over 180 s warns and writes an AMBER receipt; it does not block.
+- **D3 (Jake, 2026-12-03 17:27 Cancún):** the watch-build parity runs on CI, on SwiftShader.
+- **D4 (Jake, 2026-12-03 17:27 Cancún):** the pre-push keeps the whole-repo typecheck.
+- **D5 (Jake, 2026-12-03 17:27 Cancún):** sharddev only; no other repo changes. A repo-kit piece (PG3's `check:push`
+  switch, PG7's full-suite refusal) lands as sharddev's own; PG8 is dropped.
+- **D6 (Jake, 2026-12-03 17:27 Cancún):** a change the gate can't map to tests runs the static checks locally and the
+  full suite on CI.
