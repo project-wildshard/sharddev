@@ -6,8 +6,6 @@ Handoff opus-clean-template-2 19:45 Cancún: done CT4 on v0.9.11 (`943c69f8`); p
 
 > **State:** done, 2026-11-30: approved by Jake at 15:36 Cancún (meta onboarding grill Q53 to Q56). On the published
 > CLI 0.9.11, a fresh HOME's `new`, `check .` and `dev` print zero budget lines, and check passes.
->
-> **Progress:** 4 of 4
 
 ## Why
 
@@ -89,12 +87,12 @@ Code: the G453 line is `packages/sdk/src/sharddev/outputProduct.ts:91`; the repo
 
 Order: CT1, then CT2 and CT3 after ZONE-SIZE-LIMITS lands `plan/zsl` with its engine pin, then CT4.
 
-| Row | Title                                          | Waits on        |
-|-----|------------------------------------------------|-----------------|
-| CT1 | Mossgate authors no lamp past the 16 brightest | done 6d29e9f8   |
-| CT2 | The installed CLI's new, dev and check: quiet  | done 172fbb3f   |
-| CT3 | check and the sdk read one set of lines        | done 172fbb3f   |
-| CT4 | **Ship and verify end to end**                 | done v0.9.11    |
+| Row | Work | Done when | Waits on | State |
+|---|---|---|---|---|
+| CT1 | Mossgate authors no lamp past the 16 brightest |  | done 6d29e9f8 | done 6d29e9f8 |
+| CT2 | The installed CLI's new, dev and check: quiet |  | done 172fbb3f | done 172fbb3f |
+| CT3 | check and the sdk read one set of lines |  | done 172fbb3f | done 172fbb3f |
+| CT4 | **Ship and verify end to end** |  | done v0.9.11 | done v0.9.11 |
 
 ### CT1: Mossgate authors no lamp past the 16 brightest
 
