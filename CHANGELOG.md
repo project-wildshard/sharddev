@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.15 (2026-12-03)
+
+- open-plots: packed images lower their tile rows (tile sizes).
+- kit: depends on `@types/three`; type-aware lint skips files no tsconfig includes.
+
 ## v0.9.14 (2026-12-03)
 
 - `wildshard check` now runs type-aware lint in every shard, so type errors the old lint missed can now fail it.
