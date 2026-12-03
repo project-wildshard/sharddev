@@ -250,7 +250,9 @@ describe('wildshard update --pins (SA18)', () => {
     const before = pinsOf(project), runner = fakeRunner(project, NEXT, { codemods: ['0.0.1', '9.9.9'] });
     // The repo pins the sdk this checkout is (its version); the codemod at or below it is skipped.
     await updatePins(project, '9.9.9', runner);
-    expect(pinsOf(project)).toEqual({ '@wildshard/cli': '9.9.9', '@wildshard/format': NEXT.pins['@wildshard/format'], '@wildshard/sdk': '9.9.9', three: '0.190.0', '@types/three': '0.190.0' });
+    // DT3a: a new repo pins oxlint at its sdk's pin; the release names no oxlint pin, so it stays put.
+    expect(before.oxlint).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(pinsOf(project)).toEqual({ '@wildshard/cli': '9.9.9', '@wildshard/format': NEXT.pins['@wildshard/format'], '@wildshard/sdk': '9.9.9', three: '0.190.0', '@types/three': '0.190.0', oxlint: before.oxlint });
     expect(before['@wildshard/sdk']).not.toBe('9.9.9');
     // Order: view, pins, install, codemods, then the new sdk's update and check, each seeing the codemod's edit.
     const ran = `  codemods.log then: 9.9.9.mjs ${before['@wildshard/sdk'] ?? ''}->9.9.9`;
