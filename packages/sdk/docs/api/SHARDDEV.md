@@ -605,6 +605,7 @@
 | `requireJournalImages` | function | @wildshard/sdk/internal/journalIconSource | Enforce image-only journal selectors while the author tool pins the earlier format. |
 | `hostPlayFile` | function | @wildshard/sdk/internal/lint/host-files | Build-only functions are not play callbacks. |
 | `lowerMaterialGraphs` | function | @wildshard/sdk/internal/materialGraphFiles | D74: every inline material graph of an authored declaration becomes a content-addressed JSON file of its library |
+| `AUTHOR_LINT_BASE` | const | @wildshard/sdk/internal/newProject | The installed sdk's author lint base (lint/author.json), as a shard repo's config extends it. |
 | `DEFAULT_TEMPLATE` | const | @wildshard/sdk/internal/newProject | The template `new` makes with no flag. |
 | `HANDWRITTEN_DEPENDENCIES` | const | @wildshard/sdk/internal/newProject | What a hand-written repo lists (J314): no code imports anything, so the CLI (`@wildshard/cli`, for `wildshard check` |
 | `INSTALL_SCRIPT_POLICY` | const | @wildshard/sdk/internal/newProject | SA39 (J319): generators may install any npm package, so a dependency's install scripts run only when listed here. |

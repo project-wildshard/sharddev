@@ -85,7 +85,8 @@ function sdkPackage(): SdkPackage {
  * (sdk's peer). Each is pinned exactly as the installed sdk pins it, so the repo installs one copy. The engine comes in
  * through the CLI (dev's local game and sim tests); the repo never pins it. */
 // SHARD-COMPAT CP18: and `@types/three` at the sdk's pin, so a new repo's `tsc` finds three's types (the mini, 11-21).
-export const REPO_DEPENDENCIES = ['@wildshard/cli', '@wildshard/format', 'three', '@types/three'] as const;
+// DEV-TOOLS DT3a: and `oxlint` at the sdk's pin, the one its lint base (lint/author.json) is written for: `pnpm lint`.
+export const REPO_DEPENDENCIES = ['@wildshard/cli', '@wildshard/format', 'three', '@types/three', 'oxlint'] as const;
 
 /** What a hand-written repo lists (J314): no code imports anything, so the CLI (`@wildshard/cli`, for `wildshard check`
  * and `upload`), shard-format (`shard-format pack` and `validate`) and the sdk (the release `update --pins` reads), as dev
@@ -140,7 +141,8 @@ export function repoPackageJson(slug: string, template: RepoShape = DEFAULT_TEMP
   const sorted = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)));
   // AP22, AP37b: a scene-module repo gets `pnpm watch` (each saved edit swapped into the running page); the Template is one
   // too now (AP36), and so is `--empty` (A9). The retired hand-written shape has no scene to watch.
-  const scripts = scene ? { check: 'wildshard check .', watch: 'wildshard watch .' } : { check: 'wildshard check .' };
+  // DT3a: a code repo runs its author lint alone with `pnpm lint` (the sdk's base; no engine installed).
+  const scripts = scene ? { check: 'wildshard check .', lint: `oxlint -c ${AUTHOR_LINT_CONFIG} src`, watch: 'wildshard watch .' } : { check: 'wildshard check .' };
   // `version` is what `wildshard upload` sends (provenance.ts reads the nearest package.json).
   return `${JSON.stringify({ name: slug, version: FIRST_SHARD_VERSION, private: true, type: 'module', packageManager: 'pnpm@10.34.9',
     engines: { node: sdk.node }, scripts, [template === 'blender' ? 'devDependencies' : 'dependencies']: sorted }, null, 2)}\n`;
@@ -208,27 +210,24 @@ ${layout}
 `;
 }
 
-/** The sdk's own author lint config (shipped in the package), and where a shard repo finds the sdk's lint plugins. */
-const SDK_AUTHOR_LINT: string = resolve(import.meta.dirname, '../../.oxlintrc.author.json');
-const REPO_LINT_PLUGINS = './node_modules/@wildshard/sdk/lint/';
+/** The installed sdk's author lint base (lint/author.json), as a shard repo's config extends it. */
+export const AUTHOR_LINT_BASE = './node_modules/@wildshard/sdk/lint/author.json';
 
 /**
  * TEMPLATE-E2E TC-NE4 (NEW-SHARD-E2E F4): a new repo carries `.oxlintrc.author.json`, so `wildshard check .` lints from
- * the first command instead of skipping. It is the sdk's own config with the plugin paths under the installed sdk and the
- * Template's `src/shards/<slug>/` globs at `src/`; oxlint comes with the sdk (`authorLintPlan` finds it there).
+ * the first command instead of skipping. Meta DEV-TOOLS DT3a (Jake D5, D6): it extends the sdk's base, which holds the
+ * author rules (the sdk's own plugin; no engine installed), with an empty overrides block, since no shard turns an author
+ * rule off. oxlint does not inherit `ignorePatterns` through `extends`, so they stay here; oxlint comes with the sdk.
  */
 export function repoAuthorLint(): string {
-  let text = readFileSync(SDK_AUTHOR_LINT, 'utf8');
-  const swap = (from: string | RegExp, to: string): void => {
-    const next = text.replaceAll(from, to);
-    if (next === text) throw new Error(`new: the sdk's ${AUTHOR_LINT_CONFIG} no longer holds ${String(from)}`);
-    text = next;
-  };
-  // Its schema lives in the sdk's own oxlint, which a repo does not list.
-  swap(/^\s*"\$schema": [^\n]*\n/gmu, '');
-  swap('"./lint/', `"${REPO_LINT_PLUGINS}`);
-  swap('src/shards/*/', 'src/');
-  return text;
+  return `{
+  // The author lint: every rule is in the sdk's base (@wildshard/sdk/lint/author.json); a shard turns none off.
+  "extends": [${JSON.stringify(AUTHOR_LINT_BASE)}],
+  // oxlint does not inherit ignorePatterns through extends.
+  "ignorePatterns": ["**/*.generated.*", "node_modules/", "out/", "dist/", "public/", "src/static/", "docs/"],
+  "overrides": []
+}
+`;
 }
 
 /** Write the repo files around a shard source at `src/`: package.json, tsconfig, ignores, README, and the agent files

@@ -23,11 +23,12 @@ export function oxlintFrom(root: string): string | undefined {
 }
 
 /**
- * SS3 follow-up: a shard repo's own author lint first. Every shard repo carries `.oxlintrc.author.json` (its jsPlugins are
- * the installed engine's and sdk's lint plugins, under `./node_modules`) and lints `src` with it from its root; oxlint
- * matches a config's `overrides` against paths under the config's folder, so the wildshard rules hold only when the
- * config sits in the repo. `check` runs that same lint, with the repo's oxlint and `lint/ratchet.json`, so an npm-installed
- * sdk lints too. Without one, the SDK's own config (a sharddev checkout); without either, a skip that names the fix.
+ * SS3 follow-up: a shard repo's own author lint first. Every shard repo carries `.oxlintrc.author.json` (it extends the
+ * installed sdk's `lint/author.json`, DT3a; an older one names the sdk's lint plugins, under `./node_modules`) and lints
+ * `src` with it from its root; oxlint matches a config's `overrides` against paths under the config's folder, so the
+ * wildshard rules hold only when the config sits in the repo. `check` runs that same lint, with the repo's oxlint and
+ * `lint/ratchet.json`, so an npm-installed sdk lints too. Without one, the SDK's own config (a sharddev checkout);
+ * without either, a skip that names the fix.
  */
 export function authorLintPlan(projectPath: string, sdkRoot: string, findOxlint: (root: string) => string | undefined = oxlintFrom): AuthorLintPlan {
   const project = resolve(projectPath), root = shardRepoRoot(project), repoConfig = resolve(root, AUTHOR_LINT_CONFIG);
@@ -36,7 +37,8 @@ export function authorLintPlan(projectPath: string, sdkRoot: string, findOxlint:
   if (resolve(root) !== resolve(sdkRoot) && existsSync(repoConfig)) {
     // TC-NE4: the config loads its plugins from the repo's own node_modules; before `pnpm install` there they cannot load,
     // and oxlint would stop with no report. Say so instead.
-    const missing = [...readFileSync(repoConfig, 'utf8').matchAll(/"(\.\/node_modules\/[^"]+\.[cm]?js)"/gu)]
+    // DT3a: an extended base (`@wildshard/sdk/lint/author.json`) is as missing as a plugin.
+    const missing = [...readFileSync(repoConfig, 'utf8').matchAll(/"(\.\/node_modules\/[^"]+\.(?:[cm]?js|json))"/gu)]
       .map(match => match[1] ?? '').find(plugin => !existsSync(resolve(root, plugin)));
     if (missing !== undefined) return { kind: 'skip', note: `${AUTHOR_LINT_CONFIG} loads ${missing}, which ${root} has not installed: run pnpm install in the repo` };
     const bin = findOxlint(root) ?? findOxlint(sdkRoot);

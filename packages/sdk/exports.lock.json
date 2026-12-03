@@ -447,6 +447,7 @@
   "@wildshard/sdk/kit/creatures",
   "@wildshard/sdk/kit/geometryPack",
   "@wildshard/sdk/ledger",
+  "@wildshard/sdk/lint/author.json",
   "@wildshard/sdk/looks/tileField",
   "@wildshard/sdk/materials",
   "@wildshard/sdk/math/portableMath",

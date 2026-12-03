@@ -10,12 +10,14 @@ const manifests = new Map();
 /** The repo file `@wildshard/<layer>[/<sub>]` exports, or null when the layer does not export it.
  * @param {string} layer @param {string | undefined} sub @param {string} [root] @returns {string | null} */
 export function exportedPath(layer, sub, root = REPO) {
-  const file = resolve(root, 'src', layer, 'package.json');
+  const file = resolve(root, 'package.json');
+  const prefix = { engine: '', game: 'game/', sdk: 'host/' }[layer];
+  if (prefix === undefined) return null;
   if (!manifests.has(file)) manifests.set(file, existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).exports ?? {} : {});
-  const target = manifests.get(file)[sub === undefined ? '.' : `./${sub}`];
-  return typeof target === 'string' && target.startsWith('./') ? `src/${layer}/${target.slice(2)}` : null;
+  const target = manifests.get(file)[sub === undefined ? '.' : `./${prefix}${sub}`];
+  return typeof target === 'string' && target.startsWith('./') ? target.slice(2) : null;
 }
 
 /** A layer path without its side folder: the identity of a file across a sort or a retag.
  * @param {string} path @returns {string} */
-export const unsortedPath = path => path.replace(/^src\/(engine|game)\/(?:client|cook|server|shared)\//u, 'src/$1/').replace(/^src\/sharddev\//u, 'src/sdk/');
+export const unsortedPath = path => path.replace(/^src\/(?:client|cook|server|shared)\/(engine|game)\//u, 'src/$1/').replace(/^src\/sharddev\//u, 'src/sdk/');

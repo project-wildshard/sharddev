@@ -51,4 +51,14 @@ describe('the author lint check runs (authorLintPlan)', () => {
     expect(authorLintPlan(loose, resolve(scratch, 'installed-sdk'), oxlint).kind).toBe('skip');
     expect(authorLintPlan(resolve(scratch, 'nowhere'), sdk, oxlint)).toEqual({ kind: 'skip', note: `no source at ${resolve(scratch, 'nowhere')} to lint` });
   });
+
+  it('skips, naming the install, while the extended sdk base is missing (DT3a)', () => {
+    const fresh = resolve(scratch, 'shard-fresh');
+    write(resolve(fresh, '.oxlintrc.author.json'), '{ "extends": ["./node_modules/@wildshard/sdk/lint/author.json"], "overrides": [] }');
+    write(resolve(fresh, 'src/shard.config.ts'), 'export default {};\n');
+    const plan = authorLintPlan(resolve(fresh, 'src'), sdk, oxlint);
+    expect(plan.kind === 'skip' ? plan.note : '').toMatch(/loads \.\/node_modules\/@wildshard\/sdk\/lint\/author\.json, .*run pnpm install/u);
+    write(resolve(fresh, 'node_modules/@wildshard/sdk/lint/author.json'), '{}');
+    expect(authorLintPlan(resolve(fresh, 'src'), sdk, (root: string) => (root === sdk ? 'sdk-oxlint' : undefined))).toMatchObject({ kind: 'run', cwd: fresh });
+  });
 });

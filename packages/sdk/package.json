@@ -257,6 +257,7 @@
     "./internal/threeGate": "./src/sharddev/threeGate.mjs",
     "./internal/bake/format-hook": "./src/sharddev/bake/format-hook.mjs",
     "./internal/lint/host-files": "./lint/host-files.mjs",
+    "./lint/author.json": "./lint/author.json",
     "./internal/bake/mapScenes": "./src/sharddev/bake/mapScenes.ts",
     "./internal/clientPage": "./src/sharddev/clientPage.ts",
     "./internal/walkProof": "./src/sharddev/walkProof.ts",

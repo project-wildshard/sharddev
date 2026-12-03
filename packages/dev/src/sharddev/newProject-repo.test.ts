@@ -18,6 +18,8 @@ import { REFUSAL_RULES } from '@wildshard/upload/sharddev/refusals';
 describe('wildshard new writes a shard repo (SA16)', () => {
   let scratch = '';
   const sdk = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')) as { version: string; dependencies: Record<string, string>; peerDependencies: Record<string, string> };
+  // DT3a: the oxlint pin is the sdk library's own, which its lint base is written for.
+  const SDK_OXLINT = (JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../sdk/package.json'), 'utf8')) as { dependencies: Record<string, string> }).dependencies['oxlint'];
   beforeAll(() => { mkdirSync('tmp', { recursive: true }); scratch = mkdtempSync(resolve('tmp', 'new-repo-')); });
   afterAll(() => { rmSync(scratch, { recursive: true, force: true }); });
 
@@ -31,7 +33,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     const manifest = JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { name: string; packageManager: string; dependencies: Record<string, string>; devDependencies?: unknown };
     expect(manifest.name).toBe('my-shard');
     expect(manifest.packageManager).toBe('pnpm@10.34.9');
-    expect(manifest.dependencies).toEqual({ '@wildshard/cli': sdk.version, '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': sdk.version, three: sdk.peerDependencies['three'], '@types/three': sdk.dependencies['@types/three'] });
+    expect(manifest.dependencies).toEqual({ '@wildshard/cli': sdk.version, '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': sdk.version, three: sdk.peerDependencies['three'], '@types/three': sdk.dependencies['@types/three'], oxlint: SDK_OXLINT });
     expect(manifest.devDependencies).toBeUndefined();
     expect(Object.keys(manifest.dependencies)).not.toContain('@wildshard/sharddev');
     // Exact pins: no range operator on any of them.
@@ -57,7 +59,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     expect(readFileSync(resolve(repo, 'src/generators/shard.ts'), 'utf8')).not.toContain('mossgate');
     expect(readFileSync(resolve(repo, 'README.md'), 'utf8')).toContain('Mossgate Hollow');
     // AP22: the scene repo runs `pnpm watch`.
-    expect((JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts).toEqual({ check: 'wildshard check .', watch: 'wildshard watch .' });
+    expect((JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts).toEqual({ check: 'wildshard check .', lint: 'oxlint -c .oxlintrc.author.json src', watch: 'wildshard watch .' });
     const { shard } = await import(resolve(repo, 'src/generators/shard.ts')) as { shard: { describe: () => { identity: { slug: string } } } };
     expect(shard.describe().identity.slug).toBe('my-scene');
   });
@@ -71,7 +73,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     const world = readFileSync(resolve(repo, 'src/generators/world.ts'), 'utf8');
     for (const call of ['world.sky(', 'world.ground(', 'new HemisphereLight(', 'new DirectionalLight(', 'world.spawn(']) expect(world).toContain(call);
     expect(world).not.toMatch(/import \* as/u);
-    expect((JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts).toEqual({ check: 'wildshard check .', watch: 'wildshard watch .' });
+    expect((JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts).toEqual({ check: 'wildshard check .', lint: 'oxlint -c .oxlintrc.author.json src', watch: 'wildshard watch .' });
     const { shard } = await import(resolve(repo, 'src/generators/shard.ts')) as { shard: { describe: () => { identity: { slug: string } } } };
     expect(shard.describe().identity.slug).toBe('bare-scene');
     expect(shardFolderName(resolve(repo, 'src'))).toBe('bare-scene');

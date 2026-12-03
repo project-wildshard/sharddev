@@ -1,0 +1,39 @@
+{
+  "schema": "no-generated-import/1",
+  "source": "ec81a1683e4f6bccd41f19a6d5b8a5c8d93feb8e",
+  "sources": [
+    "src/shards/driftwood-isle/discovery.generated.ts",
+    "src/shards/driftwood-isle/ktx2.generated.ts",
+    "src/shards/far-reach/discovery.generated.ts",
+    "src/shards/far-reach/ktx2.generated.ts",
+    "src/shards/ink-cel-valley/discovery.generated.ts",
+    "src/shards/nalati-grasslands/discovery.generated.ts",
+    "src/shards/nalati-grasslands/ktx2.generated.ts",
+    "src/shards/nine-dragon-stack/discovery.generated.ts",
+    "src/shards/nine-dragon-stack/ktx2.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-alien-plain.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-clockwork-canyon.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-coral-drift.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-desert-ruin.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-ember-forge.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-frostline-peaks.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-lantern-bayou.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-mosslight-ruins.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-night-market.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-showcase-template.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-sky-harbor.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-sky-race.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-starfall-observatory.generated.ts",
+    "src/shards/open-plots/discovery.open-plot-thin-ice.generated.ts",
+    "src/shards/pastel-plain/discovery.generated.ts",
+    "src/shards/pine-hollow/discovery.generated.ts",
+    "src/shards/pine-hollow/ktx2.generated.ts",
+    "src/shards/sunscar-dunes/discovery.generated.ts"
+  ],
+  "files": {
+    "src/shards/far-reach/generators/rows/skyPaintedLook.ts": 1,
+    "src/shards/nalati-grasslands/generators/output.ts": 1,
+    "src/shards/nalati-grasslands/generators/postChain.ts": 1,
+    "src/shards/nalati-grasslands/generators/product.ts": 1
+  }
+}

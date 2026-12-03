@@ -10,6 +10,7 @@
   },
   "exports": {
     "./package.json": "contract",
+    "./lint/author.json": "contract",
     "./entryReads": "contract",
     "./immutable": "contract",
     "./scene/shard": "bake kit",
