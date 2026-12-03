@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.14 (2026-12-03)
+
+- `wildshard check` now runs type-aware lint in every shard, so type errors the old lint missed can now fail it.
+- `graph()` takes a post pass (colour, alpha) and effectState, and `namedMeshMap(name)` writes the mesh map node.
+- Shards can move to the shared lint base, and `update` and `upgrade` write no CLAUDE.md in an agent-sync repo.
+
 ## v0.9.13 (2026-12-03)
 
 - New `wildshard lane` verb runs the engine's lanes from the cli, and `export` reads the lane it was given.
