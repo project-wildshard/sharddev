@@ -9,7 +9,7 @@ import { KEYCHAIN_ARGS } from './chromium-keychain.mjs';
 // `scripts/shard-timelapse.py <slug>` can line them up into time-lapses.
 //
 //   scripts/serve-build.sh --name prog          # → http://127.0.0.1:<port>/ (or serve an export of an older SHA)
-//   scripts/browser-lane.sh --max 20 node scripts/shard-progress.mjs --shard=sunscar-dunes --url=http://127.0.0.1:<port> \
+//   wildshard lane browser --max 20 -- node scripts/shard-progress.mjs --shard=sunscar-dunes --url=http://127.0.0.1:<port> \
 //     --sha=<sha the build is> [--label="loop 3"] [--no-clip] [--no-qa] [--qa-wait=120] [--qa-force=<shot id>]
 //
 // Capture QA (E394): after the shots, scripts/decide/decide.sh asks the local Clef-flash model whether each frame shows

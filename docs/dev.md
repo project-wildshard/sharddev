@@ -169,7 +169,7 @@ writes the prepared shard file. api-server refuses a draft at commit (422,
 
 After building a candidate, serve that exact product in an engine preview.
 Run `wildshard prepare <product-dir> --base <exact-preview-url>` through
-engine `scripts/browser-lane.sh`. The command owns a fresh, muted iPhone
+`wildshard lane browser`. The command owns a fresh, muted iPhone
 WebKit context and closes it on success or failure. It uses the served save
 epoch for fixtures, verifies the candidate header or compiled admission
 receipt, and refuses a document/build change during capture. Grid-only
@@ -193,7 +193,7 @@ Final engine cook rejects a different renderer before writing any parts.
 
 For a new publication, `pack:shards` refuses an unprepared draft. Set
 `WILDSHARD_PREPARATION_URL` to the exact preparation preview and run
-`engine/scripts/browser-lane.sh pnpm pack:shards` from the author repo.
+`pnpm exec wildshard lane browser -- pnpm pack:shards` from the author repo.
 The recipe prepares each draft before packing. An already prepared product
 can be packed again without a browser. Generic legacy archive readers and
 exact-byte repair remain compatible; they do not bless a new draft.

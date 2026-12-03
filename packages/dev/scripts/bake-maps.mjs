@@ -8,7 +8,7 @@ import { KEYCHAIN_ARGS } from './chromium-keychain.mjs';
 // a palette change rebakes) goes in src/shards/<slug>/look/map.baked.json. Only shards whose map inputs changed are baked
 // unless --all or --shards is given. A shard with no "style" fails its bake: every shard owns its colour table.
 //   node scripts/bake-maps.mjs --url=<scripts/serve-build.sh --head> [--shards=a,b] [--all] [--keep=<dir>]
-//   (through scripts/browser-lane.sh; the stylizer runs under `uv run` with numpy, scipy and pillow)
+//   (through `wildshard lane browser`; the stylizer runs under `uv run` with numpy, scipy and pillow)
 // Bake rules (art/maps/round-1-baked-map-style/README.md): the engine renders with autoClear off, so colour and depth are
 // cleared before every tile; the pixels are read straight after each draw; movers are drawn at rest (each mover runtime's
 // `showRest`, in the same task as the draws).

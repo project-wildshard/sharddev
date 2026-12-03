@@ -2,7 +2,7 @@
 // C0 (J137): prove a real boot needs nothing shard-owned from the tree. A built output is served with its product folders
 // and every mount answered from the shard's tarball alone; a request for any other file a shard's name owns is refused with
 // a 404 and counted as a leak. Each shard then cold boots on the phone profile, to control, in a fresh context.
-//   scripts/browser-lane.sh node --import ./scripts/bake-loader.mjs scripts/shardfile-cold-boot.mjs \
+//   wildshard lane browser -- node --import ./scripts/bake-loader.mjs scripts/shardfile-cold-boot.mjs \
 //     --dist=<built output> --tars=<folder of <slug>.tar> [--engine=webkit|chromium] <slug> …
 import { KEYCHAIN_ARGS } from './chromium-keychain.mjs';
 import { createServer } from 'node:http';

@@ -3,7 +3,7 @@
 # (`explore=world`, `cam`), one PNG per camera, into the round's art folder. Pair it with spec-map.py for the plan
 # map (a vertical shard's overhead view shows roofs, not floors).
 #
-#   scripts/browser-lane.sh wait
+#   wildshard lane browser wait
 #   bash scripts/worldclaw/capture-front.sh <slug> <build url> <out dir> <cams.json>
 #
 # cams.json: [{ "name": "view-a-spawn", "w": 402, "h": 874, "cam": "x,y,z,yaw,pitch" }, …] — metres, the engine's yaw and

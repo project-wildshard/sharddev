@@ -8,7 +8,7 @@
 //   --inline (SA43): the page carries the candidate inline (`wildshard prepare`'s own preview of engine's preparation
 //   client); it enters at `?skipintro` as `wildshard dev` does, with the page's service worker off (`sw=0`), so every read
 //   reaches the recorder from the network.
-// Run through scripts/browser-lane.sh.
+// Run through `wildshard lane browser`.
 import {devices} from "./browser-playwright.mjs";
 import {launchPreparationBrowser} from './preparation-browser.mjs';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';

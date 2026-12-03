@@ -37,10 +37,13 @@ export function publicNames(root) {
     for (const key of Object.keys(pkg.exports ?? {})) names.push(key === '.' ? pkg.name : `${pkg.name}/${key.replace(/^\.\//u, '')}`);
     for (const bin of Object.keys(typeof pkg.bin === 'string' ? { [pkg.name]: pkg.bin } : pkg.bin ?? {})) names.push(`bin:${bin}`);
   }
-  const help = join(root, 'packages/dev/src/cli/help.ts');
-  if (existsSync(help)) {
+  // help.ts lists VERBS; the tool verbs it spreads in live in help-tools.ts's TOOL_VERBS.
+  for (const [file, table] of [['help.ts', 'const VERBS'], ['help-tools.ts', 'const TOOL_VERBS']]) {
+    const help = join(root, 'packages/dev/src/cli', file);
+    if (!existsSync(help)) continue;
     const text = readFileSync(help, 'utf8');
-    const start = text.indexOf('const VERBS'), end = text.indexOf('\n}', start);
+    const start = text.indexOf(table), end = text.indexOf('\n}', start);
+    if (start < 0) continue;
     for (const match of text.slice(start, end).matchAll(/^ {2}(?:'([a-z][a-z-]*)'|([a-z][a-z-]*)): `/gmu)) names.push(`verb:${match[1] ?? match[2]}`);
   }
   return [...new Set(names)].sort();

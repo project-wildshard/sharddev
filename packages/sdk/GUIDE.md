@@ -103,6 +103,7 @@ with `rule`, `fix` and `guide`) for agents and scripts.
 | `wildshard schema [list\|shardfile\|<root>] [pointer]` | Print the JSON Schema of the shard file, or of one section or field |
 | `wildshard serve` | The sharddev web app on localhost (tools for this repo, not for your shard) |
 | `wildshard build-shards` | Build every shard source in the repo: its `src/` (a single-shard repo) and each `src/shards/<folder>/` (repos holding several shards) |
+| `wildshard lane browser [--max <min>] -- <cmd>` | Run a command holding one slot of the machine's shared browser lane (`wildshard lane heavy <resource> -- <cmd>` for a heavy lane); it waits for a free slot. Needs `@wildshard/engine` installed, as `@wildshard/cli` brings it |
 | `wildshard pack <folder>` | Old name for `wildshard build <folder>`; use `build` |
 
 ### Walking your shard

@@ -521,6 +521,7 @@
   "verb:dev",
   "verb:grid",
   "verb:hero",
+  "verb:lane",
   "verb:login",
   "verb:memory",
   "verb:migrate",
