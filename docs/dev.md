@@ -17,7 +17,7 @@ command from `packages/sdk`.
 - `pnpm test` (it runs the `.githooks/` suite): the `.githooks/` suite (CI, and pre-commit when hooks change).
 - `pnpm dev`: esbuild watch + the server on http://127.0.0.1:4403.
 - `pnpm build`: builds the web app into `src/dist/web`.
-- `pnpm test:ci`: `src/ci`, outer-edge tests: `wildshard` as an install lays it out, on a real product. CI only, never a hook (J186).
+- `pnpm test:ci`: `src/ci`, outer-edge tests: `wildshard` as an install lays it out, on a real product. CI only, never a hook (Jake, 2026-11-07).
 - `pnpm test:e2e`: Playwright against a built app. CI only.
 - `node --test test/ci/navigation-author.test.mjs`: a packed SDK in an
   outside author builds and packs navigation, queries the emitted mesh,
@@ -234,7 +234,7 @@ goes in `tmp/<task>/` and is deleted when done.
 - `src/web/`: the Preact web app, with its own `tsconfig.json` (DOM lib).
 - `src/tools/build-web.ts`: esbuild into `src/dist/web` (`--dev` watches and serves).
 - `src/e2e/`: Playwright smoke test (CI).
-- `src/scripts/.kit/`: repo tooling (asks, md-wrap, lint), plain JS (J329).
+- `src/scripts/.kit/`: repo tooling (asks, md-wrap, lint), plain JS (Jake, 2026-11-13).
 - `docs/`: living docs. `docs/plans-jake/` is the queue, `docs/tasks/asks/`
   the receipts.
 - `project/`: history. `journal/`, `origins/` (the meta-repo plans this
@@ -322,7 +322,7 @@ release. It waits until every package resolves to that version on
 | Hook | Checks | Bypass |
 | --- | --- | --- |
 | commit-msg | Conventional Commits subject ≤ 50, body ≤ 72, one `Assisted-by: AGENT:MODEL` trailer, no AI `Co-Authored-By` | `SKIP_ATTRIB=1` (human-only commit) |
-| pre-commit | `main` in the main checkout (D27), staged set echo, whitespace, 5 MB cap (J370), credentials, sh / mjs syntax, new-plan Status line, journal (D25) | `ALLOW_BRANCH=1`, `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_JOURNAL=1` |
+| pre-commit | `main` in the main checkout (D27), staged set echo, whitespace, 5 MB cap (Jake, 2026-11-16), credentials, sh / mjs syntax, new-plan Status line, journal (D25) | `ALLOW_BRANCH=1`, `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_JOURNAL=1` |
 | pre-commit | lint + format:check on staged code, typecheck; 8 s budget | `SKIP_BUDGET=1` (time only), `SKIP_CHECK=1` |
 | pre-push | outgoing commits: size, credentials, syntax; then `pnpm check` | `ALLOW_BIG=1`, `ALLOW_SECRET=1`, `SKIP_CHECK=1` |
 
