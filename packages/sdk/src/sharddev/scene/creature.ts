@@ -20,10 +20,14 @@
  */
 import { BufferAttribute, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type AnimationClip, type BufferGeometry, type Mesh, type Object3D, type PointLight } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { parseGlb } from '@wildshard/format/shardfileAssets';
+import { parseGlb, prepareAssetDecoders } from '@wildshard/format/shardfileAssets';
 import { hashImmutableBytes } from '../immutable';
 import { skinnedGlb, type SkinnedBone, type SkinnedPart } from '../bake/skinned';
 import { SceneRefusalError } from './refusal';
+
+// Compile time only: creatureSkin reads its meshopt GLB synchronously. An author bundle inlines its own decoder, which
+// the build's awaited ready never reaches, so this module waits for the copy it reads through (meta QA 12-01 row 9).
+await prepareAssetDecoders();
 
 export interface CreatureOptions {
   /** Bone animations, by name (`walk`, `attack`); each track names a bone of the rig. */
