@@ -83,7 +83,8 @@ describe('check lanes', () => {
     box.git(['remote', 'add', 'origin', remote]);
     const result = box.git(['push', '-q', 'origin', 'main']);
     assert.notEqual(result.status, 0, 'push should have been blocked');
-    assert.match(result.stderr, /push lane: pnpm check[\s\S]*knip: unused export/);
+    // no check:push in the tree: the push lane runs the whole check, as before PUSH-GATE PG3
+    assert.match(result.stderr, /push lane: pnpm check(?!:)[\s\S]*knip: unused export/);
   });
 
   // PUSH-GATE PG3 (meta asks 2026-12-03 row 22; D1, D2, D5, D6): sharddev's own push switch.

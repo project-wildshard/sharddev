@@ -37,3 +37,6 @@ PG6 gives the two 12-03 timeout files that are under 20 s quiet
 (`bake/whole-geometry-pacing`, `bake/group-guest-loop`) a load-scaled
 limit, `src/sharddev/test/loadTimeout.ts`: the base on a quiet machine
 or CI, up to 4x when the load is four times the cores. They stay local.
+
+The lanes test for a tree with no `check:push` now asserts the push lane
+ran `pnpm check` itself, not `check:push` (PG3 done-when).
