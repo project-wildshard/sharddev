@@ -23,6 +23,10 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.16 (2026-12-03)
+
+- dev: the lane browser broker now pins engine 0.1.119, so new-shard lanes get the fixture files 0.1.117 lacked.
+
 ## v0.9.15 (2026-12-03)
 
 - open-plots: packed images lower their tile rows (tile sizes).
