@@ -60,3 +60,6 @@ Then a screenshot passed Playwright's 30 s on the hosted runner (run
 Main `ci` run 47236015438 on a47b2bc1 is green: every PG1 step in
 `check`, and the parity on SwiftShader in 5 min 42 s, clean green and
 the planted roof red. This note goes out alone as the docs-mode push.
+
+The docs push timed the docs mode at 5.0 s (29 s with the clean copy).
+Every row is closed, so the plan moves to `project/archive/`.
