@@ -56,3 +56,7 @@ and not the other, so every online link notice is hidden as an overlay.
 
 Then a screenshot passed Playwright's 30 s on the hosted runner (run
 47232918416); the parity page now waits up to 120 s for a frame.
+
+Main `ci` run 47236015438 on a47b2bc1 is green: every PG1 step in
+`check`, and the parity on SwiftShader in 5 min 42 s, clean green and
+the planted roof red. This note goes out alone as the docs-mode push.
