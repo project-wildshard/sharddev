@@ -155,10 +155,11 @@ async function shoot(browser, url, live, after = []) {
         w.game.app.clock.restore({ version: 1, elapsed: 5, wall: 5, frames: 300, captureFps: 60, paused: true, scale: 1 });
       }, 'ap20.camera');
     }, PRESENTATION_CLOCKS);
-    // The watch panel, minimap and the voice tip (engine voiceUi.ts: up for its first seconds, so a slow page's first shot
-    // held it and a later one did not) are overlays: the map intentionally differs
+    // The watch panel, minimap, the voice tip (engine voiceUi.ts: up for its first seconds) and the online link notices
+    // (engine linkScreens.ts, saveScreens.ts: "Saving · last saved" when a slow runner's server confirms no save in time)
+    // come and go with the machine's speed, so hosted CI shot one with and one without: overlays. The map intentionally differs
     // between the authored preview and dev's cooked tile (MSZ41b). Compare the scene.
-    await page.addStyleTag({ content: '#wildshard-watch { display: none !important; } .ws-minimap, .ws-grid-reveal, #ws-voice-tip { visibility: hidden !important; }' });
+    await page.addStyleTag({ content: '#wildshard-watch { display: none !important; } .ws-minimap, .ws-grid-reveal, #ws-voice-tip, .ws-link-notice { visibility: hidden !important; }' });
     const gridLamps = !live && await page.evaluate(() => (window.__wildshard?.shard?.grid?.state?.()?.sceneLife ?? []).some((row) => 'lampsDeclared' in row));
     if (!live) builtLights = gridLamps;
     const sets = [];

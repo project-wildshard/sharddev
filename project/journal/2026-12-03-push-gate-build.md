@@ -49,3 +49,7 @@ and drew no late frame in 2.5 s. Both pages now boot `?tier=desktop`,
 the parity waits for three late frames per camera, and the voice tip
 is hidden with the other overlays. SwiftShader and Metal both pass the
 old baseline (clean green, planted roof red), so D3 needs no rebase.
+
+The next CI run (6fec39b5) had `check` green; the parity then caught
+the online "Saving, last saved" chip up in one shot of the slow runner
+and not the other, so every online link notice is hidden as an overlay.
