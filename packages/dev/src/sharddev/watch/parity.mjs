@@ -96,6 +96,8 @@ function serve(command) {
 /** Each camera's frame, once the page stands still there; then, for each of `after`, the same after it runs in the page. */
 async function shoot(browser, url, live, after = []) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  // a screenshot waits for the page's next frame; SwiftShader on a hosted runner (PUSH-GATE PG2) passed Playwright's 30 s
+  page.setDefaultTimeout(120_000);
   try {
     await page.addInitScript({ content: 'window.__wildshardHarness=Object.assign(window.__wildshardHarness??{},{seed:357});' });
     // MEMORY-STRUCTURE STR5: dev boots online, and an online page asks the device's Name once before the world.

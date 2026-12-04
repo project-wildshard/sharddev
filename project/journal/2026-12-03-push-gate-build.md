@@ -53,3 +53,6 @@ old baseline (clean green, planted roof red), so D3 needs no rebase.
 The next CI run (6fec39b5) had `check` green; the parity then caught
 the online "Saving, last saved" chip up in one shot of the slow runner
 and not the other, so every online link notice is hidden as an overlay.
+
+Then a screenshot passed Playwright's 30 s on the hosted runner (run
+47232918416); the parity page now waits up to 120 s for a frame.
