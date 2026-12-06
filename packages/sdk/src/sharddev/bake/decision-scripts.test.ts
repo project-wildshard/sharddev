@@ -34,7 +34,7 @@ it('emits the defining sim/scripts schema through the typed platform registry', 
 
 it('refuses unsupported versions, paths, ops, duplicate bindings and ceilings', () => {
   for (const change of [
-    { abi: '2.0' }, { module: '../boss.wasm' }, { source: 'behaviour/../boss.as' }, { source: 'behaviour/generated/boss.as' },
+    { abi: '3.0' }, { module: '../boss.wasm' }, { source: 'behaviour/../boss.as' }, { source: 'behaviour/generated/boss.as' },
     { pages: 5 }, { pages: 0 }, { tick: 3, on: ['tick'] }, { tick: 2 }, { tick: null, on: ['tick'] },
     { on: ['start', 'start'] }, { reads: ['unlisted'] }, { commands: ['move', 'move'] },
     { binding: { encounter: 'test.encounter', zone: 'test.zone' } }, { arbitrary: true },

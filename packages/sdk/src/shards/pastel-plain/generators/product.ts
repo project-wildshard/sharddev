@@ -56,6 +56,8 @@ const base = emptyShardfile({ slug: 'pastel-plain', name: 'Pastel Plain', author
 const playerHandle = 1106943697; // fnv1a32('actor.player') & 0x7fffffff; admission compares this with the session map.
 const script = { hash: door.hash, kind: 'wasm', compressed: door.compressed, decoded: door.compressed, gpu: 0, triangles: 0, draws: 0, dependencies: [], critical: true };
 const itemModule = behaviour.items.hash;
+/** items.json names the item hook by its ABI v0 hash; the rows take the built module's (WASM-HOST H13). */
+const LEGACY_ITEM_MODULE = '7035c479edde46ee0baf713fce437fe21e7b61967154f36b5f1126708b2bfaa7';
 const itemScript = { ...script, hash: itemModule, compressed: behaviour.items.compressed, decoded: behaviour.items.compressed };
 const clientScript = { ...script, hash: CLIENT_IDLE_HASH, compressed: CLIENT_IDLE_BYTES, decoded: CLIENT_IDLE_BYTES, critical: false };
 const tiles = terrain.tiles.map((tile) => {
@@ -72,7 +74,7 @@ return parseShardfile(JSON.parse(JSON.stringify({ ...base, accent: 'lime',
   serverBudget: { ...base.serverBudget, tickMicros: 5_000, memory: 16_000_000 },
   look: { ...look, materials: { ...look.materials, rock: { ...look.materials.rock, graph: rock } } }, spawn, rows: PASTEL_ROWS, plumbing: parsePlumbing(plumbing), ui: PASTEL_UI,
   terrain: terrain.terrain, tiles, files: [...terrain.files, ...props.files, ...PASTEL_SKIN_FILES, script, itemScript, clientScript], edge: terrain.edge,
-  library: [...props.library, ...PASTEL_SKIN_LIBRARY, CLIENT_IDLE_HASH], far: props.far, props: props.props, items: ITEMS, targets: PASTEL_TARGETS, clientScripts: PASTEL_CLIENT_SCRIPTS,
+  library: [...props.library, ...PASTEL_SKIN_LIBRARY, CLIENT_IDLE_HASH], far: props.far, props: props.props, items: JSON.parse(JSON.stringify(ITEMS).replaceAll(LEGACY_ITEM_MODULE, itemModule)), targets: PASTEL_TARGETS, clientScripts: PASTEL_CLIENT_SCRIPTS,
   critical: [...terrain.critical, door.hash, itemModule], water, creatures, encounters: encounters.encounters,
   quests: parseQuestData(quests), ledger: parseLedgerRules(ledger), audio: parseAudioData(audio), state: hooks.state, hooks: hooks.hooks,
   sim: { ...base.sim, scriptTickDivisor: 1, scripts: [door.hash, itemModule], bindings: [{ module: door.hash, entity: playerHandle, actorId: 'actor.player', kind: 'server' }] },

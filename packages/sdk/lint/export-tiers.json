@@ -152,6 +152,8 @@
     "./decisionScriptBindings": "scripts",
     "./decisionSource": "scripts",
     "./buildDecisionScripts": "scripts",
+    "./decisionSourceCapture": "scripts",
+    "./numericScriptV2": "scripts",
     "./projectDecisions": "contract",
     "./bake/practiceCourse": "bake kit",
     "./returnProjectionV2": "scripts",

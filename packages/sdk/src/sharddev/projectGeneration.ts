@@ -16,6 +16,7 @@ import { readBoundedFile } from './sourceReader';
 import { projectCompilerIdentity } from './projectCompilerIdentity';
 import { compileScript } from './bake/compileScript';
 import { compileScriptV2 } from './bake/compileScriptV2';
+import { compileNumericScriptV2 } from './numericScriptV2';
 import { compileReturnProjectionV2 } from './returnProjectionV2';
 import { compileDeclaredDecisionScripts, compileDecisionScripts } from './buildDecisionScripts';
 import { readImagePixels, writeImagePixels } from './bake/image';
@@ -106,6 +107,8 @@ export interface ProjectGenerationContext {
   asset: (bytes: Uint8Array) => string;
   compileScript: typeof compileScript;
   compileScriptV2: typeof compileScriptV2;
+  /** WASM-HOST H13: a numeric script (script lane, item hook, director, client script) on ABI v2. */
+  compileNumericScript: typeof compileNumericScriptV2;
   compileDecisionScripts: typeof compileDeclaredDecisionScripts;
   /** Exact registries for stateless projections; older adapters may omit it. */
   compileDecisionRows?: typeof compileDecisionScripts;
@@ -150,6 +153,7 @@ export function createProjectGeneration(project: string, programHash: string, as
   const context: ProjectGenerationContext = {
     compileScript: (source, options) => compileScript(source, { ...options, compileMemo: memoAssemblyScript }),
     compileScriptV2: (source, options) => compileScriptV2(source, { ...options, compileMemo: memoAssemblyScript }),
+    compileNumericScript: (entry, sources, options) => compileNumericScriptV2(entry, sources, { ...options, compileMemo: memoAssemblyScript }),
     compileDecisionScripts: (input, source, moves, authored, options) => compileDeclaredDecisionScripts(input, source, moves, authored, { ...options, compileMemo: memoAssemblyScript }),
     compileDecisionRows: (input, registries, authored, options) => compileDecisionScripts(input, registries, authored, { ...options, compileMemo: memoAssemblyScript }),
     compileReturnProjection: (input, registries, authored, options) => compileReturnProjectionV2(input, registries, authored, { ...options, compileMemo: memoAssemblyScript }),

@@ -5,7 +5,8 @@ import { rasterGroundMap } from '@wildshard/sdk/bake/groundMap';
 import { pastelTerrain } from './terrain';
 import { pastelProps } from './props';
 import { pastelProduct } from './product';
-import { pastelBehaviour, PASTEL_BEHAVIOUR_INPUTS } from './behaviour';
+import { pastelBehaviour, pastelSimModules, PASTEL_BEHAVIOUR_INPUTS } from './behaviour';
+import { emitPlatformSections } from '@wildshard/sdk/platformSections';
 import mapSettings from '../data/map.json' with { type: 'json' };
 
 /** Execute the original author laws once; only immutable cache/product files are emitted. */
@@ -21,5 +22,6 @@ export async function generate(ctx: ProjectGenerationContext): Promise<Generated
   const metadata = files.get('shard.json'), pixels = files.get('map.rgba');
   if (metadata === undefined || pixels === undefined) throw new Error('Missing Pastel world or map lattice');
   for (const [hash, bytes] of files) if (hash !== 'shard.json' && hash !== 'map.rgba' && ctx.asset(bytes) !== hash) throw new Error('Pastel asset hash differs');
-  return { shard: parseShardfile(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata))), output: {}, map: { pixels } };
+  return { shard: parseShardfile(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(metadata))),
+    output: { platform: emitPlatformSections(new Map([['sim/modules', pastelSimModules(behaviour)]])) }, map: { pixels } };
 }

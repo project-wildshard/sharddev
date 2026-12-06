@@ -1,7 +1,7 @@
 // oxlint-disable-next-line import/no-nodejs-modules -- Build-only author source intake is confined to the project.
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve only project-owned AssemblyScript input paths.
-import { posix, resolve, sep } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/format/decisionScripts';
 import { admitScriptContract } from '@wildshard/format/scriptContract';
 import { buildDecisionRegistries, type DecisionRegistries } from '@wildshard/format/decisionBindings';
@@ -11,7 +11,10 @@ import { parseRows } from '@wildshard/format/rows';
 import * as v from 'valibot';
 import { compileScript } from './bake/compileScript';
 import { generateDecisionBindings } from './decisionScriptBindings';
-import { inspectDecisionSource, checkDecisionHandlers } from './decisionSource';
+import { generateDecisionBindingsV2 } from './decisionScriptBindingsV2';
+import { compileScriptV2 } from './bake/compileScriptV2';
+import { decisionContract } from '@wildshard/format/decisionFrameV2';
+import { SCRIPT_V2_REVISIONS } from '@wildshard/format/scriptAdmissionV2';
 import { nameBlob, type NamedBlob } from './blobs';
 import { readBoundedFile } from './sourceReader';
 import { hashImmutableBytes } from './immutable';
@@ -19,17 +22,9 @@ import { hashAssetBytes } from './assetHandle';
 import { WS_CORE } from './as/ws';
 import { viewGameplayLine } from './productOutput';
 
-import type { AssemblyScriptMemo } from './bake/assemblyscriptMemoPort';
+import { captureDecisionSources, type DecisionBuildOptions } from './decisionSourceCapture';
 
-/** Root adapters supply the sealed legacy count; standalone authors declare their explicit ceiling. */
-export interface DecisionBuildOptions { compileMemo?: AssemblyScriptMemo; decisionLegacyLines?: number; asLineCeiling?: number; development?: boolean; singleSignal?: boolean }
-/** No SDK import reaches repo policy. An explicit legacy denominator overrides a standalone declaration. */
-export function decisionLineCeiling(options: DecisionBuildOptions): number {
-  const count = options.decisionLegacyLines ?? options.asLineCeiling;
-  if (count === undefined) throw new Error('Decision scripts require buildOptions.asLineCeiling for standalone projects');
-  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid authored AssemblyScript line budget');
-  return options.decisionLegacyLines === undefined ? count : Math.floor(count / 10);
-}
+
 /** Compile actual author sources through generated capabilities and the defining v1 admission contract.
  * Bindings and glue stay virtual compiler inputs, so guest i32 globals never pollute host TypeScript. */
 export async function compileDecisionScripts(input: unknown, registries: DecisionRegistries, authored: ReadonlyMap<string, string>, options: DecisionBuildOptions): Promise<{
@@ -41,6 +36,20 @@ export async function compileDecisionScripts(input: unknown, registries: Decisio
   const rows=parseDecisionScripts(input),captured=await captureDecisionSources(authored,options),{lines,ceiling}=captured;
   const generated=new Map<string,string>(),compiled:DecisionScriptRow[]=[],blobs=new Map<string,NamedBlob>();
   for(const row of rows){
+    // WASM-HOST H13: an abi '2.0' row compiles as a v2 sim module over its fixed decision frame (H8: with its inputs)
+    if (row.abi === '2.0') {
+      const built = generateDecisionBindingsV2(row, registries, options), sources = { ...built.sources, ...captured.entry(row, built.path) };
+      const bytes = await compileScriptV2(built.glue, { maximumPages: row.pages, ioBytes: built.layout.bytes, lane: 'sim', sources, ...(options.compileMemo === undefined ? {} : { compileMemo: options.compileMemo }) });
+      admitScriptContract(bytes, decisionContract(row));
+      const hash = hashAssetBytes(bytes), text = authored.get(row.source);
+      if (text === undefined) throw new Error(`Missing decision source: ${row.source}`);
+      compiled.push({ ...row, module: `blobs/wasm/${hash}.wasm`, sourceHash: hashImmutableBytes(new TextEncoder().encode(text)) });
+      if (!blobs.has(hash)) blobs.set(hash, nameBlob(`behaviour/${row.id}.wasm`, 'wasm', bytes, { critical: true, script: { abi: 2, lane: 'sim', pages: row.pages, ioBytes: built.layout.bytes,
+        compilerRevision: SCRIPT_V2_REVISIONS.compiler, admissionRevision: SCRIPT_V2_REVISIONS.admission } }));
+      generated.set(built.path, built.bindings); generated.set(`${built.path.slice(0, -3)}.glue.ts`, built.glue);
+      for (const [path, source] of Object.entries(built.sources)) if (path.startsWith('sdk/')) generated.set(path, source);
+      continue;
+    }
     const binding=generateDecisionBindings(row,registries,options),sources={...binding.sources,...captured.entry(row,binding.path)};
     const bytes = await compileScript(binding.glue, { abi: 1, maximumPages: row.pages, sources, ...(options.compileMemo === undefined ? {} : { compileMemo: options.compileMemo }) });
     admitScriptContract(bytes, { abi: 1, pages: row.pages });
@@ -81,42 +90,4 @@ export function readDecisionSources(project: string): ReadonlyMap<string, string
 /** Project entry for the same virtual compiler, with no generated file writes or hidden policy reads. */
 export function buildDecisionScripts(project: string, input: unknown, registries: DecisionRegistries, options: DecisionBuildOptions): ReturnType<typeof compileDecisionScripts> {
   return compileDecisionScripts(input, registries, readDecisionSources(project), options);
-}
-
-/** Inspect every authored source once; entries capture only their checked relative
- * closure. ABI2 uses the same budget/handler/import law without executing ABI1. */
-export async function captureDecisionSources(authored:ReadonlyMap<string,string>,options:DecisionBuildOptions):Promise<{
-  lines:number;ceiling:number;entry:(row:DecisionScriptRow,bindingPath:string,helpers?:ReadonlySet<string>)=>Record<string,string>;
-}>{
-  const ceiling=decisionLineCeiling(options),virtual:Record<string,string>={},inspected=new Map<string,Awaited<ReturnType<typeof inspectDecisionSource>>>();
-  let lines = 0;
-  if (authored.size > 60) throw new Error('Too many authored AssemblyScript sources');
-  for (const [path, text] of authored) {
-    if (!/^behaviour\/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.as$/u.test(path) || path.startsWith('behaviour/generated/')) throw new Error('Invalid authored AssemblyScript path');
-    const info = await inspectDecisionSource(text, path); inspected.set(path, info); lines += info.lines;
-    virtual[`${path.slice(0, -3)}.ts`] = text;
-  }
-  if (lines > ceiling) throw new Error(`Authored AssemblyScript budget exceeded: ${lines} > ${ceiling}`);
-  return {lines,ceiling,entry:(row,bindingPath,helpers)=>{
-    const source=inspected.get(row.source);if(source===undefined)throw new Error(`Missing decision source: ${row.source}`);checkDecisionHandlers(row,source.handlers);
-    const sources:Record<string,string>={};
-    const pending = [row.source], seen = new Set<string>();
-    // Only the entry's transitive AS imports reach this module; other authored AS still counts above.
-    while (pending.length > 0) {
-      const path = pending.pop(); if (path === undefined || seen.has(path)) continue;
-      seen.add(path);
-      const info = inspected.get(path), text = authored.get(path);
-      if (info === undefined || text === undefined) throw new Error(`Missing decision source: ${path}`);
-      const virtualPath = `${path.slice(0, -3)}.ts`; sources[virtualPath] = text;
-      for (const specifier of info.imports) {
-        if (!specifier.startsWith('.')) throw new Error('Decision source imports must be relative');
-        const target = `${posix.normalize(posix.join(posix.dirname(path), specifier)).replace(/\.(?:as|ts)$/u, '')}.ts`;
-        // the generated bindings, and SDK helper sources the caller declares (a projection's group helpers)
-        if (target === bindingPath || helpers?.has(target) === true) continue;
-        if (!Object.hasOwn(virtual, target)) throw new Error(`Undeclared decision source import: ${specifier}`);
-        pending.push(`${target.slice(0, -3)}.as`);
-      }
-    }
-    return sources;
-  }};
 }

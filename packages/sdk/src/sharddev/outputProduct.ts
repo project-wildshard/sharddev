@@ -74,7 +74,7 @@ export function outputDecisionScripts(platform?: EmittedSections): DecisionScrip
 }
 /** Exact contracts for both generic actor decisions and population-owned directors. */
 export function outputScriptAdmissionRows(platform?: EmittedSections): ScriptAdmissionRows {
-  return scriptAdmissionRows(outputPlatformPayloads(platform, ['sim/scripts', 'actors/spawn-scripts', 'actors/return-scripts', 'view/modules']));
+  return scriptAdmissionRows(outputPlatformPayloads(platform, ['sim/scripts', 'actors/spawn-scripts', 'actors/return-scripts', 'view/modules', 'sim/modules']));
 }
 /** Split an admitted product without changing host values or any immutable asset byte. */
 export function writeOutputProduct(input: unknown, assets: ReadonlyMap<string,Uint8Array>, destination: string, options: OutputProductOptions = {}): OutputIndex {

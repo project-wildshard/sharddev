@@ -13,7 +13,7 @@ import { DECISION_HANDLERS, generateDecisionBindings } from './decisionScriptBin
 import type { DecisionRegistries } from './decisionBindingMap';
 import { v2CoreSource } from './as/wsV2';
 import { compileScriptV2 } from './bake/compileScriptV2';
-import { captureDecisionSources, type DecisionBuildOptions } from './buildDecisionScripts';
+import { captureDecisionSources, type DecisionBuildOptions } from './decisionSourceCapture';
 import { SCRIPT_V2_REVISIONS } from '@wildshard/format/scriptAdmissionV2';
 import { hashImmutableBytes } from './immutable';
 
@@ -23,8 +23,25 @@ export const DECISION_V2_CAPACITIES: ReadonlyMap<number, number> = new Map([[1, 
 export const DECISION_V2_LIST_KEY = 1000;
 /** The decision lane's IO base: zero, so `ws_io` is a constant and static data follows the frame. */
 export const DECISION_V2_IO = 0;
-/** The frame a decision module of `pages` pages admits under. */
-export function decisionLayoutV2(pages: number): V2Layout { return layoutV2(DECISION_V2_IO, pages, DECISION_V2_CAPACITIES); }
+/** WASM-HOST H8 (W28): an `inputs` row adds 8 seats (bank 7) and 32 input edges (bank 8), as shard-format's
+ *  decision-frame-v2.ts and engine `decisionModuleV2.ts` do. */
+export const DECISION_V2_INPUT_CAPACITIES: ReadonlyMap<number, number> = new Map([...DECISION_V2_CAPACITIES, [7, 8], [8, 32]]);
+/** The frame a decision module of `pages` pages admits under; `inputs` adds the seat and edge banks. */
+export function decisionLayoutV2(pages: number, inputs = false): V2Layout { return layoutV2(DECISION_V2_IO, pages, inputs ? DECISION_V2_INPUT_CAPACITIES : DECISION_V2_CAPACITIES); }
+/** The input action ids an edge row carries: engine `scriptSeatsV2.ts` SCRIPT_INPUT_ACTIONS_V2, never renumbered. */
+const INPUT_ACTIONS = { jump: 1, dodge: 2, hover: 3, lock: 4, sprint: 5, crouch: 6, heavy: 7, secondary: 8, attack: 9 } as const;
+/** H8: an `inputs` row's `Input` namespace: its seats (the first is its target, the player handle) and their edges
+ *  since its last call, each with its seat, action, phase (1 press, 2 release), absolute tick and x, y (an attack's aim). */
+function inputBindings(): string {
+  return ['export namespace Input {', ...Object.entries(INPUT_ACTIONS).map(([name, id]) => `  export const ${name}:i32=${id};`),
+    '  @inline export function seats():i32{return core.seats();}', '  @inline export function seat(index:i32):i32{return core.seat(index);}',
+    '  @inline export function seatX(index:i32):f64{return core.seatPose(index,0);}', '  @inline export function seatY(index:i32):f64{return core.seatPose(index,1);}',
+    '  @inline export function seatZ(index:i32):f64{return core.seatPose(index,2);}', '  @inline export function seatYaw(index:i32):f64{return core.seatPose(index,3);}',
+    '  @inline export function edges():i32{return core.edges();}', '  @inline export function edgeSeat(index:i32):i32{return core.edge(index,0);}',
+    '  @inline export function edgeAction(index:i32):i32{return core.edge(index,1);}', '  @inline export function edgeTick(index:i32):f64{return core.absolute(core.edge(index,2));}',
+    '  @inline export function edgePhase(index:i32):i32{return core.edge(index,3);}', '  @inline export function edgeX(index:i32):f64{return core.edgeAxis(index,0);}',
+    '  @inline export function edgeY(index:i32):f64{return core.edgeAxis(index,1);}', '}'].join('\n');
+}
 /** How many zeros a missed list hands back, so the guest goes on and finds its other misses in the same round. */
 const NOMINAL: Record<keyof typeof SCRIPT_V1_LISTS, number> = { actorsInZone: 0, playersWithin: 0, groundHeight: 1, nearestWalkable: 3, path: 0, radial: 2, declaredFloor: 1 };
 
@@ -45,6 +62,13 @@ let eventCount:i32=0,current:i32=-1,listCount:i32=0,listBase:i32=0,listMissing:b
   for(let i=0;i<n;i++){if(v2.eventWord(i,1)!=h)continue;assert(eventCount<16);store<i32>(EVENTS+usize(eventCount)*4,i);eventCount++;}
 }
 @inline export function finish():i32{return 0;}
+@inline export function seats():i32{return v2.count(7);}
+@inline export function seat(index:i32):i32{assert(index>=0&&index<v2.count(7));return v2.playerHandle(index);}
+@inline export function seatPose(index:i32,component:i32):f64{assert(index>=0&&index<v2.count(7)&&component>=0&&component<4);return v2.playerValue(index,component);}
+@inline export function edges():i32{return v2.count(8);}
+@inline export function edge(index:i32,field:i32):i32{assert(index>=0&&index<v2.count(8));return v2.edgeWord(index,field);}
+@inline export function edgeAxis(index:i32,axis:i32):f64{assert(index>=0&&index<v2.count(8));return v2.edgeValue(index,axis);}
+@inline export function absolute(relative:i32):f64{return v2.absoluteTick(relative);}
 @inline export function header(index:i32):f64{
   assert(index>=0&&index<5);
   if(index==0)return v2.absoluteTick(v2.currentTick());
@@ -121,8 +145,11 @@ export function generateDecisionBindingsV2(input: unknown, registries: DecisionR
     '__ws.begin();for(let index:i32=0;index<__ws.count();index++){__ws.select(index);switch(i32(__ws.value(0))){',
     ...row.on.map(name => `case ${SCRIPT_V1_EVENTS[name]}:${DECISION_HANDLERS[name].name}(${DECISION_HANDLERS[name].args});break;`),
     'default:unreachable();}}__ws.end();v2.endBinding();}return 0;}'].join('\n');
-  return { row, path: v1.path, bindings: v1.bindings, glue, layout: decisionLayoutV2(row.pages),
-    sources: { [v1.path]: v1.bindings, 'sdk/as/wsDecisionV2.ts': decisionCoreV2Source(), 'sdk/as/wsV2.ts': v2CoreSource(DECISION_V2_IO) } };
+  // H8: format 0.85 parses `inputs`; a row from an older format has none
+  const inputs = (row as { readonly inputs?: true }).inputs === true;
+  const bindings = inputs ? `${v1.bindings}\n${inputBindings()}\n` : v1.bindings;
+  return { row, path: v1.path, bindings, glue, layout: decisionLayoutV2(row.pages, inputs),
+    sources: { [v1.path]: bindings, 'sdk/as/wsDecisionV2.ts': decisionCoreV2Source(), 'sdk/as/wsV2.ts': v2CoreSource(DECISION_V2_IO) } };
 }
 
 /** One v2 module per row, from the same authored sources and the same budget, handler and import law as v1. */

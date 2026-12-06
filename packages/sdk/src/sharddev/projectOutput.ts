@@ -15,7 +15,7 @@ import { defineMirror, type RuntimeMirror } from './runtimeMirrors';
 import type { EmittedSections } from './sections';
 import { outputDecisionScripts, outputScriptAdmissionRows, type OutputProductOptions } from './outputProduct';
 import { prepareProjectDecisions, replacedDecisionBlob, decisionBlobNames } from './projectDecisions';
-import type { DecisionBuildOptions } from './buildDecisionScripts';
+import type { DecisionBuildOptions } from './decisionSourceCapture';
 
 const bytes = v.custom<Uint8Array>(value => value instanceof Uint8Array);
 const assetMap = v.map(v.string(), bytes);

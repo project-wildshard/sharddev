@@ -63,6 +63,8 @@ export const DECISION_HANDLERS: Record<ScriptV1EventName, { name: string; args: 
   field:{name:'onField',args:'i32(__ws.value(1)),i32(__ws.value(2)),__ws.value(3)'},cue:{name:'onCue',args:'i32(__ws.value(1)),i32(__ws.value(2))'},
   channel:{name:'onChannel',args:'i32(__ws.value(1)),__ws.value(2)'},
   'part.broken':{name:'onPartBroken',args:'i32(__ws.value(2))'},
+  // WASM-HOST H25 (W27): [0, seconds slept], once when the binding's slept cell next seats a player
+  wake:{name:'onWake',args:'__ws.value(2)'},
 };
 const namespaces = {actors:'Actor',moves:'Move',strikes:'Strike',cues:'Cue',fields:'Field',flags:'Flag',zones:'Zone',spots:'Spot',targets:'Target',spawns:'Spawn',signals:'Signal',facts:'Fact',rewards:'Reward',channels:'Channel',impulses:'Impulse',weather:'Weather',bodies:'Body',colliders:'Collider'} as const;
 /** Safe generated filename shared by the compiler and author imports. */
