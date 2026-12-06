@@ -71,7 +71,7 @@ const ENCOUNTER_ROWS = [
 
 /** The Warden's decision script: a beat per strike, each told by its own field, then the core opens (`behaviour/warden.as`). */
 export const WARDEN_DECISION = {
-  id: 'mossgate.warden.decision', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/warden.as',
+  id: 'mossgate.warden.decision', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/warden.as',
   binding: { encounter: ENCOUNTERS.warden }, pages: 1, onFail: 'reset', on: ['start', 'timer', 'threshold', 'death', 'stop'], tick: null,
   reads: ['nearestPlayer', 'hpShare'], commands: ['strike', 'stop', 'timer', 'encounter', 'field'], actors: { boss: BODIES.warden }, moves: {},
   strikes: { slam: STRIKES.wardenSlam.id, sweep: STRIKES.wardenSweep.id, stone: STRIKES.wardenThrow.id }, cues: {},
@@ -89,7 +89,7 @@ export const WARDEN_DECISION = {
 /** MZ15: Gritmaw's decision script: each beat the grit ring rises, a strike lands (the slam, then the quake), and the ring
  *  falls (`behaviour/gritmaw.as`). */
 export const GRITMAW_DECISION = {
-  id: 'mossgate.gritmaw.decision', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/gritmaw.as',
+  id: 'mossgate.gritmaw.decision', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/gritmaw.as',
   binding: { encounter: ENCOUNTERS.gritmaw }, pages: 1, onFail: 'reset', on: ['start', 'timer', 'death', 'stop'], tick: null,
   reads: ['nearestPlayer'], commands: ['strike', 'stop', 'timer', 'field'], actors: { boss: BODIES.gritmaw }, moves: {},
   strikes: { slam: STRIKES.gritmawSlam.id, quake: STRIKES.gritmawQuake.id }, cues: {},

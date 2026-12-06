@@ -10,6 +10,7 @@ import { parseActorMoves } from '@wildshard/format/actorMoves';
 import { readCreatureStrikes } from '@wildshard/format/creatures';
 import { parseWorldTargets } from '@wildshard/format/worldTargets';
 import { admitScriptContract, decisionScriptsFromSections } from '@wildshard/format/scriptContract';
+import { decisionContract } from '@wildshard/format/decisionFrameV2';
 import { SCRIPT_V1_READS, SCRIPT_V1_LISTS, type ScriptV1ReadName, type ScriptV1ListName } from '@wildshard/format/scriptAbiV1';
 import { outputDescriptor } from '@wildshard/engine/game/shardfile/outputDescriptor';
 import { loadHeadlessFolder } from '@wildshard/engine/host/headlessFolder';
@@ -42,7 +43,8 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
   const file = index.files.find(value => value.kind === 'wasm' && value.path === row.module);
   if (file?.name === undefined) throw new Error('Scenario module requires an admitted logical blob name');
   const bytes = await product.file(file.name);
-  admitScriptContract(bytes, { abi: 1, pages: row.pages });
+  // WASM-HOST H13: a row ported to abi '2.0' ships an ABI v2 sim module; the host runs either (engine decision.ts)
+  admitScriptContract(bytes, row.abi === '2.0' ? decisionContract(row) : { abi: 1, pages: row.pages });
   const binding = row.binding;
   const encounter = 'encounter' in binding ? shard.encounters.find(value => value.id === binding.encounter) : undefined;
   if ('encounter' in binding && encounter === undefined) throw new Error('Missing scenario encounter binding');
