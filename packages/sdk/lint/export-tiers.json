@@ -130,7 +130,6 @@
     "./sourceReader": "internal",
     "./runtimeMirrors": "internal",
     "./bake/normalizeRig": "bake kit",
-    "./compileMovers": "scripts",
     "./modes": "rows",
     "./bake/navigation": "bake kit",
     "./bake": "bake kit",

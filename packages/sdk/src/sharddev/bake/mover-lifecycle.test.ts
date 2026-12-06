@@ -4,7 +4,6 @@ import { MoverLifecycle, moverEndState } from '@wildshard/engine/sim/moverLifecy
 import { parseMovers } from '@wildshard/format/movers';
 import { lowerMoverMotion } from '@wildshard/format/moverMotion';
 import { compileMoverMotion } from '../movers';
-import { compileMoverDriver } from '@wildshard/sdk/compileMovers';
 import { createMoverHost, MoverRuntime } from '@wildshard/engine/game/shardfile/moverRuntime';
 
 const rest = { at: { x: 0, y: 3, z: 2 }, euler: { x: -1, y: -Math.PI / 4, z: 0 } };
@@ -16,7 +15,7 @@ function ownedMotion(input: unknown, pose: Parameters<typeof compileMoverMotion>
 function hinge() {
   const motion = { driver: { kind: 'winch', mode: 'hinge', speed: 0.5 }, trigger: { kind: 'interact', permission: 3 },
     track: { clip: 'raise', duration: 2, loop: 'once', speed: 1, times: [0, 2], quaternion: [[Math.sin(-0.5), 0, 0, Math.cos(-0.5)], [0, 0, 0, 1]] } };
-  return { id: 'test.bridge', entity: 1, kind: 'platform', ...rest, enabled: false,
+  return { id: 'test.bridge', entity: 1, kind: 'platform', execution: 'native', ...rest, enabled: false,
     boxes: [{ x: 0, y: 0, z: 0, hx: 1, hy: 0.1, hz: 2, rot: { x: 0, y: 0, z: 0, w: 1 } }],
     ...ownedMotion(motion, rest), ...motion, atEnd: { field: 5, equals: 1 }, restoreFrom: { flag: 'quest.raised', action: 'end' } };
 }
@@ -24,16 +23,14 @@ function channel() {
   const base = { at: { x: 0, y: -3, z: 0 }, euler: { x: 0, y: 0, z: 0 } };
   const motion = { driver: { kind: 'track' }, trigger: { kind: 'interact', permission: 0 },
     track: { clip: 'haul', duration: 1.2, loop: 'once', speed: 1, times: [0, 1.2], position: [[0, -3, 0], [0, 1.35, 0]] } };
-  return { id: 'test.bucket', entity: 1, kind: 'channel', ...base, enabled: true, boxes: [],
+  return { id: 'test.bucket', entity: 1, kind: 'channel', execution: 'native', ...base, enabled: true, boxes: [],
     ...ownedMotion(motion, base), ...motion, atEnd: { field: 5, equals: 1 }, restoreFrom: { flag: 'quest.oil', action: 'end' } };
 }
-const modules = new Map<string, Promise<Uint8Array>>();
-function compile(kind: 'hinge' | 'clip'): Promise<Uint8Array> {
-  let value = modules.get(kind); if (value === undefined) { value = compileMoverDriver(kind); modules.set(kind, value); } return value;
-}
+// WASM-HOST H13: every shipped mover is native (each shard's moverBake says so), so the ABI v0 guest kernels this ran
+// (sharddev moverPrograms.ts) are gone; the same lifecycle runs on the native driver.
 async function runtime(input: unknown, flags: ReadonlySet<string>) {
   const rows = parseMovers([input]), row = rows[0]; if (row === undefined) throw new Error('Missing mover fixture');
-  const host = await createMoverHost(rows, new Map([[row.module, await compile(row.kind === 'channel' ? 'clip' : 'hinge')]]), () => []);
+  const host = await createMoverHost(rows, new Map(), () => []);
   const scope = new Scope('mover-lifecycle-test');
   const mover = new MoverRuntime(rows, { host, scope, physics: () => { throw new Error('Collision-free/adopted fixture must not allocate physics'); },
     ...(row.kind === 'channel' ? {} : { adopt: () => ({ pose: () => undefined }) }), restoreFlags: flags });

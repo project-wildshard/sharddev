@@ -134,7 +134,6 @@
   "@wildshard/sdk/commons/practiceCourse",
   "@wildshard/sdk/commons/scripts/course.as",
   "@wildshard/sdk/commonsCosts",
-  "@wildshard/sdk/compileMovers",
   "@wildshard/sdk/compileScript",
   "@wildshard/sdk/compileScriptV2",
   "@wildshard/sdk/configBoundary",

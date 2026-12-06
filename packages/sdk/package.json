@@ -206,7 +206,6 @@
     "./sourceReader": "./src/sharddev/sourceReader.ts",
     "./runtimeMirrors": "./src/sharddev/runtimeMirrors.ts",
     "./bake/normalizeRig": "./src/sharddev/bake/normalizeRig.ts",
-    "./compileMovers": "./src/sharddev/compileMovers.ts",
     "./modes": "./src/sharddev/modes.ts",
     "./bake/navigation": "./src/sharddev/bake/navigation.ts",
     "./bake": "./src/sharddev/bake.ts",

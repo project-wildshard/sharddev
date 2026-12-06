@@ -155,12 +155,10 @@ Drivers are `static`, `track`, `pendulum`, `winch` (`mode: 'ride'` or `'hinge'`)
 A pendulum declares axis, amplitude in radians and period in seconds and has no
 clip. Track requires a clip. The winch drivers accept their fixed two-stop layouts;
 waves/static have no clip and use `always`. Invalid combinations refuse.
-`compileMoverDriver('clip'|'ride'|'hinge'|'waves')` produces the actual admitted
-fixed Wasm asset; publish those hash-addressed bytes in the product rather than
-inventing a module hash. Local boxes/chains, aggregate body limits and the
-row's executable ABI are validated together.
-*Until H13:* the fixed drivers are ABI v0 kernels (`moverPrograms.ts`); the
-WASM-HOST H13 cutover ports them to ABI v2 numeric modules or removes them.
+Every mover runs natively (`execution: 'native'`): its row names its driver's
+fixed identity (`MOVER_DRIVER_MODULES`) and ships no Wasm. Local boxes/chains,
+aggregate body limits and the row's motion are validated together. (WASM-HOST
+H13 removed the ABI v0 guest driver kernels; no shard ran them.)
 
 ### Player modes: zipline, updraft, ride, grapple
 

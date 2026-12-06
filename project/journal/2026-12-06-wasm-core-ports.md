@@ -74,3 +74,20 @@ sample shards here included, moves to v2.
   builds, runtime-files and ink's template determinism pass.
 - Guard: `script-abi-samples.test.ts` refuses any sample shard `.as`
   that exports `on_tick`.
+
+## Later: the v0 mover kernels go
+
+- H13 says the v0 mover kernels (`moverPrograms.ts`) port or go. Every
+  shard's mover bake is `execution: 'native'` (Brasscap, Driftwood,
+  Dunes, Pine, Sky Reach; the samples too): the row's module is the
+  driver's fixed identity (`MOVER_DRIVER_MODULES`) and no product ships
+  a kernel, which is why the engine census never listed one. So they go:
+  `moverPrograms.ts`, `compileMovers.ts` (and its export), and the dead
+  `commons/scripts/abi.as` and `bridge.as` (a copy of the hinge kernel
+  nothing read).
+- `scripts/bake/movers.mjs` refuses a guest (non-native) bake.
+- `mover-lifecycle.test.ts` ran its hinge and bucket through the v0
+  kernels; the same assertions pass on native movers.
+- Left for the cutover format: `MoverBakeSchema` and `MoversSchema`
+  still admit a guest mover row; the engine's guest mover path goes
+  with the deletion.
