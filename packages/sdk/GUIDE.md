@@ -430,12 +430,17 @@ Blender files (`.blend`), mockups and other working files never ship: keep them 
 runs in the game is data, or Wasm compiled from `behaviour/`. `shard.config.ts` and `generators/` run only at build
 time; lint refuses runtime code there (section 6).
 
-**Behaviour scripts read and write by name.** A `behaviour/` script imports the sdk's prelude, `./wildshard`, which
-build supplies: `shared(i)` and `player(i)` read state fields in their declared order, `eventCount()` and
-`eventType(i)` read the call's events, and `setShared(id, value)`, `setPlayer`, `setField`, `emit`, `spawn` and
-`moveTo` write its commands (four a call). Start `on_tick` with `begin()`, and re-export the ABI from it:
-`export { abi_version, init, in_ptr, in_cap, out_ptr, out_cap, out_count } from './wildshard';`. The Template's
-`behaviour/door.as` is the example. A script with its own addresses still builds.
+**Behaviour scripts read and write by name.** Every script is Wasm on script ABI v2
+([`SCRIPT-ABI.md`](https://github.com/project-wildshard/shard-format/blob/main/docs/SCRIPT-ABI.md)), and you never
+write a memory address. A `behaviour/` script exports `onTick(): void` and imports the sdk's numeric
+core, `./sdk/as/wsNumeric`, which build supplies: `input(i)` reads the host's input row (the shared state fields
+follow the host's own inputs, in their declared order), `events()`, `eventType(i)` and `eventValue(i)` read the call's
+events, `effect(op, a, b, c, d)` writes one effect (`effect(5, field, value, 0, 0)` sets a shared field), `query(kind,
+…)` asks its host and `reply(i)` reads the answer, and `state(i)` and `setState(i, value)` keep 16 numbers between
+calls. A generator compiles it with `ctx.compileNumericScript(name, sources)` and declares the module in `sim/modules`.
+Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. *Until H13:* the
+Template's `behaviour/door.as` still uses the ABI v0 prelude (`./wildshard`, `on_tick`, `begin()`), which goes at
+the WASM-HOST H13 cutover.
 
 **Repo layout.** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
 `src/data/`, ...); a repo with several keeps `src/shards/<slug>/`. Commands take the repo (`.`) and find the shard
@@ -631,8 +636,9 @@ with a quest and loot, every row and how they connect, is worked through below (
 
 **A boss's decision script.** A boss encounter (added through `extend`) runs an AssemblyScript decision script: put the
 source in `behaviour/<name>.as` beside `shard.config.ts`, pass its `sim/scripts` row as `defineShard`'s `decisions`
-(`{ extend, decisions: [row] }`; the row names its `source`, its `binding.encounter` and the strikes and fields it
-drives), and cap its length with `export const buildOptions = { asLineCeiling: 100 }` in `shard.config.ts`. The build
+(`{ extend, decisions: [row] }`; the row declares `abi: '2.0'` and names its `source`, its `binding.encounter` and
+the strikes and fields it drives; `tick: 30` needs a written `tickReason`, and `inputs: true` lets it read the nearest
+eight players and their button presses), and cap its length with `export const buildOptions = { asLineCeiling: 100 }` in `shard.config.ts`. The build
 compiles it. The starter's Barrow Warden is the worked example: `generators/fights.ts` and `behaviour/warden.as`. A
 script that moves its actor (burrow, relocate, surface, leap) declares those moves as `moves` (`actors/moves` rows) and
 the spots they land on as `spots` (`world/targets` spots, `{ id, at: [x, y, z], yaw }`), beside `decisions` in the same

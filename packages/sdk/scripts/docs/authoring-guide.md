@@ -131,6 +131,10 @@ bytes. The existing AS handler and host decide how outputs select actions; a
 stage row alone does not invent that handler. This small accessor proves the
 boolean input module compiles; a playable handler still needs the declared host
 exports/actions, not just an accessor.
+*Until H13:* this accessor and the director host's channels are ABI v0. At the
+WASM-HOST H13 cutover a director is an ABI v2 numeric module (`onTick` over
+`./sdk/as/wsNumeric`, built by `compileNumericScript` and declared in
+`sim/modules`, shard-format `docs/SCRIPT-ABI.md`).
 
 <!-- example: director-script -->
 
@@ -155,6 +159,8 @@ waves/static have no clip and use `always`. Invalid combinations refuse.
 fixed Wasm asset; publish those hash-addressed bytes in the product rather than
 inventing a module hash. Local boxes/chains, aggregate body limits and the
 row's executable ABI are validated together.
+*Until H13:* the fixed drivers are ABI v0 kernels (`moverPrograms.ts`); the
+WASM-HOST H13 cutover ports them to ABI v2 numeric modules or removes them.
 
 ### Player modes: zipline, updraft, ride, grapple
 
