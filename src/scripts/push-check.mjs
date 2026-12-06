@@ -67,6 +67,17 @@ add('retired-vocabulary', 'node', ['src/scripts/retired-vocabulary.mjs']);
 add('sdk-exports', 'node', ['src/scripts/sdk-exports.mjs', 'check']);
 add('keychain-check', 'node', ['--check', 'src/scripts/.kit/chromium-keychain-check.mjs']);
 if (mode === 'related') relatedTests();
+if (mode !== 'docs') heroTemplates();
+
+/** WASM-HOST H13 (2026-12-06): a template's hero is stamped with its built content, so a change that moves the content
+ *  (Mossgate's decision rows to ABI 2.0, 43ee497f) leaves it stale, and only main's Mossgate build said so. A change under
+ *  a package's src builds each template that carries a hero here; the build refuses a stale one (8 s warm). */
+function heroTemplates() {
+  if (!files.some((path) => /^packages\/[^/]+\/src\//u.test(path))) return;
+  const shards = join(ROOT, 'packages/sdk/src/shards');
+  for (const name of readdirSync(shards).filter((entry) => existsSync(join(shards, entry, 'hero.json'))).sort())
+    add(`${name} hero`, 'node', ['../dev/bin/wildshard.mjs', 'build', `src/shards/${name}`, `tmp/push-hero/${name}`], join(ROOT, 'packages/sdk'));
+}
 
 /** PG5: the tests the change can reach, at 2 Vitest workers; nothing in test/hosted-only.json. */
 function relatedTests() {

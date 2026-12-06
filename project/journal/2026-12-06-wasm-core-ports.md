@@ -16,3 +16,15 @@ sample shards here included, moves to v2.
   source under '1.0' and '2.0' and admits both (R2-09), with registries
   numbered from the row's own alias targets. The next samples join its
   list as they port.
+
+## Later: the Mossgate hero went stale (main red, fixed forward)
+
+- Moving the Warden and Gritmaw to 2.0 changed Mossgate's built content,
+  so its hero stamp no longer matched and main's Mossgate builds
+  (cooked-templates-contract, ci products) refused it as hero-stale.
+  The performance report's REFUSED line (missing execution samples) is
+  the same at 1.0 and is not what failed.
+- Fix: the hero is captured again from `wildshard dev` (same view).
+- Guard: `push-check.mjs` now builds every template that carries a hero
+  when a push changes any package's src (8 s warm), so a stale hero is
+  refused before main, not after.
