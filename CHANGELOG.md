@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.17 (2026-12-06)
+
+- Decision rows declared abi 2.0 now compile as ABI v2 sim modules, with frame inputs and an onWake handler.
+- Return projections take params as literals, can read groundHeight and can declare a batch of requests.
+- Numeric scripts compile on ABI v2 through compileNumericScript; pastel-plain's door, idle and items moved first.
+- Every package pins @wildshard/engine 0.1.123 and shard-format 0.86.0, so authors get one format.
+
 ## v0.9.16 (2026-12-03)
 
 - dev: the lane browser broker now pins engine 0.1.119, so new-shard lanes get the fixture files 0.1.117 lacked.
