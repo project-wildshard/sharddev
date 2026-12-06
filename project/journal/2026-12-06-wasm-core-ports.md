@@ -59,3 +59,18 @@ sample shards here included, moves to v2.
   `v2` answers to the project row naming its module, which must be
   `view`. Tests: `return-projection-v2-view.test.ts` (the candidate
   answers as its witness on the page) and `side-refusals.test.ts`.
+
+## Later: ink-cel-valley's scripts on ABI v2
+
+- ink-cel-valley shipped three committed ABI v0 modules: the door
+  (server script lane), the item hook and the idle client script. Their
+  sources were pastel-plain's before c7d23d57 ported those, so ink takes
+  pastel's v2 sources and its build path: `generators/behaviour.ts`
+  compiles them with `ctx.compileNumericScript` and declares each in
+  `sim/modules`; the old blobs, `door.json` and the v0 hashes in
+  `items.json` and `clientScripts.json` give way to the built ones.
+- Engine `f2373e9ad` (script-hosts-v2) proves these three v2 sources
+  against their v0 twins in each real host. Locally: the template
+  builds, runtime-files and ink's template determinism pass.
+- Guard: `script-abi-samples.test.ts` refuses any sample shard `.as`
+  that exports `on_tick`.

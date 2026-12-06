@@ -1,29 +1,16 @@
-// ABI-v0 client script (SHARD-PLATFORM SF25, G66 "frozen, but alive-looking"): presentation-only idle motion for a
+// WASM-HOST H13: an ABI v2 client script (the numeric frame) (SHARD-PLATFORM SF25, G66 "frozen, but alive-looking"): presentation-only idle motion for a
 // visible frozen creature or prop. It reads only its copied inputs and its declared parameters and writes only the
 // client lane's pose ops (101 offset, 102 rotation, 103 scale) and one particle op (104). A live entity gets the
 // identity pose: its own sim pose and clips stay untouched.
 //
-// IN (f64 at 16384): [tick, divisor/60, frozen, self, x, y, z, readCount, ...values]
+// Inputs: [tick, divisor/60, frozen, self, x, y, z, readCount, ...values]
 // parameters (query 410): [style, amplitude, rate, emitter]
 //   style 0  breathe   a slow squash and stretch with a small bob (the grey blob)
 //   style 1  graze     head-down nods with long rests, a slow drifting shuffle and a little yaw (the boar)
 //   style 2  sway      a light two-axis rock about the base (foliage)
 //   emitter  an admitted emitter id (0: none): one particle every rate-scaled interval while frozen
-@external("env", "query") declare function query(kind: i32, input: i32, output: i32): i32;
-export function abi_version(): i32 { return 0; }
-export function init(lo: i32, hi: i32): void {}
-export function in_ptr(): i32 { return 16384; }
-export function in_cap(): i32 { return 4096; }
-export function out_ptr(): i32 { return 24576; }
-export function out_cap(): i32 { return 4; }
-let count: i32 = 0;
-export function out_count(): i32 { return count; }
-
-@inline function emit(op: f64, a: f64, b: f64, c: f64): void {
-  const at = 24576 + count * 40;
-  store<f64>(at, op); store<f64>(at + 8, a); store<f64>(at + 16, b); store<f64>(at + 24, c); store<f64>(at + 32, 0);
-  count += 1;
-}
+import * as n from './sdk/as/wsNumeric';
+@inline function emit(op: f64, a: f64, b: f64, c: f64): void { n.effect(op, a, b, c, 0); }
 // Every call is metered by the module's size and NativeMath's range reduction is a call tree, so sine is a short
 // polynomial over an argument wrapped with f64.floor (an instruction, not a call); a visual needs no more than 1e-2.
 @inline function wave(a: f64): f64 {
@@ -37,12 +24,11 @@ export function out_count(): i32 { return count; }
   return s * s;
 }
 
-export function on_tick(): void {
-  count = 0;
-  const tick = load<f64>(16384), frozen = load<f64>(16384 + 16), self = load<f64>(16384 + 24);
-  const x = load<f64>(16384 + 32), z = load<f64>(16384 + 48);
-  query(410, 31000, 32000);
-  const style = load<f64>(32000), amplitude = load<f64>(32008), rate = load<f64>(32016), emitter = load<f64>(32024);
+export function onTick(): void {
+  const tick = n.input(0), frozen = n.input(2), self = n.input(3);
+  const x = n.input(4), z = n.input(6);
+  const answers = n.query(410);
+  const style = answers > 0 ? n.reply(0) : 0, amplitude = answers > 1 ? n.reply(1) : 0, rate = answers > 2 ? n.reply(2) : 0, emitter = answers > 3 ? n.reply(3) : 0;
   if (frozen < 0.5) { emit(101, 0, 0, 0); emit(102, 0, 0, 0); emit(103, 1, 1, 1); return; }
   const seconds = tick / 60;
   // each entity runs out of step with its neighbours (its id and where it stands)
@@ -63,7 +49,7 @@ export function on_tick(): void {
   }
   if (emitter >= 1) {
     // once each time the lane's step (divisor ticks) crosses an interval boundary, whatever the divisor
-    const every = Math.max(1, Math.floor(90 / rate + 0.5)), step = load<f64>(16384 + 8) * 60, at = tick + self * 7;
+    const every = Math.max(1, Math.floor(90 / rate + 0.5)), step = n.input(1) * 60, at = tick + self * 7;
     if (Math.floor(at / every) != Math.floor((at - step) / every)) emit(104, emitter, 1, 0);
   }
 }
