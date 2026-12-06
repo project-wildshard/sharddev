@@ -87,8 +87,7 @@ export async function compileReturnProjectionV2(input:unknown,registries:Decisio
   lines.push(`export class Read{
     static field(actor:i32,id:i32):f64{assert(actor>=0&&actor<=8&&id>0&&id<=${fields.length});${batch===undefined?'':`if(batching)return batchField(actor*${fields.length}+id-1);`}${capture===undefined?'':`if(actor==0)switch(id){${cf.map((id,i)=>`case ${id}:if(load<u32>(CF+${i*16}))return load<f64>(CF+${i*16+8});break;`).join('')}}`}return core.field(actor*${fields.length}+id-1);}
     static random():f64{return core.random(1);}
-    static radial(yaw:f64,radius:f64):i32{assert(radius>=0&&radius<=10000);radialX=core.radialX(yaw,radius);radialZ=core.radialZ(yaw,radius);return 2;}
-    ${queries===undefined?'':'static groundHeight(x:f64,z:f64):i32{assert(Math.abs(x)<=250&&Math.abs(z)<=250);radialX=ground(x,z);radialZ=0;return 1;}'}
+    static radial(yaw:f64,radius:f64):i32{assert(radius>=0&&radius<=10000);radialX=core.radialX(yaw,radius);radialZ=core.radialZ(yaw,radius);return 2;}${queries===undefined?'':'static groundHeight(x:f64,z:f64):i32{assert(Math.abs(x)<=250&&Math.abs(z)<=250);radialX=ground(x,z);radialZ=0;return 1;}'}
     ${capture===undefined?'':`static captureField(id:i32,value:f64):void{switch(id){${cf.map((id,i)=>`case ${id}:store<f64>(CF+${i*16+8},value);store<u32>(CF+${i*16},1);return;`).join('')}default:unreachable();}}`}
   }
   let radialX:f64=0,radialZ:f64=0;${queries===undefined?'':GROUND_QUERY}${batch===undefined?'':batchSource(fields.length)}
