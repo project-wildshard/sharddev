@@ -30,3 +30,17 @@ export function courseProgramInputs(kind: 'oval' | 'checkpoints', parameters: Re
   return { row, source, registries: { fields: registry(fields), channels: registry(channels), signals: registry(signals) },
     options: { asLineCeiling: 256, singleSignal: true } };
 }
+
+/** Nine riders' requests per projection call: the field bank holds nine rows of every field anyway, so a full batch costs
+ *  no memory, and a larger crowd splits into more calls (never truncates). */
+const COURSE_BATCH_REQUESTS = 9;
+
+/** WASM-HOST H13: the course on ABI v2. Every shard compiles `course.as` through `compileReturnProjection` with these
+ *  options beside the unchanged ABI-1 row, which stays its witness, so the shared law has one v2 module per kind. */
+export function courseProjectionOptions(inputs: CourseProgramInputs): CourseProgramInputs['options'] & {
+  readonly outputCapacity: number; readonly batch: { readonly requests: number; readonly rows: number; readonly pages: 1 };
+} {
+  const fields = Object.keys(inputs.row.fields).length;
+  return { ...inputs.options, outputCapacity: Object.keys(inputs.row.channels).length,
+    batch: { requests: COURSE_BATCH_REQUESTS, rows: COURSE_BATCH_REQUESTS * fields, pages: 1 } };
+}
