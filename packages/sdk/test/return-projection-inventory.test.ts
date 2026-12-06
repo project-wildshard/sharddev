@@ -21,7 +21,7 @@ import { readFolderDescriptor,admitFolder,type FolderOptions } from '@wildshard/
 import { HeadlessSimulation } from '@wildshard/engine/host/headless';
 import {compileReturnProjectionV2} from '../src/sharddev/returnProjectionV2';
 
-let programs: {attack: Awaited<ReturnType<typeof compileReturnProjectionV2>>['legacy'] & {v2: Awaited<ReturnType<typeof compileReturnProjectionV2>>['candidate']}};
+let programs: {attack: {script: Awaited<ReturnType<typeof compileReturnProjectionV2>>['script']; bytes: ''; v2: Awaited<ReturnType<typeof compileReturnProjectionV2>>['candidate']}};
 beforeAll(async()=>{
   const built=await compileReturnProjectionV2({id:'inventoryFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/inventory.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field','random'],commands:['channel'],
@@ -29,7 +29,7 @@ beforeAll(async()=>{
     {fields:new Map([['value',1],['phase',2]]),signals:new Map([['run',1],['other',2]]),channels:new Map([['out',1],['aux',2],['unused',3]])},
     new Map([['behaviour/inventory.as',`import {Read,Do,Field,Channel} from './generated/inventoryFixture';
       export function onSignal(signal:i32,value:f64,source:i32):void{Do.channel(Channel.out,Read.field(0,Field.value));Do.channel(Channel.aux,Read.random());}`]]),{asLineCeiling:5});
-  programs={attack:{...built.legacy,v2:built.candidate}};
+  programs={attack:{script:built.script,bytes:'',v2:built.candidate}};
 });
 
 const owned:string[]=[];

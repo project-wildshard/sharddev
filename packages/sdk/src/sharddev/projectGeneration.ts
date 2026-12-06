@@ -112,7 +112,7 @@ export interface ProjectGenerationContext {
   compileDecisionScripts: typeof compileDeclaredDecisionScripts;
   /** Exact registries for stateless projections; older adapters may omit it. */
   compileDecisionRows?: typeof compileDecisionScripts;
-  /** Dual stateless projection compilation, retaining the original witness and every source/admission check. */
+  /** Stateless projection compilation to ABI v2 (no witness ships; WASM-HOST H13), with every source/admission check. */
   compileReturnProjection?: typeof compileReturnProjectionV2;
 }
 /** Build entries are host-owned functions; their returned declaration still crosses normal shardfile admission. */

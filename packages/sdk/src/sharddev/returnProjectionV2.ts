@@ -47,16 +47,22 @@ function batchSource(fields:number):string{return `
     request=r;batching=true;return i32(load<f64>(core.row(4,r*3)));
   }
   export function batchDone():void{batching=false;}`;}
-export async function compileReturnProjectionV2(input:unknown,registries:DecisionRegistries,authored:ReadonlyMap<string,string>,options:DecisionBuildOptions & {readonly projectSource?:string;readonly outputCapacity?:number;readonly worldActions?:boolean;readonly additional?:{readonly fields:readonly string[];readonly signals:readonly string[];readonly channels:readonly string[]};readonly capture?:{readonly fields:readonly string[];readonly channels:readonly string[]};readonly groups?:{readonly rows:GroupStepRowsV2;readonly helpers:Readonly<Record<string,string>>};readonly batch?:ReturnProjectionV2Batch & {readonly pages?:number}}):Promise<{
-  readonly legacy:{readonly script:ReturnType<typeof parseDecisionScripts>[number];readonly bytes:string};readonly candidate:ReturnProjectionV2Rows;readonly binary:Uint8Array;readonly witness:Uint8Array;
-}> {
+/** A return projection as a shard ships it: the program document (names-only script, no bytes, its v2 candidate), the
+ *  candidate with its bytes and the v2 module. There is no ABI-1 witness (WASM-HOST H13, sdk 0.9.19). */
+export interface ReturnProjectionV2Build {
+  readonly script:ReturnType<typeof parseDecisionScripts>[number];
+  readonly candidate:ReturnProjectionV2Rows;
+  readonly binary:Uint8Array;
+  readonly program:{readonly script:ReturnType<typeof parseDecisionScripts>[number];readonly bytes:'';readonly v2:ReturnProjectionV2Rows&{readonly bytes:''}};
+}
+export async function compileReturnProjectionV2(input:unknown,registries:DecisionRegistries,authored:ReadonlyMap<string,string>,options:DecisionBuildOptions & {readonly projectSource?:string;readonly outputCapacity?:number;readonly worldActions?:boolean;readonly additional?:{readonly fields:readonly string[];readonly signals:readonly string[];readonly channels:readonly string[]};readonly capture?:{readonly fields:readonly string[];readonly channels:readonly string[]};readonly groups?:{readonly rows:GroupStepRowsV2;readonly helpers:Readonly<Record<string,string>>};readonly batch?:ReturnProjectionV2Batch & {readonly pages?:number}}):Promise<ReturnProjectionV2Build> {
   const row=parseDecisionScripts([input])[0];
   if(row===undefined||(row.side!=='sim'&&row.side!=='view')||row.state.length>0||row.tick!==null||row.timers.length>0||row.on.length!==1||row.on[0]!=='signal'
     ||row.reads.some(read=>read!=='field'&&read!=='random'&&read!=='radial'&&read!=='groundHeight')||row.commands.some(command=>command!=='channel'))throw new Error('Not a numeric return projection');
-  const old=await compileDecisionScripts([row],registries,authored,{...options,singleSignal:true}),script=old.rows[0],blob=old.blobs[0];
-  if(script===undefined||blob===undefined)throw new Error('Missing legacy projection');
-  // An additive project entry is admitted through the original source budget,
-  // handler and captured-import checks; it cannot replace the ABI1 witness.
+  const old=await compileDecisionScripts([row],registries,authored,{...options,singleSignal:true}),script=old.rows[0];
+  if(script===undefined||old.blobs.length!==1)throw new Error('Missing legacy projection');
+  // The source still passes the original source budget, handler and captured-import checks through the ABI-1 compiler;
+  // its module is a check only and never ships (WASM-HOST H13).
   const selected=options.projectSource??row.source;
   const captured=await captureDecisionSources(authored,options);
   const additional=options.additional;
@@ -124,5 +130,8 @@ export async function compileReturnProjectionV2(input:unknown,registries:Decisio
   const bytes=await compileScriptV2(source,{maximumPages:pages,ioBytes:layout.bytes,lane:'project',sources,...(options.compileMemo===undefined?{}:{compileMemo:options.compileMemo})});
   const candidate=parseReturnProjectionV2({artifact:{abi:2,minor:0,compilerRevision:SCRIPT_V2_REVISIONS.compiler,admissionRevision:SCRIPT_V2_REVISIONS.admission,
     hash:hashImmutableBytes(bytes),lane:'project',pages,ioBytes:layout.bytes},fields,signals,channels,...(queries===undefined?{}:{queries}),...(batch===undefined?{}:{batch}),...(additional===undefined?{}:{additional}),...(options.outputCapacity===undefined?{}:{outputCapacity:options.outputCapacity}),bytes:btoa(Array.from(bytes,byte=>String.fromCodePoint(byte)).join('')),...(groups===undefined?{}:{groups:groups.rows})});
-  return {legacy:{script,bytes:btoa(Array.from(blob.bytes,byte=>String.fromCodePoint(byte)).join(''))},candidate,binary:bytes,witness:blob.bytes};
+  // WASM-HOST H13 (sdk 0.9.19): no ABI-1 witness ships. The script row keeps only the names and params; its module is the v2
+  // module, the one bytes the program runs.
+  const named={...script,module:`blobs/wasm/${candidate.artifact.hash}.wasm`};
+  return {script:named,candidate,binary:bytes,program:{script:named,bytes:'',v2:{...candidate,bytes:''}}};
 }

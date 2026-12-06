@@ -36,7 +36,7 @@ export function courseProgramInputs(kind: 'oval' | 'checkpoints', parameters: Re
 const COURSE_BATCH_REQUESTS = 9;
 
 /** WASM-HOST H13: the course on ABI v2. Every shard compiles `course.as` through `compileReturnProjection` with these
- *  options beside the unchanged ABI-1 row, which stays its witness, so the shared law has one v2 module per kind. */
+ *  options (no ABI-1 witness ships), so the shared law has one v2 module per kind. */
 export function courseProjectionOptions(inputs: CourseProgramInputs): CourseProgramInputs['options'] & {
   readonly outputCapacity: number; readonly batch: { readonly requests: number; readonly rows: number; readonly pages: 1 };
 } {

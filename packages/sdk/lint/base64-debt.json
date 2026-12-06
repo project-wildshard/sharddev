@@ -4,7 +4,7 @@
   "files": {
     "src/commons/practiceCourse.ts": 1,
     "src/sharddev/buildBehaviour.ts": 1,
-    "src/sharddev/returnProjectionV2.ts": 2,
+    "src/sharddev/returnProjectionV2.ts": 1,
     "src/shards/nine-dragon-stack/generators/bake-glyphs.mjs": 2
   }
 }
