@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { mossgate } from '../src/shards/mossgate/generators/shard';
 import { gameplay } from '../src/shards/mossgate/generators/gameplay';
 import { expandCombatSource } from '../src/sharddev/combatSource';
@@ -10,7 +10,7 @@ import { expandHarvestSource } from '../src/sharddev/harvestSource';
 // to the kit's old-source copies. Mossgate declares every species' cap policy and the boar's harvest itself, so the build
 // copies nothing in and warns about nothing.
 test('the new-repo template declares its species policies: no old-source warning', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   const warnings: string[] = [], warn = (message: string) => { warnings.push(message); };
   const harvested = expandHarvestSource(shard, warn);
   const settled = expandCombatSource(harvested, warn);

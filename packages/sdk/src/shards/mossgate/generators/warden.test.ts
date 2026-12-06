@@ -4,7 +4,7 @@
 // facing-only sweep never landed.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { BODIES, HAUNTS, STRIKES } from './creatures';
 import { ENCOUNTERS, WARDEN_DECISION, WARDEN_FIELDS, WARDEN_PANELS } from './fights';
 import { gameplay } from './gameplay';
@@ -12,7 +12,7 @@ import { mossgate } from './shard';
 import { LAYOUT } from './hollow';
 
 test('the Warden fights in three phases, the last with its crawlers out', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   const fight = shard.encounters.find((row) => row.id === ENCOUNTERS.warden);
   expect(fight?.phases.map((p) => [p.at, p.name])).toEqual([[1, 'First phase'], [0.6, 'Second phase'], [0.3, 'Third phase']]);
   expect(fight?.phases[2]?.adds).toEqual(BODIES.crawlers);

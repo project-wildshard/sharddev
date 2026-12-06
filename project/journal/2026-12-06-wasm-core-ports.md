@@ -28,3 +28,20 @@ sample shards here included, moves to v2.
 - Guard: `push-check.mjs` now builds every template that carries a hero
   when a push changes any package's src (8 s warm), so a stale hero is
   refused before main, not after.
+
+## Later: the scene state module moves to ABI v2
+
+- A scene's `sets` prompts compile to one generated server script bound
+  to the player (`scene/state.ts`). It was an ABI v0 module (`on_tick`),
+  so every scene shard carried one: the engine census lists Mossgate's,
+  Mirror Salt's and Glowfen's `sim/sim` modules.
+- It is now written on the numeric frame (`./sdk/as/wsNumeric`,
+  `onTick`) and compiled by `ctx.compileNumericScript`, one page; its
+  contract rides in `sim/modules` as `scene.state`, as pastel-plain's
+  behaviour does. The engine's script lane takes it unchanged (server
+  lane, engine f2373e9ad); the state test's server run is the proof.
+- The sim budget still reserves the two pages the v0 module took, so
+  no shard's budget moves.
+- Guard: the state test asserts the module exports `ws_step` and never
+  `on_tick`. Mossgate's hero is stamped again (its content moved).
+- Mirror Salt and Glowfen pick this up with the next sdk.

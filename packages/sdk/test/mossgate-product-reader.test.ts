@@ -9,13 +9,13 @@ import { writeOutputProduct, validateOutputProduct } from '../src/sharddev/outpu
 import { hashImmutableBytes } from '@wildshard/engine/host/immutable';
 import { readFolderDescriptor } from '@wildshard/engine/game/shardfile/folder';
 import { outputBlobUrl } from '@wildshard/engine/game/shardfile/outputDescriptor';
-import { MOSSGATE_SOURCE, mossgateAssets } from './fixtures/mossgateSource';
+import { MOSSGATE_PLATFORM, MOSSGATE_SOURCE, mossgateAssets } from './fixtures/mossgateSource';
 
 test('Mossgate browser tools reconstruct the real product and resolve every immutable asset', async () => {
   mkdirSync('tmp', { recursive: true }); const directory = mkdtempSync(resolve('tmp', 'mossgate-reader-'));
   try {
     const assets = mossgateAssets();
-    writeOutputProduct(structuredClone(MOSSGATE_SOURCE), assets, directory);
+    writeOutputProduct(structuredClone(MOSSGATE_SOURCE), assets, directory, MOSSGATE_PLATFORM === undefined ? {} : { platform: MOSSGATE_PLATFORM });
     const admitted = validateOutputProduct(directory), base = 'https://mossgate.test/shard.json';
     const source = await readFolderDescriptor({ base, offline: false, firstParty: true,
       fetch: url => {

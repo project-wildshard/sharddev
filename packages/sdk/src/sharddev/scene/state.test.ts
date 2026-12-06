@@ -12,12 +12,13 @@ import { solid, type ShardWorld } from './author';
 import { lowerShard } from './lower';
 import { SceneRefusalError } from './refusal';
 import type { ShardScene } from './description';
-import { compileScript } from '../bake/compileScript';
+import { compileNumericScriptV2 } from '../numericScriptV2';
 import { builtSceneShardfile, type ShardfileOptions } from './shardfile';
+import { sceneStateModuleRow } from './state';
 
 // SHARD-SOURCE SS-GF0: a scene shard sets a state field without the author writing a script. A use prompt's `sets` writes
 // the field; a panel's `shownWhen` shows it while the field holds. The sdk declares the fields, a hooks scene per use, a
-// targets panel per shown panel, and one generated ABI v0 module bound as the shard's server script.
+// targets panel per shown panel, and one generated ABI v2 numeric module (WASM-HOST H13) bound as the shard's server script.
 const stone = new THREE.MeshStandardMaterial({ color: '#77736a', roughness: 0.9 });
 const flame = new THREE.MeshStandardMaterial({ color: '#ffb347', emissive: '#ff8a1c' });
 const shrine = (world: ShardWorld): void => {
@@ -44,7 +45,7 @@ const shrine = (world: ShardWorld): void => {
 };
 const scene = lowerShard({ slug: 'ss-gf0', name: 'SS-GF0' }, shrine);
 // the build hands the compiler in (`ctx.compileScript`): an author bundle never imports it
-const built = (input: ShardScene, options?: ShardfileOptions) => builtSceneShardfile(input, compileScript, options);
+const built = (input: ShardScene, options?: ShardfileOptions) => builtSceneShardfile(input, compileNumericScriptV2, options);
 
 test('sets and shownWhen write the state, hooks, targets and one generated server script', async () => {
   const { shard, assets } = await built(scene);
@@ -80,6 +81,11 @@ test('sets and shownWhen write the state, hooks, targets and one generated serve
   expect(shard.files.find((f) => f.hash === module)).toMatchObject({ kind: 'wasm', critical: true });
   expect(shard.critical).toContain(module);
   expect(assets.get(module)?.length).toBeGreaterThan(0);
+  // WASM-HOST H13: the generated script is ABI v2's numeric frame (`ws_step`), never an ABI v0 module (`on_tick`)
+  const exported = WebAssembly.Module.exports(new WebAssembly.Module(Uint8Array.from(assets.get(module) ?? []))).map((row) => row.name);
+  expect(exported).toContain('ws_step');
+  expect(exported).not.toContain('on_tick');
+  expect(sceneStateModuleRow(module)).toMatchObject({ id: 'scene.state', module: `blobs/wasm/${module}.wasm`, side: 'sim', abi: 2, lane: 'sim' });
 });
 
 test('a scene with no sets has no generated script', async () => {

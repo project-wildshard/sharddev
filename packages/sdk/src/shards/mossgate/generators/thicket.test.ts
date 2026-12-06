@@ -2,7 +2,7 @@
 // wallow's sows, the encounter's arena on the clearing, both places as region triggers, and the lore sign's talk.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { gameplay } from './gameplay';
 import { inside, REGIONS } from './layout';
@@ -10,7 +10,7 @@ import { THICKET, THICKET_FLAGS } from './thicket';
 import { mossgate } from './shard';
 
 test("Greyback's Thicket has its camp, places and lore sign", { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const thicket = REGIONS.find((region) => region.id === 'thicket')?.rect;

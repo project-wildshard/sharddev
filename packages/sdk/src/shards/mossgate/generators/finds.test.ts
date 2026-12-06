@@ -3,7 +3,7 @@
 // ledger; four lore signs whose reading the old-words quest counts; and one achievement for the set.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { BOG } from './bog';
 import { CAIRN_CHEST, FIND_FLAGS, GLASS, GLASS_FLAGS, LORE_FLAGS } from './finds';
@@ -13,7 +13,7 @@ import { inside, REGIONS } from './layout';
 import { mossgate } from './shard';
 
 test('the Hollow has its glass, chests and lore signs', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   // twelve pieces, two to a region in six regions, each inside its region, 3 m off any road and dry of the mere

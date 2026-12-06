@@ -2,7 +2,7 @@
 // circling the mere, both places as region triggers, and the shrine's chest: its prompt, its lid panels and the quest it pays.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { BOG, BOG_FLAGS, BOG_USE } from './bog';
 import { gameplay } from './gameplay';
@@ -12,7 +12,7 @@ import { mossgate } from './shard';
 test('the Bog has its wisps, water, places and a chest that pays', { timeout: 120_000 }, async () => {
   const scene = mossgate.describe();
   expect(scene.parts.find((p) => p.name === 'bog')?.water).toHaveLength(1);
-  const { shard } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const bog = REGIONS.find((region) => region.id === 'bog')?.rect;

@@ -1,5 +1,7 @@
 import type { Shardfile } from '@wildshard/format/shardSchema';
-import type { compileScript } from '../bake/compileScript';
+import type { compileNumericScriptV2 } from '../numericScriptV2';
+import { numericContract } from '@wildshard/format/numericFrameV2';
+import type { ScriptV2ContractRows } from '@wildshard/format/scriptContract';
 import { hashImmutableBytes } from '../immutable';
 import type { ScenePickup, SceneStateWrite, ShardScene } from './description';
 import { countMax } from './lower';
@@ -16,9 +18,10 @@ import { SceneRefusalError } from './refusal';
  *   gives no `unless` is spent while its field already holds what it would write (a `<use>.spent` condition), so a lit
  *   shrine's prompt goes; a player use opts in by naming its own spent condition;
  * - **targets**: a `targets.panels` row per shown panel, shown and solid while the field holds `equals`;
- * - **sim**: one generated ABI v0 server module (`stateModuleSource`, Brasscap `src/sources/gate.as`'s shape: read the
- *   use events, write the fields) compiled with the sdk's pinned AssemblyScript and bound to the player, so it runs once
- *   per player on their own body and a player write is theirs.
+ * - **sim**: one generated server module (`stateModuleSource`, Brasscap `src/sources/gate.as`'s shape: read the use
+ *   events, write the fields) compiled with the sdk's pinned AssemblyScript as an ABI v2 numeric script (WASM-HOST H13:
+ *   the numeric frame, `./sdk/as/wsNumeric`) and bound to the player, so it runs once per player on their own body and a
+ *   player write is theirs.
  *
  * SS-GF1a1b: a pickup (`world.pickup`) adds its tool (`items.rows`, a `kit.lantern` the loadout does not carry, so the
  * engine starts it on its stand), a `hooks.scenes` row and an `itemActions` take (action 3, with its `setsFlag`), and the
@@ -32,8 +35,13 @@ import { SceneRefusalError } from './refusal';
 export const SCENE_STATE_BASE = 6001;
 /** The host's player actor and its script handle (`fnv1a32('actor.player') & 0x7fffffff`, engine `numericScriptEntityId`). */
 export const PLAYER_ACTOR = 'actor.player', PLAYER_HANDLE = 1106943697;
-/** The generated module's memory: one input region, one output region (Brasscap's gate layout), two pages. */
-const IN = 16384, IN_CAP = 4096, OUT = 24576, PAGES = 2;
+/** The generated module's pages (ABI v2's numeric frame); the budget still reserves what the ABI v0 module took. */
+const PAGES = 1, RESERVED_PAGES = 2;
+/** The `sim/modules` row declaring the generated module's ABI v2 numeric contract (as pastel-plain's behaviour does). */
+export function sceneStateModuleRow(hash: string): { id: string; module: string; side: 'sim' } & ScriptV2ContractRows {
+  const { abi, lane, pages, ioBytes, compilerRevision, admissionRevision } = numericContract(PAGES);
+  return { id: 'scene.state', module: `blobs/wasm/${hash}.wasm`, side: 'sim', abi, lane, pages, ioBytes, compilerRevision, admissionRevision };
+}
 /** A script reads at most this many numeric fields (format `stateRules`, engine `DeclaredScriptWorld`). */
 const NUMERIC_FIELDS = 24;
 
@@ -47,10 +55,10 @@ interface Use { readonly type: number; readonly field: Written; readonly write: 
  * `shard` with the scene's state lane, compiled by `compile` (the build's injected `ctx.compileScript`: an author bundle
  * never imports the compiler); `null` when the scene sets nothing (and shows nothing).
  */
-export async function withSceneState(shard: Shardfile, scene: ShardScene, compile: typeof compileScript): Promise<{ shard: Shardfile; module: { hash: string; bytes: Uint8Array } } | null> {
+export async function withSceneState(shard: Shardfile, scene: ShardScene, compile: typeof compileNumericScriptV2): Promise<{ shard: Shardfile; module: { hash: string; bytes: Uint8Array } } | null> {
   const plan = sceneStatePlan(shard, scene);
   if (plan === null) return null;
-  const bytes = await compile(plan.source, { maximumPages: PAGES });
+  const bytes = await compile('state', { 'state.ts': plan.source }, { pages: PAGES });
   const hash = hashImmutableBytes(bytes);
   return { shard: plan.apply(hash, bytes), module: { hash, bytes } };
 }
@@ -135,7 +143,7 @@ export function sceneStatePlan(shard: Shardfile, scene: ShardScene): { source: s
   });
   const source = stateModuleSource(uses, written.size);
   return { source, apply: (hash, bytes) => {
-    const resident = bytes.length + PAGES * 65536 * 3;
+    const resident = bytes.length + RESERVED_PAGES * 65536 * 3;
     const file = { hash, kind: 'wasm' as const, compressed: bytes.length, decoded: bytes.length, gpu: 0, triangles: 0, draws: 0, dependencies: [], critical: true };
     return {
       ...shard, state,
@@ -167,46 +175,35 @@ function toolRows(shard: Shardfile, pickups: readonly ScenePickup[]): ToolRow[] 
 }
 
 /**
- * The generated module: an ABI v0 server script (engine `server/engine/script/lane.ts`). Each tick it reads its queued
- * use events (slot 32 counts them, six numbers each from slot 33, the first the event type), keeps each touched field's
- * value from the input as it changes, and writes each changed field once: op 5 a shared field, op 6 the caller's own.
+ * The generated module: an ABI v2 numeric server script (WASM-HOST H13; engine `server/engine/script/lane.ts` runs it as
+ * it ran the ABI v0 one). Each call it reads its queued use events (`n.events()`, `n.eventType(i)`), keeps each touched
+ * field's value from its input slot as it changes, and writes each changed field once: op 5 a shared field, op 6 the
+ * caller's own.
  */
 export function stateModuleSource(uses: readonly Use[], fields: number): string {
   const touched = [...new Map(uses.map((u) => [u.field.name, u.field])).values()];
   const local = (f: Written): number => touched.indexOf(f);
   const num = (n: number): string => `${String(n)}.0`;
   const lines = [
-    '// Generated by @wildshard/sdk (SHARD-SOURCE SS-GF0): the scene\'s `sets` prompts as an ABI v0 server script.',
-    'export function abi_version(): i32 { return 0; }',
-    'export function init(lo: i32, hi: i32): void {}',
-    `export function in_ptr(): i32 { return ${String(IN)}; }`,
-    `export function in_cap(): i32 { return ${String(IN_CAP)}; }`,
-    `export function out_ptr(): i32 { return ${String(OUT)}; }`,
-    `export function out_cap(): i32 { return ${String(Math.max(1, fields))}; }`,
-    'let count: i32 = 0;',
-    'export function out_count(): i32 { return count; }',
-    '@inline function put(op: f64, field: f64, value: f64): void {',
-    `  const at = ${String(OUT)} + count * 40;`,
-    '  store<f64>(at, op); store<f64>(at + 8, field); store<f64>(at + 16, value); store<f64>(at + 24, 0); store<f64>(at + 32, 0);',
-    '  count += 1;',
-    '}',
-    'export function on_tick(): void {',
-    '  count = 0;',
-    `  const events = i32(load<f64>(${String(IN + 32 * 8)}));`,
+    '// Generated by @wildshard/sdk (SHARD-SOURCE SS-GF0): the scene\'s `sets` prompts as a server script on ABI v2\'s',
+    `// numeric frame (WASM-HOST H13): the host's input row, this call's use events, one write per field (${String(Math.max(1, fields))} at most).`,
+    "import * as n from './sdk/as/wsNumeric';",
+    'export function onTick(): void {',
+    '  const events = n.events();',
     '  if (events <= 0) return;',
-    ...touched.flatMap((f) => [`  let v${String(local(f))} = load<f64>(${String(IN + f.slot * 8)});`, `  let w${String(local(f))} = false;`]),
+    ...touched.flatMap((f) => [`  let v${String(local(f))} = n.input(${String(f.slot)});`, `  let w${String(local(f))} = false;`]),
     '  for (let i = 0; i < events; i++) {',
-    `    const kind = load<f64>(${String(IN)} + (33 + i * 6) * 8);`,
+    '    const kind = n.eventType(i);',
     ...uses.map((u, i) => {
       const k = String(local(u.field)), head = `    ${i === 0 ? '' : 'else '}if (kind == ${num(u.type)}) {`;
       if ('value' in u.write) return `${head} v${k} = ${num(u.write.value)}; w${k} = true; }`;
       // a count climbs by `add` up to this use's max (never lowering a higher count), or falls by it to 0
       const top = num(u.write.max), add = num(u.write.add);
-      return u.write.add > 0 ? `${head} if (v${k} < ${top}) { let n = v${k} + ${add}; if (n > ${top}) n = ${top}; v${k} = n; w${k} = true; } }`
-        : `${head} if (v${k} > 0.0) { let n = v${k} + ${add}; if (n < 0.0) n = 0.0; v${k} = n; w${k} = true; } }`;
+      return u.write.add > 0 ? `${head} if (v${k} < ${top}) { let next = v${k} + ${add}; if (next > ${top}) next = ${top}; v${k} = next; w${k} = true; } }`
+        : `${head} if (v${k} > 0.0) { let next = v${k} + ${add}; if (next < 0.0) next = 0.0; v${k} = next; w${k} = true; } }`;
     }),
     '  }',
-    ...touched.map((f) => `  if (w${String(local(f))}) put(${f.scope === 'shared' ? '5.0' : '6.0'}, ${num(f.id)}, v${String(local(f))});`),
+    ...touched.map((f) => `  if (w${String(local(f))}) n.effect(${f.scope === 'shared' ? '5.0' : '6.0'}, ${num(f.id)}, v${String(local(f))}, 0, 0);`),
     '}',
     '',
   ];

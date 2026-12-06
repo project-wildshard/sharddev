@@ -23,7 +23,7 @@ import { budgetReport, partBudgets } from './budget';
 import { coarseGeometry } from '../bake/coarseCopy';
 import { hashOf } from './hash';
 import { detailFileFaults, detailMeshBytes } from '@wildshard/format/look-details';
-import { withSceneState } from './state';
+import { sceneStateModuleRow, withSceneState } from './state';
 import type { DecisionScripts } from '@wildshard/format/decisionScripts';
 import type { ActorMoveInput } from '@wildshard/format/actorMoves';
 import type { WorldTargets } from '@wildshard/format/worldTargets';
@@ -78,8 +78,10 @@ export interface ShardfileOptions {
 
 /** The platform sections a scene shard declares: its decision scripts, their moves and spots, its completion card, each only
  *  when given. */
-function declaredPlatform({ decisions = [], moves = [], spots = [], completion }: ShardfileOptions, scene: ShardScene): GeneratedProject['output'] {
+function declaredPlatform({ decisions = [], moves = [], spots = [], completion }: ShardfileOptions, scene: ShardScene, stateModule?: string): GeneratedProject['output'] {
   const sections = new Map<PlatformSectionName, unknown>();
+  // WASM-HOST H13: the generated state module is an ABI v2 numeric script; its contract rides in `sim/modules`
+  if (stateModule !== undefined) sections.set('sim/modules', [sceneStateModuleRow(stateModule)]);
   // MIRROR-SALT-ZONE MSZ3: the scene's vehicle kinds and docks
   if (scene.anchored.vehicles !== undefined) sections.set('world/vehicles', scene.anchored.vehicles);
   if (decisions.length > 0) sections.set('sim/scripts', decisions);
@@ -634,25 +636,25 @@ export interface ShardfileReport { readonly cards: number; readonly lampsDropped
 
 /** The shardfile back end: the description in, a generated project out. Runs at compile time. */
 export async function compileShardfile(scene: ShardScene, ctx: ProjectGenerationContext, options: ShardfileOptions = {}): Promise<GeneratedProject> {
-  const { shard, assets, report } = await builtSceneShardfile(scene, ctx.compileScript, options);
+  const { shard, assets, report, stateModule } = await builtSceneShardfile(scene, ctx.compileNumericScript, options);
   for (const [hash, bytes] of assets) if (ctx.asset(bytes) !== hash) throw new Error('scene: an asset hash differs from the product store');
   if (report.lampsDropped > 0) console.info(`scene: ${report.lampsDropped} point lights past the 16 brightest are not in the shardfile (AP28)`);
   // AP9a: the per-part budget table, each tier's overruns named by tile and part (reported, J338; AP8: draws are a view's)
   for (const line of budgetReport(partBudgets(scene), report.tiles)) console.info(`scene: ${line}`);
-  return { shard, output: declaredPlatform(options, scene) };
+  return { shard, output: declaredPlatform(options, scene, stateModule) };
 }
 
 /**
  * `sceneShardfile` with the scene's state lane (SS-GF0): its `sets` prompts' generated script, compiled by `compile` (the
- * build's `ctx.compileScript`) and bound.
+ * build's `ctx.compileNumericScript`, ABI v2's numeric frame) and bound.
  */
-export async function builtSceneShardfile(scene: ShardScene, compile: ProjectGenerationContext['compileScript'], options: ShardfileOptions = {}): Promise<{ shard: Shardfile; assets: Map<string, Uint8Array>; report: ShardfileReport }> {
+export async function builtSceneShardfile(scene: ShardScene, compile: ProjectGenerationContext['compileNumericScript'], options: ShardfileOptions = {}): Promise<{ shard: Shardfile; assets: Map<string, Uint8Array>; report: ShardfileReport; stateModule?: string }> {
   // CC51b phone meshes from each creature's own GLB, then CC51c's optional pack step
   const creatures = await withPackedCreatures(await withCreaturePhones(scene, options.creaturePhone), options.creaturePack);
   const built = sceneShardfile(creatures, options), lane = await withSceneState(built.shard, scene, compile);
   if (lane === null) return built;
   built.assets.set(lane.module.hash, lane.module.bytes);
-  return { ...built, shard: parseShardfile(lane.shard) };
+  return { ...built, shard: parseShardfile(lane.shard), stateModule: lane.module.hash };
 }
 
 /** The pure half of the back end: shardfile rows and asset bytes by hash. */

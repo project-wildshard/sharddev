@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { mossgate } from '../src/shards/mossgate/generators/shard';
 import { gameplay } from '../src/shards/mossgate/generators/gameplay';
 import { budgetReport, partBudgets, TIER_CAPS } from '../src/sharddev/scene/budget';
@@ -11,7 +11,7 @@ import { budgetReport, partBudgets, TIER_CAPS } from '../src/sharddev/scene/budg
 // lighter: the busiest tile went from 357,762 (J537's board) to 35,958. A rounder kit sends the hut tile back over.
 test('the new-repo template keeps every fine tile under the phone triangle line', { timeout: 180_000 }, async () => {
   const scene = mossgate.describe();
-  const { shard, report } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard, report } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   const line = TIER_CAPS.phone.tileTriangles ?? 0;
   expect(line).toBe(40_000);
   const busiest = Math.max(...report.tiles.map((tile) => tile.triangles));

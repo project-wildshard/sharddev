@@ -2,7 +2,7 @@
 // drives (its tell a shared field and a panel), four grey blobs at the camp, the bridge's solid deck, and the region triggers.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { DECISIONS, ENCOUNTERS, GRITMAW_FIELDS, GRITMAW_PANELS } from './fights';
 import { gameplay } from './gameplay';
@@ -12,7 +12,7 @@ import { mossgate } from './shard';
 
 test('the Old Quarry has its elite, its camp, its bridge and its places', { timeout: 120_000 }, async () => {
   const scene = mossgate.describe();
-  const { shard } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const quarry = REGIONS.find((region) => region.id === 'quarry')?.rect;

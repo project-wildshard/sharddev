@@ -3,7 +3,7 @@
 // and the ring's and the cairn's region triggers.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { DOWNS, DOWNS_FLAGS } from './downs';
 import { ENCOUNTERS } from './fights';
@@ -15,7 +15,7 @@ import { arenaBase } from './ring';
 
 test('the barrow ring stands on the Downs with its wall, its arch and the Warden', { timeout: 120_000 }, async () => {
   const scene = mossgate.describe();
-  const { shard } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const downs = REGIONS.find((r) => r.id === 'downs')?.rect, yard = REGIONS.find((r) => r.id === 'yard')?.rect;

@@ -4,7 +4,7 @@ import type { ShardWorld } from './author';
 import { lowerShard } from './lower';
 import { SceneRefusalError } from './refusal';
 import type { ShardScene } from './description';
-import { compileScript } from '../bake/compileScript';
+import { compileNumericScriptV2 } from '../numericScriptV2';
 import { builtSceneShardfile, type ShardfileOptions } from './shardfile';
 
 // SHARD-SOURCE SS-GF1a1b: a lantern on a stand. `world.pickup` writes the tool (a `kit.lantern` the loadout does not carry,
@@ -21,7 +21,7 @@ const stands = (world: ShardWorld): void => {
     }
   });
 };
-const built = (input: ShardScene, options?: ShardfileOptions) => builtSceneShardfile(input, compileScript, options);
+const built = (input: ShardScene, options?: ShardfileOptions) => builtSceneShardfile(input, compileNumericScriptV2, options);
 
 test('a pickup writes its tool, take, flag and projected fields, and the shard parses', async () => {
   const { shard } = await built(lowerShard({ slug: 'ss-gf1a1b', name: 'SS-GF1a1b' }, stands));

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { sceneSummary } from '@wildshard/sdk/scene/lower';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
 // the build hands the compiler in (`ctx.compileScript`); a test passes the sdk's own
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { parseCompletion } from '@wildshard/format/completion';
 import { MOSSGATE_COMPLETION } from './completion';
@@ -75,7 +75,7 @@ test('Mossgate keeps every 50m edge approach at road height', () => {
 // The built shardfile carries every switch as scene state (SS-GF0: the sdk writes the fields, scenes, panels and script),
 // the quests and both talks, and the rack's take of the moss blade; and it parses whole.
 test('Mossgate carries the Template gameplay', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const uses = new Map(shard.targets.interactions.map((row) => [row.id, row]));
@@ -127,7 +127,7 @@ test('Mossgate carries the Template gameplay', { timeout: 120_000 }, async () =>
 // `world.creature` (a skinned body, its skin file, its species and look rows); the brains, the pack, both encounters and
 // the Warden's script's fields are rows `extend` adds; its decision script is a `decisions` row (MZ15 adds Gritmaw's).
 test('Mossgate carries the Template creatures and the Warden fight', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   const species = new Map(shard.rows.species.map((row) => [row.id, row]));
@@ -217,7 +217,7 @@ test('Mossgate lands its quest beats', () => {
  *  but the starter's `hut.visit` completes on one trigger. Each has two steps or more, or a fight; and nothing completes
  *  the zone before the main chain, which ends at the Warden. */
 test('Mossgate has no one-step quest', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay }), quests = shard.quests.quests;
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay }), quests = shard.quests.quests;
   const fightFlags = new Set(shard.quests.triggers.filter((t) => t.kind === 'death').map((t) => t.flag));
   const fight = (flag: string): boolean => flag.startsWith('dead:') || fightFlags.has(flag);
   for (const quest of quests) {

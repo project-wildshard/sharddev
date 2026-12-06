@@ -3,14 +3,14 @@
 // ends at the Barrow Warden and then the Lamplighter, and every camp has a side quest. The rite's places rise only in order.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { gameplay } from './gameplay';
 import { regionAt } from './layout';
 import { FLAGS } from './quests';
 import { mossgate } from './shard';
 
 test('the main chain crosses the Hollow to the Warden, with three turn-ins and a side quest a camp', { timeout: 120_000 }, async () => {
-  const { shard } = await builtSceneShardfile(mossgate.describe(), compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
   const chain = shard.quests.quests.find((q) => q.id === 'mossgate.lamplighter');
   if (chain === undefined) throw new Error('no chain');
   expect(chain.steps.length).toBeGreaterThanOrEqual(8);

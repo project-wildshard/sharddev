@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { memoryTargetWarnings } from '@wildshard/format/budget';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { mossgate } from '../src/shards/mossgate/generators/shard';
 import { gameplay } from '../src/shards/mossgate/generators/gameplay';
 import { performanceTargetIssues } from '../src/sharddev/reportCard';
@@ -13,7 +13,7 @@ import { budgetReport, partBudgets } from '../src/sharddev/scene/budget';
 // merges (ZL29, ZL32), and the lines are Mossgate's worst plus 10%. A line printed here is a limit to raise or respect.
 test('the new-repo template\'s check prints no budget line', { timeout: 180_000 }, async () => {
   const scene = mossgate.describe();
-  const { shard, report } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard, report } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   const lines = [
     ...performanceTargetIssues(shard, 'warn').map((issue) => `${issue.metric}: ${String(issue.actual)} exceeds ${String(issue.limit)}`),
     ...memoryTargetWarnings(shard).map((warning) => `${warning.category}: ${String(warning.bytes)} over ${String(warning.target)}`),

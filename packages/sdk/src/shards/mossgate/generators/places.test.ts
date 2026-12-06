@@ -3,7 +3,7 @@
 // road and on every entry road, and Lookout Ridge's dais, steps and view stone.
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
-import { compileScript } from '@wildshard/sdk/compileScript';
+import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { gameplay } from './gameplay';
 import { ENTRIES, PATHS, PLACES } from './layout';
@@ -15,7 +15,7 @@ import { groundHeight } from './hollow';
 
 test('every place is a region trigger and a marker on the map; the roads carry fingerposts', { timeout: 120_000 }, async () => {
   const scene = mossgate.describe();
-  const { shard } = await builtSceneShardfile(scene, compileScript, { extend: gameplay });
+  const { shard } = await builtSceneShardfile(scene, compileNumericScriptV2, { extend: gameplay });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization, as the build writes it
   expect(() => parseShardfile(JSON.parse(JSON.stringify(shard)))).not.toThrow();
   expect(PLACES).toHaveLength(12);
