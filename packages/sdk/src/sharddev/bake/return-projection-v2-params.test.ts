@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import {ReturnProgram} from '@wildshard/engine/game/population/returnProgram';
 import {Scope} from '@wildshard/engine/app/scope';
 import {compileReturnProjectionV2} from '../returnProjectionV2';
-import {returnWitness,lendWitness} from '../test/returnWitness';
+import {returnWitness,lendWitness} from '../../../test/fixtures/returnWitness';
 
 // WASM-HOST H13: a return row's params (Nalati's kokpar round: its home, goals and table sizes) are constants of its
 // declaration. The v1 host passes them as parameters; the v2 candidate carries them as literals, so both answer alike.

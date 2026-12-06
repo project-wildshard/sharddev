@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import {ReturnProgram} from '@wildshard/engine/game/population/returnProgram';
 import {Scope} from '@wildshard/engine/app/scope';
 import {compileReturnProjectionV2} from '../returnProjectionV2';
-import {returnWitness,lendWitness} from '../test/returnWitness';
+import {returnWitness,lendWitness} from '../../../test/fixtures/returnWitness';
 
 // WASM-HOST H13: a view return row (Pine's ambient rules, which only page.life runs) compiles to a v2 projection like a
 // sim one, and its candidate answers as its v1 witness does. The format admits it as a `view` project row, which the

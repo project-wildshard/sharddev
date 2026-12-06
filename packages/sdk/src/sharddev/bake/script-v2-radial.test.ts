@@ -4,7 +4,7 @@ import {v2CoreSource} from '../as/wsV2';
 import {ReturnProgram} from '@wildshard/engine/game/population/returnProgram';
 import {Scope} from '@wildshard/engine/app/scope';
 import {compileReturnProjectionV2} from '../returnProjectionV2';
-import {returnWitness} from '../test/returnWitness';
+import {returnWitness} from '../../../test/fixtures/returnWitness';
 import {returnProjectionV2Layout} from '@wildshard/format/returnProjectionV2';
 import {hashImmutableBytes} from '@wildshard/engine/host/immutable';
 import {SCRIPT_V2_REVISIONS} from '@wildshard/format/scriptAdmissionV2';

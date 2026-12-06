@@ -5,7 +5,7 @@ import { ReturnProgram } from '@wildshard/engine/game/population/returnProgram';
 import { parseGroupStepV2 } from '@wildshard/format/scriptGroupStepV2';
 import { compileReturnProjectionV2 } from '../returnProjectionV2';
 import { groupBankSourceV2 } from '../as/groupBankV2';
-import { returnWitness, lendWitness } from '../test/returnWitness';
+import { returnWitness, lendWitness } from '../../../test/fixtures/returnWitness';
 
 // R10b: one compiled programme serves its numeric signals and a group profile (the shared pasture composition)
 const groups = parseGroupStepV2({ bank: [{ name: 'count', kind: 'number' }], columns: [], members: 4, signals: ['advance'], actions: [],

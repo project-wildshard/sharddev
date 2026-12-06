@@ -3,8 +3,8 @@
 import { ReturnProgram } from '@wildshard/engine/game/population/returnProgram';
 import type { Scope } from '@wildshard/engine/app/scope';
 import { SCRIPT_V2_REVISIONS } from '@wildshard/format/scriptAdmissionV2';
-import { compileDecisionScripts } from '../buildDecisionScripts';
-import type { ReturnProjectionV2Build } from '../returnProjectionV2';
+import { compileDecisionScripts } from '../../src/sharddev/buildDecisionScripts';
+import type { ReturnProjectionV2Build } from '../../src/sharddev/returnProjectionV2';
 
 type WitnessRow = Awaited<ReturnType<typeof compileDecisionScripts>>['rows'][number];
 
