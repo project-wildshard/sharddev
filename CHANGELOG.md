@@ -23,6 +23,14 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.18 (2026-12-06)
+
+- A return projection that uses no new option compiles to the same bytes as in 0.9.16 again, so pinned modules hold.
+- Disk script scenarios admit decision modules by their decision contract; Mossgate's warden and gritmaw build on ABI 2.0.
+- A projection whose row has no params still exports an empty Params, as v1 bindings do, so such sources compile.
+- The shared practice course projects on ABI v2: courseProjectionOptions gives every shard the same v2 module.
+- View return rows and the scene state script compile to ABI v2 (WASM-HOST H13).
+
 ## v0.9.17 (2026-12-06)
 
 - Decision rows declared abi 2.0 now compile as ABI v2 sim modules, with frame inputs and an onWake handler.
