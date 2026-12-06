@@ -68,11 +68,11 @@ const namespaces = {actors:'Actor',moves:'Move',strikes:'Strike',cues:'Cue',fiel
 /** Safe generated filename shared by the compiler and author imports. */
 export function decisionBindingsPath(row: Pick<DecisionScriptRow,'id'>): string { return `behaviour/generated/${scriptV1Identifier(row.id)}.ts`; }
 /** Allocation-free, capability-specific AssemblyScript bindings plus the only ABI entry point. */
-export function generateDecisionBindings(input: unknown, registries: DecisionRegistries, options: { development?: boolean; singleSignal?: boolean } = {}): {
+export function generateDecisionBindings(input: unknown, registries: DecisionRegistries, options: { development?: boolean; singleSignal?: boolean; core?: string } = {}): {
   row: DecisionScriptRow; map: DecisionBindingMap; path: string; bindings: string; glue: string; sources: Readonly<Record<string,string>>;
 } {
   const row = parseDecisionScripts([input])[0]; if (row === undefined) throw new Error('Missing decision row');
-  const map = decisionBindingMap(row,registries), lines = ['// Generated from the admitted decision row. Never edit.',"import * as core from '../../sdk/as/ws';"];
+  const map = decisionBindingMap(row,registries), lines = ['// Generated from the admitted decision row. Never edit.',`import * as core from '${options.core ?? '../../sdk/as/ws'}';`];
   for (const kind of [...SCRIPT_V1_REFERENCE_KINDS,'timers'] as const) {
     // Unused additive namespaces must not perturb existing guest bytecode.
     if ((kind === 'bodies' || kind === 'colliders') && Object.keys(map.ids[kind] ?? {}).length === 0) continue;
