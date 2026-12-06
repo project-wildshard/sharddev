@@ -101,6 +101,9 @@ export async function compileReturnProjectionV2(input:unknown,registries:Decisio
     static dismount(target:i32,thrown:bool):void{core.dismount(target,thrown);}
     static taming(op:i32,target:i32,a:f64=0,b:f64=0,c:f64=0,d:f64=0,e:f64=0,f:f64=0):void{core.taming(op,target,a,b,c,d,e,f);}`:''}
   }`);
+  // A row with no params still exports an empty Params, as its v1 bindings do, so a source that imports it compiles;
+  // it goes last, after every assert, so a plain projection's lines and bytes stay as they were.
+  if(params.length===0)lines.push('export class Params{}');
   // The legacy compiler has already checked the entire source budget and the
   // selected entry's captured import closure. Supply only admitted author texts.
   const sources:Record<string,string>={[path]:lines.join('\n'),'sdk/as/wsV2.ts':v2CoreSource(0)};

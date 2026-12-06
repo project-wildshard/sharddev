@@ -14,3 +14,13 @@ test('a plain projection keeps its bytes when no new option is used',async()=>{
       export function onSignal(signal:i32,value:f64,source:i32):void{Read.radial(0.5,3);Do.channel(i32(Read.field(0,Field.x)),List.at(i32(value)));}`]]),{asLineCeiling:5});
   expect(built.candidate.artifact.hash).toBe(STABLE_HASH);
 });
+
+test('a source that imports Params from a row with none still compiles, as on v1',async()=>{
+  const built=await compileReturnProjectionV2({id:'paramlessFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
+    source:'behaviour/paramless.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field'],commands:['channel'],
+    fields:{x:'x'},signals:{step:'step'},channels:{near:'near'},stateVersion:1,state:[],params:{}},
+    {fields:new Map([['x',1]]),signals:new Map([['step',1]]),channels:new Map([['near',1]])},
+    new Map([['behaviour/paramless.as',`import {Read,Do,Field,Channel,Params} from './generated/paramlessFixture';
+      export function onSignal(signal:i32,value:f64,source:i32):void{Do.channel(Channel.near,Read.field(0,Field.x));}`]]),{asLineCeiling:5});
+  expect(built.candidate.artifact.abi).toBe(2);
+});
