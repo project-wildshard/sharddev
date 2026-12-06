@@ -69,7 +69,8 @@ test('missing or mismatched project contracts refuse without guessing the ABI',a
   await expect(prepareProjectOutput(f.root,{namedFiles:[f.blob.file],assets:f.assets})).rejects.toThrow('Missing instrumentation');
   expect(()=>validateShardfileAssets(f.shard,f.assets,hashImmutableBytes)).toThrow('Missing instrumentation');
   expect(()=>v.parse(ReturnModulesSchema,[{...f.module,lane:'view'}])).toThrow();
-  expect(()=>v.parse(ReturnModulesSchema,[{...f.module,side:'view'}])).toThrow();
+  // format 0.87 admits project rows on the sim or view side (WASM-HOST H13 view rows); any other side refuses
+  expect(()=>v.parse(ReturnModulesSchema,[{...f.module,side:'client'}])).toThrow();
   expect(()=>v.parse(ReturnModulesSchema,[f.module,f.module])).toThrow();
   expect(()=>decisionModuleContracts(rows,[{...f.blob.file,hash:'0'.repeat(64)}])).toThrow('exact declared');
   const wrong=emitPlatformSections(new Map([['actors/return-scripts',[{...f.module,pages:2}]]]));

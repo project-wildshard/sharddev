@@ -12,3 +12,8 @@ Later the same day: main's ci went red on the dep guard (SI4, SP11),
 which reads src/sharddev/test/returnWitness.ts as sdk source importing
 the engine. The helper moved to packages/sdk/test/fixtures, which the
 guard does not scan.
+
+The 0.9.19 pins: every package moves to shard-format 0.87.1 and engine
+0.1.124, the first engine that admits a witness-free return program.
+Format 0.87 admits project return rows on the view side (H13 view
+rows), so the inventory test now refuses an unknown side instead.
