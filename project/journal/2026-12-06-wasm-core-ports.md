@@ -45,3 +45,17 @@ sample shards here included, moves to v2.
 - Guard: the state test asserts the module exports `ws_step` and never
   `on_tick`. Mossgate's hero is stamped again (its content moved).
 - Mirror Salt and Glowfen pick this up with the next sdk.
+
+## Later: view return rows project to v2
+
+- Pine's `pine.ambient` is a view return row only `page.life` runs. H13
+  leaves no 1.0 row in a shipped shard, so it needs a v2 form; its shape
+  is a projection's (fields in, channels out), so it becomes a view
+  projection rather than a v2 view module.
+- `compileReturnProjectionV2` takes a `view` row as it takes a `sim`
+  one; the format (shard-format d77fbca) admits a `view` project row in
+  `actors/return-scripts`, which the engine's server already drops.
+- `sideRefusalLines` mirrors the format: a page-only programme carrying
+  `v2` answers to the project row naming its module, which must be
+  `view`. Tests: `return-projection-v2-view.test.ts` (the candidate
+  answers as its witness on the page) and `side-refusals.test.ts`.

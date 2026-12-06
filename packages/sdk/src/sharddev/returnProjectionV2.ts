@@ -2,7 +2,9 @@
  * ws_project and the defining v2 SDK, while the public v1 artifact is retained.
  * With `groups`, the same programme also serves group steps (ReturnProgram.prepareGroup): the selected project entry
  * exports groupStep() beside onSignal, and a call that lends group state runs it.
- * `binary` is the exact selected module for file producers; `witness` retains the original ABI1 bytes for binary sidecars. */
+ * `binary` is the exact selected module for file producers; `witness` retains the original ABI1 bytes for binary sidecars.
+ * WASM-HOST H13: a `view` row (a page-only programme, Pine's ambient rules) projects as a `sim` one does; the format admits
+ * it as a `view` project row, which the server never installs. */
 import { parseDecisionScripts,scriptV1Identifier } from '@wildshard/format/decisionScripts';
 import { parseReturnProjectionV2,returnProjectionV2Layout,type ReturnProjectionV2Batch,type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import type { GroupStepRowsV2 } from '@wildshard/format/scriptGroupStepV2';
@@ -49,7 +51,7 @@ export async function compileReturnProjectionV2(input:unknown,registries:Decisio
   readonly legacy:{readonly script:ReturnType<typeof parseDecisionScripts>[number];readonly bytes:string};readonly candidate:ReturnProjectionV2Rows;readonly binary:Uint8Array;readonly witness:Uint8Array;
 }> {
   const row=parseDecisionScripts([input])[0];
-  if(row?.side!=='sim'||row.state.length>0||row.tick!==null||row.timers.length>0||row.on.length!==1||row.on[0]!=='signal'
+  if(row===undefined||(row.side!=='sim'&&row.side!=='view')||row.state.length>0||row.tick!==null||row.timers.length>0||row.on.length!==1||row.on[0]!=='signal'
     ||row.reads.some(read=>read!=='field'&&read!=='random'&&read!=='radial'&&read!=='groundHeight')||row.commands.some(command=>command!=='channel'))throw new Error('Not a numeric return projection');
   const old=await compileDecisionScripts([row],registries,authored,{...options,singleSignal:true}),script=old.rows[0],blob=old.blobs[0];
   if(script===undefined||blob===undefined)throw new Error('Missing legacy projection');

@@ -53,14 +53,26 @@ export function sideRefusalLines(sections: ReadonlyMap<string, unknown>, named: 
     if (host === undefined || file === undefined) continue;
     const script = host.reduce<unknown>((value, key) => prop(value, key), named(file));
     if (script === undefined) continue;
-    const id = text(script, 'id') ?? '(no id)', admitted = returns.find(row => text(row, 'id') === id);
     const side = CLIENT_FEATURE_SIDES[kind as keyof typeof CLIENT_FEATURE_SIDES].side;
+    // WASM-HOST H13 (format script-side-projections.ts): a programme on a v2 projection answers to the project row naming
+    // its module, which must be a view row; its ABI-1 script is only the witness
+    const v2 = prop(host.filter(key => key !== 'script').reduce<unknown>((value, key) => prop(value, key), named(file)), 'v2');
+    if (v2 !== undefined) { lines.push(...projectionSideLines(kind, file, script, v2, returns)); continue; }
+    const id = text(script, 'id') ?? '(no id)', admitted = returns.find(row => text(row, 'id') === id);
     if (admitted === undefined || encodeCanonicalJson(admitted) !== encodeCanonicalJson(script)) lines.push(`side refused: ${kind} program ${id} (${file}) is not its actors/return-scripts row, so it has no admitted side`);
     else if (text(admitted, 'side') === 'sim') lines.push(`side refused: script ${id} declares sim, missing its server half: only ${kind} (${side}) runs it, from ${file}`);
   }
   for (const row of list(sections.get('sim/scripts'))) if (text(row, 'side') === 'view') lines.push(`side refused: script ${text(row, 'id') ?? '(no id)'} declares view, missing its page half: it sits in sim/scripts, which only the server runs`);
   for (const name of SCRIPT_SECTIONS) for (const row of list(sections.get(name))) lines.push(...viewGameplayLine(row));
   return [...new Set(lines)];
+}
+
+/** WASM-HOST H13: a page-only programme on a v2 projection, as side refusal lines (format `script-side-projections.ts`). */
+function projectionSideLines(kind: string, file: string, script: unknown, v2: unknown, returns: readonly unknown[]): string[] {
+  const id = text(script, 'id') ?? '(no id)', hash = text(prop(v2, 'artifact'), 'hash') ?? '';
+  const admitted = returns.find(row => prop(row, 'abi') === 2 && text(row, 'module') === `blobs/wasm/${hash}.wasm`);
+  if (admitted === undefined) return [`side refused: ${kind} program ${id} (${file}) runs a v2 module that is not an actors/return-scripts row`];
+  return text(admitted, 'side') === 'view' ? [] : [`side refused: script ${id} declares sim, missing its server half: only ${kind} runs its v2 projection, from ${file}`];
 }
 
 /** A reader of a build's named JSON files by name, from its named-file rows and asset bytes: `undefined` when absent or not JSON. */
