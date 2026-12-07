@@ -5,8 +5,6 @@ import { layoutV2,writeV2Frame,validateV2Frame } from '@wildshard/format/scriptW
 import { prepareV2Observations } from '@wildshard/engine/script/observationsV2';
 import { ScriptModuleV2 } from '@wildshard/engine/script/moduleV2';
 import { compileSimV2 } from '../test/compileSimV2';
-import { DecisionHost,type DecisionScript } from '@wildshard/engine/script/decision';
-import { compileScript } from '@wildshard/sdk/compileScript';
 
 const layout = layoutV2(1024,1,new Map([[1,1],[2,2],[3,2],[5,1],[21,2],[22,2]]));
 function at(kind: number): number { const region = layout.regions[kind-1];if (region === undefined) throw new Error('Missing RNG fixture bank');return layout.io+region.offset; }
@@ -41,16 +39,6 @@ test('guest Mulberry32 reproduces the native continuation and repeated calls rew
   expect(inputs[0]?.state[0]).toBe(0xffffffff);
 });
 
-test('guest decision RNG matches the real v1 host across the 32-bit counter and logical-id boundaries', async () => {
-  const f = await fixture(), script: DecisionScript = { id: 'rng',module: 'rng',side: 'sim',on: ['start'],tick: null,onFail: 'hold',stateVersion: 1,state: [],params: {},ids: {},reads: ['random'],lists: [],commands: [] };
-  const oldBytes = await compileScript(`@external("env","ws_read") declare function read(op:i32,a:f64,b:f64):f64;
-export function ws_abi():i32{return 1;} export function ws_io():i32{return 16384;} export function ws_init(lo:i32,hi:i32):void{} export function ws_handle():i32{for(let i=0;i<20;i++)read(12,0,0);return 0;}`,{ abi: 1 });
-  let commits = 0, refusals = 0;
-  const values: number[] = [], host = new DecisionHost({ scripts: [script],modules: new Map([['rng',oldBytes]]),seed: [123,456],bindings: [{ id: 2**40+3,script: 'rng',self: 0,actors: [],instance: 2**41+7 }],world: { read: () => 0,list: () => 0,prepare: () => ({ commit: () => { commits++; } }),failed: () => { refusals++; } },trace: entry => { if (entry.kind === 'read') values.push(entry.result); } });
-  const saved = host.snapshot();for (const row of saved.bindings) row.rng = 2**32-1;host.restore(saved);
-  host.enqueue(2**40+3,[1,0,0,0,0,0]);for (let tick = 1; tick <= 7; tick++) host.step(tick);
-  expect(refusals).toBe(0);expect(commits).toBe(1);expect(values).toHaveLength(20);const answer = f.run().value;expect(answer.values[1]).toBe(values[19]);expect(answer.rng[1]?.state).toEqual([123,456,2**32+19,2**40+3,2**41+7,0]);
-});
 
 test('candidate RNG refuses forged seeds, counters, owners and inactive draws atomically', async () => {
   const f = await fixture();f.run();const view = new DataView(f.module.memory.buffer), original = new Uint8Array(view.buffer).slice();

@@ -1,0 +1,18 @@
+{
+ "@wildshard/sdk/as/prelude": {
+  "to": "@wildshard/sdk/compileScript",
+  "since": "0.9.22"
+ },
+ "@wildshard/sdk/directorAbi": {
+  "to": "@wildshard/sdk/compileScript",
+  "since": "0.9.22"
+ },
+ "@wildshard/sdk/test/compileDualScriptV2": {
+  "to": "@wildshard/sdk/compileScript",
+  "since": "0.9.22"
+ },
+ "@wildshard/sdk/commons/practiceCourse": {
+  "to": "@wildshard/sdk/commons/courseProgram",
+  "since": "0.9.22"
+ }
+}

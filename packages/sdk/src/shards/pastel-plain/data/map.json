@@ -42,7 +42,6 @@
     "generators",
     "data/layout.json",
     "../../../../../pnpm-lock.yaml",
-    "../../sharddev/as/prelude.ts",
     "../../sharddev/as/ws.ts",
     "../../sharddev/as/wsV2.ts",
     "../../sharddev/assemblyscriptCompiler.d.mts",

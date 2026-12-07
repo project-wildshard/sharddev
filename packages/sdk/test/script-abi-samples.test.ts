@@ -1,5 +1,5 @@
-// WASM-HOST H13 (R2-09): the sample shards' decision rows ship on ABI v2, and each AssemblyScript source still compiles and
-// admits under ABI v1 and v2 alike until v1 leaves, so a port changes the host under a script and never the script.
+// WASM-HOST H13 (R2-09): the sample shards' decision rows ship on ABI v2, and each AssemblyScript source compiles and
+// admits under it. H26: ABI v1 left, so the v1 compile of the same source is gone.
 // oxlint-disable-next-line import/no-nodejs-modules -- The check reads the authored sources the build reads.
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
@@ -26,7 +26,7 @@ test('every sample decision row ships on ABI v2', () => {
   expect(rows.map(row => `${row.id} ${row.abi}`)).toEqual(rows.map(row => `${row.id} 2.0`));
 });
 
-for (const sample of SAMPLES) for (const row of sample.rows) for (const abi of ['1.0', '2.0'] as const) test(`${row.id} admits under ABI ${abi}`, async () => {
+for (const sample of SAMPLES) for (const row of sample.rows) for (const abi of ['2.0'] as const) test(`${row.id} admits under ABI ${abi}`, async () => {
   const authored = new Map([[row.source, readFileSync(new URL(`../${sample.project}/${row.source}`, import.meta.url), 'utf8')]]);
   const built = await compileDecisionScripts([{ ...row, abi }], ownRegistries(row), authored, { asLineCeiling: 10_000 });
   expect(built.blobs.map(blob => blob.script?.abi)).toEqual([abi === '2.0' ? 2 : 1]);

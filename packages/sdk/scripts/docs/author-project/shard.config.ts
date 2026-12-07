@@ -1,4 +1,3 @@
-import script from './data/generated-script.json' with { type: 'json' };
 import spear from './data/generated-spear.json' with { type: 'json' };
 import { parseItems } from '@wildshard/format/items';
 import { emptyShardfile } from '@wildshard/sdk/author';
@@ -17,14 +16,10 @@ if (start === null) throw new Error('Declare a PlayerStart in the retained gener
 const resident = spear.cost.decoded + spear.cost.gpu, compressed = spear.bytes;
 const spearFile = { hash: spear.hash, kind: 'glb', compressed: spear.bytes, decoded: spear.cost.decoded, gpu: spear.cost.gpu, triangles: spear.cost.triangles, draws: spear.cost.draws, dependencies: [], critical: false };
 
-const moduleResident = script.bytes + 3 * 65536;
-const moduleFile = { hash: script.hash, kind: 'wasm', compressed: script.bytes, decoded: script.bytes, gpu: 0, triangles: 0, draws: 0, dependencies: [], critical: true };
-
 const project = {
   ...base, items: parseItems(spear.items),
-  budgets: { ...base.budgets, library: { resident, compressed }, sim: { resident: moduleResident, compressed: script.bytes } },
-  serverBudget: { ...base.serverBudget, memory: base.serverBudget.memory + moduleResident },
-  files: [moduleFile, spearFile], critical: [script.hash], sim: { ...base.sim, scripts: [script.hash] },
+  budgets: { ...base.budgets, library: { resident, compressed } },
+  files: [spearFile],
   library: [spear.hash],
   spawn: start,
   entryways: graph.entries,

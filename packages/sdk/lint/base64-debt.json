@@ -2,7 +2,6 @@
   "schema": "no-base64/1",
   "source": "8183c3df1d0baf41bcc75c7c5097fb4c12a800ca",
   "files": {
-    "src/commons/practiceCourse.ts": 1,
     "src/sharddev/buildBehaviour.ts": 1,
     "src/sharddev/returnProjectionV2.ts": 1,
     "src/shards/nine-dragon-stack/generators/bake-glyphs.mjs": 2

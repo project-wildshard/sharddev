@@ -8,7 +8,6 @@
 import { parseDecisionScripts,scriptV1Identifier } from '@wildshard/format/decisionScripts';
 import { parseReturnProjectionV2,returnProjectionV2Layout,type ReturnProjectionV2Batch,type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import type { GroupStepRowsV2 } from '@wildshard/format/scriptGroupStepV2';
-import { compileDecisionScripts } from './buildDecisionScripts';
 import { captureDecisionSources,type DecisionBuildOptions } from './decisionSourceCapture';
 import type { DecisionRegistries } from './decisionBindingMap';
 import { compileScriptV2 } from './bake/compileScriptV2';
@@ -55,14 +54,15 @@ export interface ReturnProjectionV2Build {
   readonly binary:Uint8Array;
   readonly program:{readonly script:ReturnType<typeof parseDecisionScripts>[number];readonly bytes:'';readonly v2:ReturnProjectionV2Rows&{readonly bytes:''}};
 }
-export async function compileReturnProjectionV2(input:unknown,registries:DecisionRegistries,authored:ReadonlyMap<string,string>,options:DecisionBuildOptions & {readonly projectSource?:string;readonly outputCapacity?:number;readonly worldActions?:boolean;readonly additional?:{readonly fields:readonly string[];readonly signals:readonly string[];readonly channels:readonly string[]};readonly capture?:{readonly fields:readonly string[];readonly channels:readonly string[]};readonly groups?:{readonly rows:GroupStepRowsV2;readonly helpers:Readonly<Record<string,string>>};readonly batch?:ReturnProjectionV2Batch & {readonly pages?:number}}):Promise<ReturnProjectionV2Build> {
+export async function compileReturnProjectionV2(input:unknown,_registries:DecisionRegistries,authored:ReadonlyMap<string,string>,options:DecisionBuildOptions & {readonly projectSource?:string;readonly outputCapacity?:number;readonly worldActions?:boolean;readonly additional?:{readonly fields:readonly string[];readonly signals:readonly string[];readonly channels:readonly string[]};readonly capture?:{readonly fields:readonly string[];readonly channels:readonly string[]};readonly groups?:{readonly rows:GroupStepRowsV2;readonly helpers:Readonly<Record<string,string>>};readonly batch?:ReturnProjectionV2Batch & {readonly pages?:number}}):Promise<ReturnProjectionV2Build> {
   const row=parseDecisionScripts([input])[0];
   if(row===undefined||(row.side!=='sim'&&row.side!=='view')||row.state.length>0||row.tick!==null||row.timers.length>0||row.on.length!==1||row.on[0]!=='signal'
     ||row.reads.some(read=>read!=='field'&&read!=='random'&&read!=='radial'&&read!=='groundHeight')||row.commands.some(command=>command!=='channel'))throw new Error('Not a numeric return projection');
-  const old=await compileDecisionScripts([row],registries,authored,{...options,singleSignal:true}),script=old.rows[0];
-  if(script===undefined||old.blobs.length!==1)throw new Error('Missing legacy projection');
-  // The source still passes the original source budget, handler and captured-import checks through the ABI-1 compiler;
-  // its module is a check only and never ships (WASM-HOST H13).
+  // WASM-HOST H26: the row is the program's names-only descriptor (its module is set to the v2 module below); no ABI-1
+  // module is compiled, since H13 deleted ABI 1. The source budget and captured imports are checked by the capture below.
+  const authoredSource=authored.get(row.source);
+  if(authoredSource===undefined)throw new Error(`Missing decision source: ${row.source}`);
+  const script={...row,module:`blobs/wasm/${'0'.repeat(64)}.wasm`,sourceHash:hashImmutableBytes(new TextEncoder().encode(authoredSource))};
   const selected=options.projectSource??row.source;
   const captured=await captureDecisionSources(authored,options);
   const additional=options.additional;

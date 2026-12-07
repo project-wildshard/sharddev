@@ -438,9 +438,8 @@ follow the host's own inputs, in their declared order), `events()`, `eventType(i
 events, `effect(op, a, b, c, d)` writes one effect (`effect(5, field, value, 0, 0)` sets a shared field), `query(kind,
 …)` asks its host and `reply(i)` reads the answer, and `state(i)` and `setState(i, value)` keep 16 numbers between
 calls. A generator compiles it with `ctx.compileNumericScript(name, sources)` and declares the module in `sim/modules`.
-Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. The engine runs no ABI
-v0 module since the WASM-HOST H13 cutover, so the old prelude (`./wildshard`, `on_tick`, `begin()`) builds nothing
-that plays.
+Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. `compileScript` builds
+ABI v2 only: ABI v0's prelude (`./wildshard`, `on_tick`, `begin()`) and ABI v1 were deleted (WASM-HOST H13, H26).
 
 **Repo layout.** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
 `src/data/`, ...); a repo with several keeps `src/shards/<slug>/`. Commands take the repo (`.`) and find the shard

@@ -1,6 +1,7 @@
 /** Separate ABI v2 build meter. No existing v0/v1 compilation calls this pass. */
 import { readV2Module,type V2Body,type V2Signature } from '@wildshard/format/scriptModuleV2';
-import { inspectV2Fuel,V2_ENTRY_SIGNATURES,V2_WORK_ENTRIES,v2Lane,v2BlockCosts,type V2Lane } from '@wildshard/format/scriptFuelV2';
+import { inspectV2Fuel,V2_ENTRY_SIGNATURES,V2_WORK_ENTRIES,v2Lane,type V2Lane } from '@wildshard/format/scriptFuelV2';
+import { V2_SPLIT_FLOORS,v2PathCosts,v2SplitStarts } from '@wildshard/format/scriptFuelPathV2';
 
 function uint(input: number): number[] { let value = input; const result: number[] = []; do { const byte = value%128; value = Math.floor(value/128); result.push(byte | (value > 0 ? 128 : 0)); } while (value > 0); return result; }
 function signed(input: number): number[] {
@@ -11,8 +12,11 @@ function vector(rows: readonly (readonly number[])[]): number[] { return [...uin
 function section(id: number,bytes: readonly number[]): number[] { return [id,...uint(bytes.length),...bytes]; }
 function named(name: string): number[] { const bytes = new TextEncoder().encode(name); return [...uint(bytes.length),...bytes]; }
 function charge(fuel: number,cost: number): number[] { return [0x23,...uint(fuel),0x41,...signed(cost),0x6b,0x24,...uint(fuel),0x23,...uint(fuel),0x41,0,0x48,0x04,0x40,0x00,0x0b]; }
-function metered(body: V2Body,fuel: number,getters: ReadonlySet<number>): number[] {
-  const costs = v2BlockCosts(body.code,new Map([...getters].map(target => [target,2]))), result = [...body.bytes.subarray(0,body.prefix)];
+/** WASM-HOST H2c (H26): each region charges its longest path, and an arm whose own path reaches the lane's floor charges
+ *  on its own, so a call pays for the path it may run rather than every instruction its block holds. */
+function metered(body: V2Body,fuel: number,getters: ReadonlySet<number>,lane: V2Lane): number[] {
+  const calls = new Map([...getters].map(target => [target,2]));
+  const costs = v2PathCosts(body.code,calls,v2SplitStarts(body.code,calls,V2_SPLIT_FLOORS[lane])), result = [...body.bytes.subarray(0,body.prefix)];
   for (let i = 0; i < body.code.length; i++) {
     const value = body.code[i]; if (value === undefined) throw new Error('Missing v2 meter instruction');
     const cost = costs.get(i); if (cost !== undefined) result.push(...charge(fuel,cost));
@@ -26,7 +30,7 @@ function wrapper(type: V2Signature,target: number,fuel: number): number[] {
   return [...uint(body.length),...body];
 }
 /** Add a private fuel global and canonical host-only entry wrappers, pricing
- * coalesced acyclic regions by their scalar instruction counts (H0). The resulting
+ * each region at its longest path (H2c). The resulting
  * bytes still need complete finite/ABI admission before execution. */
 export function instrumentV2Fuel(bytes: Uint8Array,options: { readonly lane?: V2Lane } = {}): Uint8Array {
   const image = readV2Module(bytes), lane = v2Lane(image,options.lane,true), fuel = image.globals.length, getters = new Set<number>(), entries = new Map<number,number>();
@@ -56,7 +60,7 @@ export function instrumentV2Fuel(bytes: Uint8Array,options: { readonly lane?: V2
   for (let i = 0; i < image.globals.length; i++) if (image.globals[i]?.mutable) exports.push([...named(`__state_${i}`),3,...uint(i)]);
   const bodies = image.bodies.map((body,index) => {
     if (index === reader?.index) { const plain = [0,...charge(fuel,2),0x23,...uint(fuel),0x0b];return [...uint(plain.length),...plain]; }
-    return getters.has(index) ? [...uint(body.bytes.length),...body.bytes] : metered(body,fuel,getters);
+    return getters.has(index) ? [...uint(body.bytes.length),...body.bytes] : metered(body,fuel,getters,lane);
   });
   for (const target of entries.keys()) { const type = image.types[image.functions[target] ?? -1]; if (type === undefined) throw new Error('Missing v2 entry type'); bodies.push(wrapper(type,target,fuel)); }
   const replacements = new Map([[3,vector(functions.map(value => uint(value)))],[6,globalBytes],[7,vector(exports)],[10,vector(bodies)]]), output = [...bytes.subarray(0,8)];

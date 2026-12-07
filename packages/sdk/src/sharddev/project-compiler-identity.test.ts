@@ -40,7 +40,7 @@ test('raw compiler role excludes only decision builders while generation and raw
           decisionVisits++;return code.replace('Missing decision source:', 'Changed decision builder source:');
         }
         if(id.endsWith('/src/sharddev/bake/compileScript.ts')&&mutation==='raw'){
-          rawVisits++;return code.replace('AssemblyScript compile failed:', 'Changed raw compiler source:');
+          rawVisits++;return code.replace('compileScript builds ABI v2 only', 'Changed raw compiler source');
         }
         return undefined;
       },

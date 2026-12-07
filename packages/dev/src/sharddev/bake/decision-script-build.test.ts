@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { Scope } from '@wildshard/engine/app/scope';
 import { parseDecisionScripts } from '@wildshard/format/decisionScripts';
 import { compileDecisionScripts } from '@wildshard/sdk/buildDecisionScripts';
 import { captureDecisionSources, decisionLineCeiling } from '@wildshard/sdk/decisionSourceCapture';
@@ -8,7 +7,7 @@ import { generateDecisionBindings } from '@wildshard/sdk/decisionScriptBindings'
 import { DecisionHost, type DecisionScript } from '@wildshard/engine/script/decision';
 import { createScriptScenario } from '../test/scriptScenario';
 
-const raw = { id: 'test.compiler', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
+const raw = { id: 'test.compiler', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
   source: 'behaviour/main.as', binding: { encounter: 'test.encounter' }, on: ['start', 'timer'],
   onFail: 'reset', reads: ['nearestPlayer'], commands: ['move', 'timer'], actors: { boss: 'actual.boss' },
   moves: { stalk: 'actual.stalk' }, timers: ['beat'], stateVersion: 1,
@@ -73,22 +72,7 @@ test('emits the exact source SHA and replaces a stale producer claim', async () 
   expect(() => parseDecisionScripts([{ ...raw, sourceHash: 'not-a-sha' }])).toThrow();
 });
 
-test('single-signal return packaging preserves results and refuses stateful inbox owners',async()=>{
-  const row={id:'test.projection',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,source:'behaviour/projection.as',binding:{shard:true},onFail:'hold',on:['signal'],tick:null,stateVersion:1,state:[],params:{},reads:['field'],commands:['channel'],fields:{value:'value'},channels:{result:'result'},signals:{step:'step'}};
-  const authored=new Map([['behaviour/projection.as',"import {Field,Channel,Read,Do} from './generated/testProjection';\n@inline export function onSignal(signal:i32,value:f64,source:i32):void{Do.channel(Channel.result,Read.field(0,Field.value)*2);}"]]);
-  const ids={fields:new Map([['value',1]]),channels:new Map([['result',1]]),signals:new Map([['step',1]])};
-  const {ReturnProgram}=await import('@wildshard/engine/game/population/returnProgram');
-  for(const singleSignal of [false,true]){
-    const built=await compileDecisionScripts([row],ids,authored,{asLineCeiling:10,singleSignal}),script=built.rows[0],blob=built.blobs[0];
-    if(script===undefined||blob===undefined)throw new Error('Missing return fixture');
-    const owner=new Scope('compiled return fixture'),assets=new Map([[script.module.slice('blobs/wasm/'.length,-'.wasm'.length),blob.bytes]]);
-    try{
-      expect(script.module).toBe(blob.file.path);
-      ReturnProgram.lendModules(owner,assets,[script]);
-      const law=ReturnProgram.page({script,bytes:''},owner);
-      expect(law.project('step',{value:3})).toEqual({result:6});
-      expect(law.project('step',{value:-7})).toEqual({result:-14});
-    }finally{owner.dispose();}
-  }
+// WASM-HOST H26: the ABI 1 single-signal module this once compiled and ran went with ABI 1.
+test('single-signal return packaging refuses stateful inbox owners',()=>{
   expect(()=>generateDecisionBindings(raw,registries,{singleSignal:true})).toThrow('stateless return');
 });

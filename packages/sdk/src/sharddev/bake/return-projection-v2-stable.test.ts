@@ -3,8 +3,9 @@ import {compileReturnProjectionV2} from '../returnProjectionV2';
 
 // WASM-HOST H13: a projection that opts into nothing new (no params, ground query or batch) compiles to the same bytes
 // as before those options existed. An empty option slot on a line of its own once moved every later assert's line, so
-// abort line numbers changed and Nalati's pinned held-weapons module drifted (sdk 0.9.17).
-const STABLE_HASH='89272d02decebb95ac2e2c3aaaaaeabae69804f395ee3a5b568bc9f53831a26c';
+// abort line numbers changed and Nalati's pinned held-weapons module drifted (sdk 0.9.17). Re-taken for WASM-HOST H26:
+// the meter charges each block its path cost (v2PathCosts), not its whole instruction count (old: 89272d02).
+const STABLE_HASH='47c81866a1669144bebe121cbc2238c43806f50d163ab4efcebba36125fb2380';
 test('a plain projection keeps its bytes when no new option is used',async()=>{
   const built=await compileReturnProjectionV2({id:'stableFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/stable.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field','radial'],commands:['channel'],

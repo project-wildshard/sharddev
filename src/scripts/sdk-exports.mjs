@@ -126,7 +126,7 @@ export function alias(root, old, next) {
   mkdirSync(dirname(join(root, 'packages/sdk', shim)), { recursive: true });
   writeFileSync(join(root, 'packages/sdk', shim), `// SHARD-COMPAT ST19b: ${oldName} is a deprecated alias of ${newName} since ${pkg.version}.\n`
     + `// It goes once src/scripts/sdk-exports.mjs usage finds no shard repo importing it.\n`
-    + `import { warnDeprecatedExport } from '${up}src/sharddev/deprecation.ts'\n`
+    + `import { warnDeprecatedExport } from '${up}src/sharddev/deprecation.ts'\n\n`
     + `warnDeprecatedExport('${oldName}', '${newName}', '${pkg.version}')\n`
     + `export * from '${up}${target.replace(/^\.\//u, '')}'\n`);
   pkg.exports[old] = shim;

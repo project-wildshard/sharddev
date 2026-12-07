@@ -1,8 +1,5 @@
 import { expect,test } from 'vitest';
-import { compileScript } from './compileScript';
-import { scriptSource } from '../test/scriptSource';
 import { compileScriptV2 } from './compileScriptV2';
-import { compileSimV2 } from '../test/compileSimV2';
 import { ScriptModuleV2 } from '@wildshard/engine/script/moduleV2';
 import { validateV2FloatColumns } from '@wildshard/format/scriptMemoryV2';
 
@@ -76,13 +73,4 @@ test('host-owned v2 float column bounds use checked arithmetic and preserve both
   expect(Object.is(view.getFloat64(0,true),-0)).toBe(true);
   for (const column of [{ offset: 56,count: 2,width: 8 as const },{ offset: 0,count: Number.MAX_SAFE_INTEGER,width: 8 as const },{ offset: 1,count: 1,width: 4 as const },{ offset: 0,count: 2,width: 8 as const,stride: 4 }]) expect(() => validateV2FloatColumns(view,[column])).toThrow('outside fixed memory');
   view.setFloat32(16,Infinity,true);expect(() => validateV2FloatColumns(view,[{ offset: 0,count: 2,width: 4,stride: 16 }])).toThrow('Non-finite');
-});
-
-
-test('a v2 compile cannot change either existing compiler version in the same process', async () => {
-  const v1 = 'export function ws_abi():i32{return 1;} export function ws_init(lo:i32,hi:i32):void{} export function ws_io():i32{return 16384;} export function ws_handle():i32{return 0;}';
-  const before0 = await compileScript(scriptSource()), before1 = await compileScript(v1,{ abi: 1 });
-  await compileScriptV2(source,{ lane: 'sim' });
-  await compileSimV2(`import * as ws from './sdk/as/wsV2';export function onBinding():void{ws.setState(0,ws.distance(ws.state(0),ws.parameter(0),0,0));}`,{ io: 1024,ioBytes: 4096 });
-  expect(await compileScript(scriptSource())).toEqual(before0); expect(await compileScript(v1,{ abi: 1 })).toEqual(before1);
 });

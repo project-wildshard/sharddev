@@ -120,23 +120,10 @@ owner or subscriber; admission of syntax grants no spawn/reward authority.
 | reward | `{ reward: 'template.reward' }` | Apply a declared gameplay reward. |
 | emit | `{ emit: 'template.wave', value: 1 }` | Emit a bounded number/boolean (default 0). |
 
-For AssemblyScript, `generateDirectorAbi(row)` generates `inputs`, `clock.tick`,
-`clock.dt`, `clock.self`, `incomingEvents.count` and `incomingEvents.type(index)`.
-Version-2 inputs are booleans; version-1 numeric inputs stay f64. Author source
-imports `inputs` and `clock` from `./wildshard-director`; never hand-write memory
-offsets. `behaviour/build.json` selects the row through its module's optional
-`director` path; `wildshard build` supplies the generated module while compiling
-the retained `behaviour/*.as` source. Module hashes come from the compiler's real
-bytes. The existing AS handler and host decide how outputs select actions; a
-stage row alone does not invent that handler. This small accessor proves the
-boolean input module compiles; a playable handler still needs the declared host
-exports/actions, not just an accessor.
-This accessor (`directorAbi.ts`) is still ABI v0, which the engine no longer
-runs since the WASM-HOST H13 cutover: a director that plays is an ABI v2 numeric
-module (`onTick` over `./sdk/as/wsNumeric`, built by `compileNumericScript` and
-declared in `sim/modules`, shard-format `docs/SCRIPT-ABI.md`).
-
-<!-- example: director-script -->
+A director is data; what plays it is an ABI v2 numeric module (`onTick` over
+`./sdk/as/wsNumeric`, built by `compileNumericScript` and declared in
+`sim/modules`, shard-format `docs/SCRIPT-ABI.md`). The sdk's ABI v0 accessor
+generator (`generateDirectorAbi`) went with ABI v0 (WASM-HOST H26).
 
 ### Movers: track, trigger, driver
 

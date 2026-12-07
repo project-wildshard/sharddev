@@ -2,14 +2,16 @@ import { expect,test } from 'vitest';
 import { DecisionHost,type DecisionScript,type DecisionHostOptions } from '@wildshard/engine/script/decision';
 import { OwnedSimBatchV2,type OwnedV2Frame } from '@wildshard/engine/script/ownedSimBatchV2';
 import { layoutV2 } from '@wildshard/format/scriptWireV2';
-import { compileScript } from './compileScript';
+// oxlint-disable-next-line import/no-nodejs-modules -- The frozen ABI 1 oracle is a test fixture file.
+import { readFileSync } from 'node:fs';
 import { compileSimV2 } from '../test/compileSimV2';
+/** WASM-HOST H26: the row's ABI 1 module as the deleted v1 compiler built it, frozen; an external v2 runner never calls it. */
+const legacyOracle = (): Promise<Uint8Array> => Promise.resolve(new Uint8Array(readFileSync(new URL('fixtures/legacy-oracle-v1.wasm', import.meta.url))));
 
 const layout = layoutV2(2048,1,new Map([[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[9,32],[10,32],[21,1],[22,1]]));
 let modules: Promise<readonly [Uint8Array,Uint8Array]> | undefined;
 function bytes(): Promise<readonly [Uint8Array,Uint8Array]> {
-  modules ??= Promise.all([compileScript(`export function ws_abi():i32{return 1;}export function ws_io():i32{return 16384;}
-export function ws_init(lo:i32,hi:i32):void{}export function ws_handle():i32{unreachable();return 0;}`,{ abi: 1 }),
+  modules ??= Promise.all([legacyOracle(),
     compileSimV2(`import * as ws from './sdk/as/wsV2';export function onBinding():void{
       if(ws.fieldPresent(0)&&ws.field(0)<0)unreachable();
       ws.setState(0,ws.state(0)+f64(ws.count(9)));

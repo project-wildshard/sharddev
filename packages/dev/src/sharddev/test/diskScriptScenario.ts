@@ -43,8 +43,9 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
   const file = index.files.find(value => value.kind === 'wasm' && value.path === row.module);
   if (file?.name === undefined) throw new Error('Scenario module requires an admitted logical blob name');
   const bytes = await product.file(file.name);
-  // WASM-HOST H13: a row ported to abi '2.0' ships an ABI v2 sim module; the host runs either (engine decision.ts)
-  admitScriptContract(bytes, row.abi === '2.0' ? decisionContract(row) : { abi: 1, pages: row.pages });
+  // WASM-HOST H26: every sim/scripts row is abi '2.0' and ships an ABI v2 sim module (ABI 1 was deleted at H13)
+  if (row.abi !== '2.0') throw new Error(`Scenario row ${row.id} declares abi '1.0': ABI 1 was deleted (WASM-HOST H13)`);
+  admitScriptContract(bytes, decisionContract(row));
   const binding = row.binding;
   const encounter = 'encounter' in binding ? shard.encounters.find(value => value.id === binding.encounter) : undefined;
   if ('encounter' in binding && encounter === undefined) throw new Error('Missing scenario encounter binding');

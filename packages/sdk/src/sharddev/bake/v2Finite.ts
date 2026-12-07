@@ -1,6 +1,6 @@
 /** WASM-HOST H1 build pass. This is not executable-module admission: H2 must
  * verify metering, entries, capabilities and the complete ABI before execution.
- * Kept separate from compileScript so v0/v1 bytes remain unchanged. */
+ * Kept separate from compileScriptV2 so the finite pass stays its own reviewed step. */
 import binaryen from 'binaryen';
 import { SCRIPT_ABI } from '@wildshard/format/scriptAbi';
 

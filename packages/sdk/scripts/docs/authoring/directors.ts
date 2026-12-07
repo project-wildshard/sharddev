@@ -1,5 +1,4 @@
 import { Director } from '@wildshard/sdk/director';
-import { generateDirectorAbi } from '@wildshard/sdk/directorAbi';
 import { Scene } from 'three';
 import { readScene } from '@wildshard/sdk/scene';
 
@@ -15,7 +14,7 @@ export function directorsExample() {
     ],
   });
   const scene = new Scene(); director.attachTo(scene);
-  return { row: director.toJSON(), assemblyScript: generateDirectorAbi(director.toJSON()), scene: readScene(scene) };
+  return { row: director.toJSON(), scene: readScene(scene) };
 }
 
 /** Observe the declared look clock's dusk interval without author-side ticks or arithmetic. */

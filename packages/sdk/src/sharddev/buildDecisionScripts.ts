@@ -9,8 +9,6 @@ import { parseActorMoves } from '@wildshard/format/actorMoves';
 import { CreaturesSchema } from '@wildshard/format/creatures';
 import { parseRows } from '@wildshard/format/rows';
 import * as v from 'valibot';
-import { compileScript } from './bake/compileScript';
-import { generateDecisionBindings } from './decisionScriptBindings';
 import { generateDecisionBindingsV2 } from './decisionScriptBindingsV2';
 import { compileScriptV2 } from './bake/compileScriptV2';
 import { decisionContract } from '@wildshard/format/decisionFrameV2';
@@ -50,15 +48,9 @@ export async function compileDecisionScripts(input: unknown, registries: Decisio
       for (const [path, source] of Object.entries(built.sources)) if (path.startsWith('sdk/')) generated.set(path, source);
       continue;
     }
-    const binding=generateDecisionBindings(row,registries,options),sources={...binding.sources,...captured.entry(row,binding.path)};
-    const bytes = await compileScript(binding.glue, { abi: 1, maximumPages: row.pages, sources, ...(options.compileMemo === undefined ? {} : { compileMemo: options.compileMemo }) });
-    admitScriptContract(bytes, { abi: 1, pages: row.pages });
-    const hash = hashAssetBytes(bytes), module = `blobs/wasm/${hash}.wasm`;
-    const text = authored.get(row.source);
-    if (text === undefined) throw new Error(`Missing decision source: ${row.source}`);
-    compiled.push({ ...row, module, sourceHash: hashImmutableBytes(new TextEncoder().encode(text)) });
-    if (!blobs.has(hash)) blobs.set(hash, nameBlob(`behaviour/${row.id}.wasm`, 'wasm', bytes, { critical: true, script: { abi: 1, pages: row.pages } }));
-    generated.set(binding.path, binding.bindings); generated.set(`${binding.path.slice(0, -3)}.glue.ts`, binding.glue);
+    // WASM-HOST H26: ABI 1 was deleted (H13); a '1.0' row is only a return projection's names-only descriptor
+    // (compileReturnProjectionV2), never a module this compiles
+    throw new Error(`Decision script ${row.id} declares abi '1.0': ABI 1 was deleted (WASM-HOST H13), so declare abi '2.0'`);
   }
   generated.set('sdk/as/ws.ts', WS_CORE);
   return { rows: compiled, blobs: [...blobs.values()], generated, lines, ceiling };

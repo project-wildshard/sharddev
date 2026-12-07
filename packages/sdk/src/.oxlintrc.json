@@ -8,5 +8,12 @@
     "test/fixtures/**",
     "test-results/**",
     "playwright-report/**"
+  ],
+  // SHARD-COMPAT ST19b: an alias keeps its export's old path, so its name, and re-exports the whole new module.
+  "overrides": [
+    {
+      "files": ["deprecated/**"],
+      "rules": { "unicorn/filename-case": "off", "oxc/no-barrel-file": "off" }
+    }
   ]
 }

@@ -6,18 +6,16 @@ import { dirname, resolve, sep } from 'node:path';
 import { Buffer } from 'node:buffer';
 import * as v from 'valibot';
 import { compileScript } from './bake/compileScript';
-import { generateDirectorAbi } from './directorAbi';
 import { hashImmutableBytes } from './immutable';
 import { readBoundedFile } from './sourceReader';
 
 const relativePath = v.pipe(v.string(), v.maxLength(512), v.check(path => path.split('/').every(part => /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/u.test(part)), 'project-relative path'));
 const jsonPath = v.pipe(relativePath, v.check(path => path.endsWith('.json'), 'JSON output path'));
 /** Author-only generation declarations for compiled modules consumed by a host-owned native plugin. No wire format changes. */
-export const BehaviourBuildSchema: v.StrictObjectSchema<{ readonly version: v.LiteralSchema<1, undefined>; readonly modules: v.SchemaWithPipe<readonly [v.ArraySchema<v.StrictObjectSchema<{ readonly source: v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "authored behaviour .as source">]>; readonly director: v.OptionalSchema<v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "JSON output path">]>, undefined>; readonly maximumPages: v.SchemaWithPipe<readonly [v.NumberSchema<undefined>, v.IntegerAction<number, undefined>, v.MinValueAction<number, 1, undefined>, v.MaxValueAction<number, 64, undefined>]>; readonly assets: v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>; readonly bindings: v.ArraySchema<v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "JSON output path">]>, undefined>; readonly embedded: v.ArraySchema<v.StrictObjectSchema<{ readonly file: v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "JSON output path">]>; readonly generated: v.OptionalSchema<v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 2048, undefined>]>, undefined>; readonly raw: v.OptionalSchema<v.BooleanSchema<undefined>, undefined>; }, undefined>, undefined>; }, undefined>, undefined>, v.MinLengthAction<{ source: string; director?: string | undefined; maximumPages: number; assets: string; bindings: string[]; embedded: { file: string; generated?: string | undefined; raw?: boolean | undefined; }[]; }[], 1, undefined>, v.MaxLengthAction<{ source: string; director?: string | undefined; maximumPages: number; assets: string; bindings: string[]; embedded: { file: string; generated?: string | undefined; raw?: boolean | undefined; }[]; }[], 64, undefined>]>; }, undefined> = v.strictObject({
+export const BehaviourBuildSchema: v.StrictObjectSchema<{ readonly version: v.LiteralSchema<1, undefined>; readonly modules: v.SchemaWithPipe<readonly [v.ArraySchema<v.StrictObjectSchema<{ readonly source: v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "authored behaviour .as source">]>; readonly maximumPages: v.SchemaWithPipe<readonly [v.NumberSchema<undefined>, v.IntegerAction<number, undefined>, v.MinValueAction<number, 1, undefined>, v.MaxValueAction<number, 64, undefined>]>; readonly assets: v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>; readonly bindings: v.ArraySchema<v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "JSON output path">]>, undefined>; readonly embedded: v.ArraySchema<v.StrictObjectSchema<{ readonly file: v.SchemaWithPipe<readonly [v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 512, undefined>, v.CheckAction<string, "project-relative path">]>, v.CheckAction<string, "JSON output path">]>; readonly generated: v.OptionalSchema<v.SchemaWithPipe<readonly [v.StringSchema<undefined>, v.MaxLengthAction<string, 2048, undefined>]>, undefined>; readonly raw: v.OptionalSchema<v.BooleanSchema<undefined>, undefined>; }, undefined>, undefined>; }, undefined>, undefined>, v.MinLengthAction<{ source: string; maximumPages: number; assets: string; bindings: string[]; embedded: { file: string; generated?: string | undefined; raw?: boolean | undefined; }[]; }[], 1, undefined>, v.MaxLengthAction<{ source: string; maximumPages: number; assets: string; bindings: string[]; embedded: { file: string; generated?: string | undefined; raw?: boolean | undefined; }[]; }[], 64, undefined>]>; }, undefined> = v.strictObject({
   version: v.literal(1),
   modules: v.pipe(v.array(v.strictObject({
     source: v.pipe(relativePath, v.check(path => path.startsWith('behaviour/') && path.endsWith('.as'), 'authored behaviour .as source')),
-    director: v.optional(jsonPath),
     maximumPages: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(64)),
     assets: relativePath,
     bindings: v.array(jsonPath),
@@ -25,7 +23,8 @@ export const BehaviourBuildSchema: v.StrictObjectSchema<{ readonly version: v.Li
   })), v.minLength(1), v.maxLength(64)),
 });
 
-/** Compile retained AssemblyScript author source with the pinned SDK compiler and name its immutable bytes by SHA256. */
+/** Compile retained AssemblyScript author source to an ABI v2 module with the pinned SDK compiler and name its immutable bytes
+ *  by SHA256. */
 export async function compileBehaviourModule(source: string, maximumPages = 1, sources: Readonly<Record<string, string>> = {}): Promise<{ bytes: Uint8Array; module: string }> {
   const bytes = await compileScript(source, { maximumPages, sources });
   return { bytes, module: hashImmutableBytes(bytes) };
@@ -57,10 +56,7 @@ export async function buildBehaviourProject(project: string, options: { check?: 
   const json = (data: unknown): Uint8Array => new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`);
   for (const row of rows.modules) {
     const source = new TextDecoder('utf-8', { fatal: true }).decode(readBoundedFile(confined(row.source), 1_000_000));
-    const sources: Readonly<Record<string, string>> = row.director === undefined ? {} : {
-      'wildshard-director.ts': generateDirectorAbi(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(readBoundedFile(confined(row.director), 1_000_000)))),
-    };
-    const compiled = await compileBehaviourModule(source, row.maximumPages, sources);
+    const compiled = await compileBehaviourModule(source, row.maximumPages);
     put(`${row.assets}/${compiled.module}`, compiled.bytes);
     for (const path of row.bindings) {
       const data = v.parse(v.record(v.string(), v.unknown()), JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(readBoundedFile(confined(path), 1_000_000))));

@@ -1,12 +1,14 @@
 import { expect,test,vi } from 'vitest';
 import * as v from 'valibot';
 import { DecisionHost,type DecisionScript,type DecisionSnapshot,type DecisionHostOptions,type DecisionExternalCommand } from '@wildshard/engine/script/decision';
-import { compileScript } from './compileScript';
+// oxlint-disable-next-line import/no-nodejs-modules -- The frozen ABI 1 oracle is a test fixture file.
+import { readFileSync } from 'node:fs';
+/** WASM-HOST H26: the row's ABI 1 module as the deleted v1 compiler built it, frozen; an external v2 runner never calls it. */
+const legacyOracle = (): Promise<Uint8Array> => Promise.resolve(new Uint8Array(readFileSync(new URL('fixtures/legacy-oracle-v1.wasm', import.meta.url))));
 
 let compiled: Promise<Uint8Array> | undefined;
 function bytes(): Promise<Uint8Array> {
-  compiled ??= compileScript(`export function ws_abi():i32{return 1;}export function ws_io():i32{return 16384;}
-export function ws_init(lo:i32,hi:i32):void{}export function ws_handle():i32{unreachable();return 0;}`,{ abi: 1 });return compiled;
+  compiled ??= legacyOracle();return compiled;
 }
 async function fixture(external = true,authority = true) {
   const script: DecisionScript = { id: 'original',module: 'oracle',side: 'sim',on: ['tick'],tick: 10,onFail: 'hold',stateVersion: 1,

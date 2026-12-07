@@ -86,7 +86,7 @@ Scripts: the decision and client script compilers, their AssemblyScript helpers 
 |---|---|---|
 | `@wildshard/sdk/as/groupBankV2` | scripts | `./src/sharddev/as/groupBankV2.ts` |
 | `@wildshard/sdk/as/groupStepV2` | scripts | `./src/sharddev/as/groupStepV2.ts` |
-| `@wildshard/sdk/as/prelude` | scripts | `./src/sharddev/as/prelude.ts` |
+| `@wildshard/sdk/as/prelude` | scripts | `./src/deprecated/as/prelude.ts` |
 | `@wildshard/sdk/as/ws` | scripts | `./src/sharddev/as/ws.ts` |
 | `@wildshard/sdk/as/wsV2` | scripts | `./src/sharddev/as/wsV2.ts` |
 | `@wildshard/sdk/buildBehaviour` | scripts | `./src/sharddev/buildBehaviour.ts` |
@@ -100,7 +100,7 @@ Scripts: the decision and client script compilers, their AssemblyScript helpers 
 | `@wildshard/sdk/decisionScripts` | scripts | `./src/sharddev/decisionScripts.ts` |
 | `@wildshard/sdk/decisionSource` | scripts | `./src/sharddev/decisionSource.ts` |
 | `@wildshard/sdk/decisionSourceCapture` | scripts | `./src/sharddev/decisionSourceCapture.ts` |
-| `@wildshard/sdk/directorAbi` | scripts | `./src/sharddev/directorAbi.ts` |
+| `@wildshard/sdk/directorAbi` | scripts | `./src/deprecated/directorAbi.ts` |
 | `@wildshard/sdk/numericScriptV2` | scripts | `./src/sharddev/numericScriptV2.ts` |
 | `@wildshard/sdk/returnProjectionV2` | scripts | `./src/sharddev/returnProjectionV2.ts` |
 
@@ -177,7 +177,7 @@ The bake kit: build-time geometry, texture, map and commons helpers; nothing her
 | `@wildshard/sdk/bake/worldLod` | bake kit | `./src/sharddev/bake/worldLod.ts` |
 | `@wildshard/sdk/bake/worldRows` | bake kit | `./src/sharddev/bake/worldRows.ts` |
 | `@wildshard/sdk/commons/courseProgram` | bake kit | `./src/commons/courseProgram.ts` |
-| `@wildshard/sdk/commons/practiceCourse` | bake kit | `./src/commons/practiceCourse.ts` |
+| `@wildshard/sdk/commons/practiceCourse` | bake kit | `./src/deprecated/commons/practiceCourse.ts` |
 | `@wildshard/sdk/commonsCosts` | bake kit | `./src/sharddev/commonsCosts.ts` |
 | `@wildshard/sdk/kit/bakedGeometry` | bake kit | `./src/sharddev/kit/bakedGeometry.ts` |
 | `@wildshard/sdk/kit/creatures` | bake kit | `./src/sharddev/kitCreatures.ts` |
@@ -506,4 +506,4 @@ Internal: exported for sharddev's own tools and tests; a shard project must not 
 | `@wildshard/sdk/sameBytes` | internal | `./src/sharddev/sameBytes.ts` |
 | `@wildshard/sdk/scripts/*` | internal | `./scripts/*` |
 | `@wildshard/sdk/sourceReader` | internal | `./src/sharddev/sourceReader.ts` |
-| `@wildshard/sdk/test/compileDualScriptV2` | internal | `./src/sharddev/test/compileDualScriptV2.ts` |
+| `@wildshard/sdk/test/compileDualScriptV2` | internal | `./src/deprecated/test/compileDualScriptV2.ts` |

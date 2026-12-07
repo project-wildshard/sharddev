@@ -21,7 +21,7 @@ beforeAll(async () => {
   const native = readCreatureStrikes([{ id: 'native.wave', shape: { kind: 'lane', length: 26, width: 6 },
     windup: 1.5, active: 0.6, recover: 1.4, cooldown: 3.5, range: 30, damage: 12, tags: ['native.wave'],
     units: 'world', weight: { kind: 'constant', value: 1 } }]);
-  const rows = [{ id: 'disk.main', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
+  const rows = [{ id: 'disk.main', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`,
     source: 'behaviour/main.as', binding: { shard: true }, on: ['start', 'timer'], onFail: 'reset', reads: [],
     commands: ['timer'], strikes: { heavy: 'native.wave' }, timers: ['beat'], stateVersion: 1,
     state: [{ name: 'count', type: 'i32', default: 0, min: 0, max: 10, scope: 'binding' }], params: {} }];
