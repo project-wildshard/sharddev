@@ -1,10 +1,11 @@
 {
-  "content": "4af8749189b43c4f217e9ca2e07ecc7d96dd194365aa46e391c997e35893adca",
-  "captured": "2026-12-07T13:44:25.186Z",
-  "base": "http://127.0.0.1:53466",
+  "content": "ba085caabc5abe4d3d4c1c0b708b1a7ace8fc81b4986f8d963020414d5cce3b3",
+  "captured": "2026-12-07T14:35:09.697Z",
+  "base": "http://127.0.0.1:55270",
   "card": {
-    "card/thumb.jpg": "f5ad790b053e91414c95235182bc4f8b4053b31d10c9672a8abd91fda46a10b9",
-    "card/portrait.jpg": "5c7a092324aac92ad66710c71e30c2934e04975d237add62fc91d7e5e6344039",
-    "card/landscape.jpg": "64b3de03a3f367cec7a1b21f3c8933f6d64f52efc5e20555ef0923566571a4aa"
-  }
+    "card/thumb.jpg": "09f6c2f913884e5d0bff30293a8602eb7014b0a5961162a9f74151e20649556f",
+    "card/portrait.jpg": "2a76cef96029fbd719827e76c3da7414d390291a44146951bff0175663eff8bd",
+    "card/landscape.jpg": "bd60014d3c5b1ebc4a4f1eea5b5dded936ece850b938bd8efa2843a62cbb91b4"
+  },
+  "look": "abc759ccba1d6a5ea7afb1c0a5b490e23495297a5d31075214d0c4fbca08b1e7"
 }
