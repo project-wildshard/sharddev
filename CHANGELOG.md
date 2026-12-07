@@ -23,6 +23,10 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.20 (2026-12-06)
+
+- Prepare no longer refuses a blob a row names by its plain name: same-bytes resizes those rows too.
+
 ## v0.9.19 (2026-12-06)
 
 - Return projections ship witness-free: the build's program names its v2 module and carries no ABI-1 bytes (WASM-HOST H13).
