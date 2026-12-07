@@ -131,10 +131,10 @@ bytes. The existing AS handler and host decide how outputs select actions; a
 stage row alone does not invent that handler. This small accessor proves the
 boolean input module compiles; a playable handler still needs the declared host
 exports/actions, not just an accessor.
-*Until H13:* this accessor and the director host's channels are ABI v0. At the
-WASM-HOST H13 cutover a director is an ABI v2 numeric module (`onTick` over
-`./sdk/as/wsNumeric`, built by `compileNumericScript` and declared in
-`sim/modules`, shard-format `docs/SCRIPT-ABI.md`).
+This accessor (`directorAbi.ts`) is still ABI v0, which the engine no longer
+runs since the WASM-HOST H13 cutover: a director that plays is an ABI v2 numeric
+module (`onTick` over `./sdk/as/wsNumeric`, built by `compileNumericScript` and
+declared in `sim/modules`, shard-format `docs/SCRIPT-ABI.md`).
 
 <!-- example: director-script -->
 
