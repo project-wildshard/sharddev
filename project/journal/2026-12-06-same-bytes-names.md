@@ -14,3 +14,16 @@
   by that name too, and every JSON text is checked, renamed or not.
 - Guard: `packages/sdk/test/same-bytes-names.test.ts` (fails without the
   fix).
+
+## 0.9.20 still refused in Nalati CI (opus-wasm-core, 2026-12-06)
+
+- Nalati main `f2068fe` on sdk 0.9.20 went red with the same card in
+  `cook-play.test.mjs`. In a real build the pass gets the declared rows
+  without names: the names are in the output's `namedFiles`. So the plain
+  name never went into the resize map, and the rows kept 19940 bytes
+  against a 16464-byte file.
+- Now the plain name comes from the declared row or the named output file.
+  A local Nalati build declares 16464, and `wildshard prepare` enters the
+  phone page (it refused before the fix).
+- Guard: the new `namedFiles` case in
+  `packages/sdk/test/same-bytes-names.test.ts` (fails without the fix).

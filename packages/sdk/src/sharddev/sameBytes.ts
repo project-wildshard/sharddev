@@ -254,6 +254,10 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   // 1. the binary blobs: each re-encode that keeps every declared cost
   const binary = new Map<string, string>(), newBytes = new Map<string, Uint8Array>(), costs = new Map<string, Costs>();
   const resized = new Map<string, { from: number; to: number }>();
+  // a blob's plain name: its declared row's, or its named output file's (a build declares its files without names and
+  // names them in `namedFiles`)
+  const plainNames = new Map<string, string>();
+  for (const row of [...shard.files ?? [], ...input.output.namedFiles ?? []]) if (row.name !== undefined && !HAS_HASH.test(row.name)) plainNames.set(row.hash, row.name);
   const shrunk = new Map<string, Shrink>(), measured = new Map<string, Costs>();
   const assets = new Map<string, Uint8Array>();
   for (const [reference, bytes] of input.assets) {
@@ -269,7 +273,8 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     if (actual === undefined || (image ? COST_KEYS.some(key => actual[key] > declaration[key]) : actual.triangles > declaration.triangles || actual.draws > declaration.draws)) { assets.set(reference, bytes); continue; }
     const hash = sha(out);
     binary.set(reference, hash); newBytes.set(hash, out); assets.set(hash, out); resized.set(hash, { from: bytes.length, to: out.length });
-    if (declaration.name !== undefined && !HAS_HASH.test(declaration.name)) resized.set(declaration.name, { from: bytes.length, to: out.length });
+    const plain = plainNames.get(reference);
+    if (plain !== undefined) resized.set(plain, { from: bytes.length, to: out.length });
     if (!image) costs.set(hash, actual);
     else {
       measured.set(hash, actual);
