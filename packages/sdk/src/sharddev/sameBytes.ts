@@ -32,6 +32,7 @@ export const SAME_BYTES_REVISION = 1;
 
 const sha = (bytes: Uint8Array | string): string => createHash('sha256').update(bytes).digest('hex');
 const HASH = /(?<![a-f0-9])[a-f0-9]{64}(?![a-f0-9])/gu;
+const HASH_ONLY = /^[a-f0-9]{64}$/u, HAS_HASH = /(?<![a-f0-9])[a-f0-9]{64}(?![a-f0-9])/u;
 const isJpeg = (bytes: Uint8Array): boolean => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 const isPng = (bytes: Uint8Array): boolean => bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
 const isGlb = (bytes: Uint8Array): boolean => bytes.length >= 20 && bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46;
@@ -124,7 +125,7 @@ function closure(roots: readonly string[], declarations: ReadonlyMap<string, { r
   return seen;
 }
 type Costs = Readonly<Record<(typeof COST_KEYS)[number], number>>;
-interface Declaration { readonly hash: string; readonly kind: string; readonly compressed?: number; readonly decoded: number; readonly gpu: number; readonly triangles: number; readonly draws: number; readonly dependencies?: readonly string[] }
+interface Declaration { readonly hash: string; readonly kind: string; readonly compressed?: number; readonly decoded: number; readonly gpu: number; readonly triangles: number; readonly draws: number; readonly dependencies?: readonly string[]; readonly name?: string }
 /** What a re-encoded image takes off its declared row: its old declared bytes less its new ones. */
 type Shrink = Readonly<Record<'decoded' | 'gpu' | 'compressed', number>>;
 const SHRINK_KEYS = ['decoded', 'gpu', 'compressed'] as const;
@@ -188,14 +189,16 @@ function shrinkRows<Shard>(shard: Shard, shrunk: ReadonlyMap<string, Shrink>, de
 /** meta QA 12-01 row 2 (t24's zone reviews): a JSON row that names a re-encoded blob by file and declares its `bytes` (a
  *  painted look's atlas: `{ file: 'models/painted/atlas-<hash>.png', bytes }`) kept the old size, so the page refused the
  *  new bytes ("Binary source byte count differs") and Nalati never loaded. Each such `bytes`, still the old size, takes the
- *  new one. `resized` maps a re-encoded blob's new name to its old and new sizes. */
+ *  new one. `resized` maps a re-encoded blob's new name to its old and new sizes, and a blob declared under a plain name
+ *  (Nalati's `models/painted/horse-wild.far.glb`, no hash in it) by that name too: no rename reaches such a row, and on
+ *  sdk 0.9.19 its old size failed Nalati's prepare (2026-12-06). */
 function resizeRows(value: unknown, resized: ReadonlyMap<string, { readonly from: number; readonly to: number }>): boolean {
   if (Array.isArray(value)) { let changed = false; for (const item of value) changed = resizeRows(item, resized) || changed; return changed; }
   if (!isRecord(value)) return false;
   let changed = false;
   if (typeof value['bytes'] === 'number') for (const field of Object.values(value)) {
     if (typeof field !== 'string') continue;
-    const size = [...field.matchAll(HASH)].map(([word]) => resized.get(word)).find(entry => entry !== undefined);
+    const size = resized.get(field) ?? [...field.matchAll(HASH)].map(([word]) => resized.get(word)).find(entry => entry !== undefined);
     if (size !== undefined && value['bytes'] === size.from) { value['bytes'] = size.to; changed = true; break; }
   }
   for (const item of Object.values(value)) changed = resizeRows(item, resized) || changed;
@@ -203,7 +206,7 @@ function resizeRows(value: unknown, resized: ReadonlyMap<string, { readonly from
 }
 /** A renamed JSON text whose rows declare a re-encoded blob's old size, with each such size the new one. */
 function resizeText(text: string, resized: ReadonlyMap<string, { readonly from: number; readonly to: number }>): string {
-  if (resized.size === 0 || ![...text.matchAll(HASH)].some(([word]) => resized.has(word))) return text;
+  if (resized.size === 0 || (![...text.matchAll(HASH)].some(([word]) => resized.has(word)) && ![...resized.keys()].some(name => !HASH_ONLY.test(name) && text.includes(JSON.stringify(name))))) return text;
   const value: unknown = JSON.parse(text);
   return resizeRows(value, resized) ? JSON.stringify(value) : text;
 }
@@ -266,6 +269,7 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
     if (actual === undefined || (image ? COST_KEYS.some(key => actual[key] > declaration[key]) : actual.triangles > declaration.triangles || actual.draws > declaration.draws)) { assets.set(reference, bytes); continue; }
     const hash = sha(out);
     binary.set(reference, hash); newBytes.set(hash, out); assets.set(hash, out); resized.set(hash, { from: bytes.length, to: out.length });
+    if (declaration.name !== undefined && !HAS_HASH.test(declaration.name)) resized.set(declaration.name, { from: bytes.length, to: out.length });
     if (!image) costs.set(hash, actual);
     else {
       measured.set(hash, actual);
@@ -295,7 +299,8 @@ export async function sameBytesProduct<Shard, Output extends SameBytesOutput>(in
   const serverJson = (input.output.server ?? []).map(blob => ({ blob, text: jsonText(blob.bytes) }));
   let names = new Map(binary);
   const renameText = (text: string, map: ReadonlyMap<string, string>): string => text.replaceAll(HASH, word => map.get(word) ?? word);
-  const renameJson = (text: string, map: ReadonlyMap<string, string>): string => { const out = renameText(text, map); return out === text ? text : resizeText(out, resized); };
+  // a row naming a re-encoded blob by its plain name takes no rename, so every JSON text is resized, renamed or not
+  const renameJson = (text: string, map: ReadonlyMap<string, string>): string => resizeText(renameText(text, map), resized);
   for (let round = 0; ; round++) {
     const next = new Map(binary);
     for (const { reference, text } of jsonAssets) { const out = renameJson(text, names); if (out !== text) next.set(reference, sha(new TextEncoder().encode(out))); }
