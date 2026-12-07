@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.22 (2026-12-07)
+
+- compileScript builds ABI v2 only; an abi option or an abi '1.0' decision row refuses (WASM-HOST H26).
+- The v2 meter charges each block its path cost, so v2 module bytes change; admission is unchanged.
+- as/prelude, directorAbi, test/compileDualScriptV2 and commons/practiceCourse are aliases for one release.
+
 ## v0.9.21 (2026-12-07)
 
 - Runs on engine 0.1.125: a saved quest clock from an older script restarts instead of refusing the save.
