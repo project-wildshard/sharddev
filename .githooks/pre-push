@@ -21,6 +21,9 @@ if [ -f "$top/src/scripts/format-api-gate.mjs" ]; then (cd "$top" && printf '%s\
 # FORMAT-PRUNE FP58: shard-format's one-way ceiling (sdk.retired-vocabulary, 0) reads sharddev main, CHANGELOG included.
 # Escape hatch: ALLOW_RETIRED_WORDS=1.
 if [ -f "$top/src/scripts/retired-vocabulary.mjs" ]; then (cd "$top" && printf '%s\n' "$refs" | node src/scripts/retired-vocabulary.mjs refs); fi
+# A main push that changes the Mossgate template ships it: a version bump, a new hero capture and its look
+# (mossgate-slot reds 12-07). Escape hatch: ALLOW_MOSSGATE_UNSHIPPED=1.
+if [ -f "$top/src/scripts/mossgate-template-gate.mjs" ]; then (cd "$top" && printf '%s\n' "$refs" | node src/scripts/mossgate-template-gate.mjs refs); fi
 export WS_PUSH_REFS="$refs"
 export WS_PUSH_DESTINATION="$2"
 exec node "$hooks/run-checks.mjs" push

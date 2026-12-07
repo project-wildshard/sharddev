@@ -196,7 +196,7 @@ jobs:
       - run: pnpm check:agents
       - run: node --check src/scripts/.kit/chromium-keychain-check.mjs
       - name: Repo gate tests
-        run: node --test --test-concurrency=2 src/test/format-api-gate.test.mjs src/test/disk-land.test.mjs src/test/grid-pointer.test.mjs src/test/sdk-exports.test.mjs src/test/main-watch.test.mjs src/test/own-peers.test.mjs src/test/package-engines.test.mjs src/test/retired-vocabulary.test.mjs src/test/full-suite-guard.test.mjs
+        run: node --test --test-concurrency=2 src/test/format-api-gate.test.mjs src/test/mossgate-template-gate.test.mjs src/test/disk-land.test.mjs src/test/grid-pointer.test.mjs src/test/sdk-exports.test.mjs src/test/main-watch.test.mjs src/test/own-peers.test.mjs src/test/package-engines.test.mjs src/test/retired-vocabulary.test.mjs src/test/full-suite-guard.test.mjs
       - run: node src/scripts/retired-vocabulary.mjs
       - run: node src/scripts/sdk-exports.mjs check
       - run: pnpm exec vitest run --config test/ci/generation-cache.vitest.mjs
