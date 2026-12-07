@@ -17,3 +17,10 @@ The 0.9.19 pins: every package moves to shard-format 0.87.1 and engine
 0.1.124, the first engine that admits a witness-free return program.
 Format 0.87 admits project return rows on the view side (H13 view
 rows), so the inventory test now refuses an unknown side instead.
+
+## sdk 0.9.21 pins engine 0.1.125
+
+- Engine 0.1.125 restarts a quest clock saved by an older script (W17),
+  which Pine's old saves need. sdk 0.9.21 pins it, on top of the
+  named-files resize (7bab3ec0) and the Brasscap seed on ABI v2
+  (1b19113b). Mossgate's hero content moves with its 0.1.26 bump.
