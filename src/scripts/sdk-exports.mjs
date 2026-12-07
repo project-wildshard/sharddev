@@ -108,11 +108,27 @@ export function gate(locked, current, usage, now) {
   return errors;
 }
 
-/** ST19b: aliases deleted in the same SDK version that made them. @param {Record<string,{to:string,since:string}>} deprecated
- * @param {readonly string[]} current @param {string} version @returns {string[]} */
+/** `[major, minor]` of an SDK version such as `0.9.22` or `0.10.0-rc.1`. @param {string} version @returns {[number, number]} */
+function minorOf(version) {
+  const match = /^(\d+)\.(\d+)\./u.exec(version);
+  if (match === null) throw new Error(`bad SDK version ${version}`);
+  return [Number(match[1]), Number(match[2])];
+}
+
+/** ST19b: aliases deleted in the same SDK version that made them, and aliases kept past their expiry: an alias made in
+ * `0.9.x` goes by `0.10.0` (WASM-HOST H26), so any row still in deprecated-exports.json at or past the next minor fails.
+ * @param {Record<string,{to:string,since:string}>} deprecated @param {readonly string[]} current @param {string} version
+ * @returns {string[]} */
 export function aliasErrors(deprecated, current, version) {
-  return Object.entries(deprecated).filter(([old, row]) => !current.includes(old) && row.since === version)
-    .map(([old, row]) => `${old} became an alias of ${row.to} in ${version}; it ships for one release before it can go`);
+  return Object.entries(deprecated).flatMap(([old, row]) => {
+    if (!current.includes(old) && row.since === version) return [`${old} became an alias of ${row.to} in ${version}; it ships for one release before it can go`];
+    const [major, minor] = minorOf(version), [sinceMajor, sinceMinor] = minorOf(row.since), expiry = `${sinceMajor}.${sinceMinor + 1}.0`;
+    if (major > sinceMajor || (major === sinceMajor && minor > sinceMinor)) {
+      return [`${old} has been an alias of ${row.to} since ${row.since} and expired at ${expiry}; at ${version} delete its export, `
+        + `its src/deprecated shim and its ${DEPRECATED} row, and rewrite its imports in codemods/${major}.${minor}.0.mjs`];
+    }
+    return [];
+  });
 }
 
 /** ST19b: keep `old` as a warning alias of `next` (both SDK export keys, `./name`). @param {string} root @param {string} old @param {string} next */

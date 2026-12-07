@@ -71,3 +71,16 @@ test('ST19b: a seeded rename keeps the old export as a warning alias for one rel
   assert.match(aliasErrors(rows, ['@wildshard/sdk/rng'], '0.4.27').join(''), /ships for one release/u);
   assert.deepEqual(aliasErrors(rows, ['@wildshard/sdk/rng'], '0.4.28'), []);
 });
+
+test('an alias still listed at or past the next minor after its release fails check (WASM-HOST H26)', () => {
+  const rows = { '@wildshard/sdk/directorAbi': { to: '@wildshard/sdk/compileScript', since: '0.9.22' } };
+  const current = ['@wildshard/sdk/directorAbi', '@wildshard/sdk/compileScript'];
+  for (const version of ['0.9.22', '0.9.23', '0.9.99']) assert.deepEqual(aliasErrors(rows, current, version), [], version);
+  for (const version of ['0.10.0', '0.10.0-rc.1', '0.11.2', '1.0.0']) {
+    const [error] = aliasErrors(rows, current, version);
+    assert.match(error ?? '', /^@wildshard\/sdk\/directorAbi has been an alias .* expired at 0\.10\.0/u, version);
+    assert.match(error ?? '', /codemods\/\d+\.\d+\.0\.mjs/u, version);
+  }
+  // A deleted export whose row stayed behind fails too: the row goes with the shim.
+  assert.equal(aliasErrors(rows, ['@wildshard/sdk/compileScript'], '0.10.0').length, 1);
+});
