@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.19 (2026-12-06)
+
+- Return projections ship witness-free: the build's program names its v2 module and carries no ABI-1 bytes (WASM-HOST H13).
+- Pins shard-format 0.87.1 and engine 0.1.124, the first engine that admits a witness-free return program.
+- The v0 mover kernels are retired; movers compile only on the ABI v2 host.
+- Ink-cel-valley's behaviour scripts compile on ABI v2, and the guide shows behaviour scripts written for v2.
+
 ## v0.9.18 (2026-12-06)
 
 - A return projection that uses no new option compiles to the same bytes as in 0.9.16 again, so pinned modules hold.
