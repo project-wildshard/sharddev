@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.9.21 (2026-12-07)
+
+- Runs on engine 0.1.125: a saved quest clock from an older script restarts instead of refusing the save.
+- Prepare resizes every row that names a re-encoded blob by its plain name, read from the output's named files.
+
 ## v0.9.20 (2026-12-06)
 
 - Prepare no longer refuses a blob a row names by its plain name: same-bytes resizes those rows too.
