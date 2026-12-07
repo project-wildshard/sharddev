@@ -1,8 +1,8 @@
 {
-  "about": "The hand-written seed `wildshard new` copies (meta FORMAT-PRUNE FP61). shard-format 0.78.0's corpus/legacy/brasscap-mesa-ss3 (the SS4 export of shard-brasscap's SS3 commit, format 0.1), carried to the current format by shard-format 0.79.2's migrateShardfile (its build receipt validation.json copied as it was); format 0.79.0 deleted the legacy copy and its current export omits GLBs over 1 MB. Do not edit it by hand: migrate it again when the format moves.",
+  "about": "The hand-written seed `wildshard new` copies (meta FORMAT-PRUNE FP61). shard-format 0.78.0's corpus/legacy/brasscap-mesa-ss3 (the SS4 export of shard-brasscap's SS3 commit, format 0.1), carried to the current format by shard-format 0.79.2's migrateShardfile (its build receipt validation.json copied as it was); format 0.79.0 deleted the legacy copy and its current export omits GLBs over 1 MB. Do not edit it by hand: migrate it again when the format moves. WASM-HOST H13 (2026-12-06): its three script modules were rebuilt on ABI v2 by this sdk's own compilers, so no ABI 0 or ABI 1 module or witness ships: the gate (sim/sim) and the sand ring (sim/client-scripts) as numeric scripts declared in sim/modules (the sand ring from shard-brasscap cddc678's sources/sand.as, byte-identical to Brasscap's own build; the gate from 3475153's sources/gate.as on the numeric frame), and the Dust Wyrm's decision as an abi '2.0' row from 3475153's behaviour/wyrm.as (sourceHash unchanged); the budgets grew by the new modules' bytes and format's pack settled the rest. test/seed-abi.test.ts keeps it so.",
   "repo": "https://github.com/project-wildshard/shard-brasscap",
   "commit": "34751535e1c70f107b2352d911ac900cc08feb55",
   "from": "@wildshard/shard-format@0.78.0 corpus/legacy/brasscap-mesa-ss3",
   "migratedBy": "@wildshard/shard-format@0.79.2",
-  "files": 200
+  "files": 201
 }
