@@ -57,6 +57,7 @@ import { projectDecisionOptions } from '@wildshard/sdk/projectDecisions';
 import { projectDecisionBudget } from '@wildshard/sdk/internal/projectPolicy';
 import { nameBlob } from '@wildshard/sdk/blobs';
 import { withStartPosts } from '@wildshard/sdk/places';
+import type { EmittedSections } from '@wildshard/sdk/sections';
 import { lowerMaterialGraphs } from '@wildshard/sdk/internal/materialGraphFiles';
 import { parseDiscoveryValues, type DiscoveryValues } from '@wildshard/format/discoveryValues';
 import { diagnosticNow } from '@wildshard/sdk/internal/diagnosticClock';
@@ -65,6 +66,13 @@ import { expandCreatureHitVolumes } from '@wildshard/sdk/internal/creatureHitVol
 import { expandHarvestSource } from '@wildshard/sdk/internal/harvestSource';
 import { requireJournalImages } from '@wildshard/sdk/internal/journalIconSource';
 import { expandCombatSource } from '@wildshard/sdk/internal/combatSource';
+/** HOST-AUDIT HA29: whether every build writes the start post (on with the engine pin that reads `world/waypoints`). */
+const START_POSTS = false;
+/** The build's output with the start posts added to its platform sections. */
+function withStartPostsOutput<Output extends { readonly platform?: EmittedSections }>(output: Output, shard: Shardfile): Output {
+  const platform = withStartPosts(output.platform, shard);
+  return platform === undefined ? output : { ...output, platform };
+}
 
 /** Stable JSON encoding: sorted object keys, no timestamps or host paths. */
 export function canonicalJson(value: unknown): string { return encodeCanonicalJson(value); }
@@ -311,8 +319,9 @@ export async function buildProject(project: string, output?: string, options: { 
   // far proxy (`<source>/static/assets/baked/<slug>/far.*`, A7; byte for byte), so the engine needs no baked folder of its own
   const placed = options.placeholders === true ? await projectPlaceholders(expanded, assets) : withRepoFar(expanded, assets, shardStaticRoot(project));
   const shard = withEdgeObservations(validateProject(placed, assets, project, outputScriptAdmissionRows(loaded.output.platform), sections));
-  // HOST-AUDIT HA29: the start post (and the encounters' respawn posts) from the spawn, unless the shard writes its own
-  const platform = withStartPosts(loaded.output.platform, shard), product = platform === undefined ? loaded.output : { ...loaded.output, platform };
+  // HOST-AUDIT HA29: the start post (and the encounters' respawn posts) from the spawn, unless the shard writes its own.
+  // Off until the sdk pins an engine whose format knows `world/waypoints` (0.1.130): 0.1.129's prove refuses the section.
+  const product = START_POSTS ? withStartPostsOutput(loaded.output, shard) : loaded.output;
   phase('asset-admission');
   // The decision rows travel with the moves they bind, so a headless admission resolves the same registries as the build.
   await options.admit?.(shard, assets, projectPerformancePolicy(project, shard), outputPlatformPayloads(loaded.output.platform));

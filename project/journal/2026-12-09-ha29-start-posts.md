@@ -15,3 +15,12 @@ says `world/spawn` cannot be deprecated "until the SDK writes the start post ins
 
 So every shard that rebuilds on this sdk carries posts with no code change of its own; a shard with checkpoints or
 travel posts writes the whole section itself (start included), and the build leaves it alone.
+
+## Off again until engine 0.1.130 (same morning)
+
+Main's `cooked-templates-contract` went red on the next push: a template with a proof tape is proved in engine 0.1.129's
+headless, and that engine's bundled format (0.87.1) refuses any section it does not know: "Unknown platform section
+schema: unknown platform section world/waypoints". So the build-level start post waits for the sdk release that pins
+engine 0.1.130 (which reads posts). The writer, its test and the scene's own `world.waypoint` stay: a scene section is
+written only when an author asks for posts, and such an author needs 0.1.130 anyway. `START_POSTS` in the build turns
+it back on with that pin.
