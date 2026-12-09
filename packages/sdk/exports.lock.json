@@ -458,6 +458,7 @@
   "@wildshard/sdk/package.json",
   "@wildshard/sdk/phasedBoss",
   "@wildshard/sdk/physics",
+  "@wildshard/sdk/places",
   "@wildshard/sdk/platformSections",
   "@wildshard/sdk/plumbing",
   "@wildshard/sdk/productOutput",
