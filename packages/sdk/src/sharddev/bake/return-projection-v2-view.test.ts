@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import {ReturnProgram} from '@wildshard/engine/game/population/returnProgram';
 import {Scope} from '@wildshard/engine/app/scope';
 import {compileReturnProjectionV2} from '../returnProjectionV2';
-import {lendCandidate} from '../../../test/fixtures/returnWitness';
+import {lendCandidate} from '../../../test/fixtures/returnCandidate';
 
 // WASM-HOST H13: a view return row (Pine's ambient rules, which only page.life runs) compiles to a v2 projection like a
 // sim one. The format admits it as a `view` project row, which the server never installs. Engine 0.1.129 runs no ABI 1

@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import {ReturnProgram} from '@wildshard/engine/game/population/returnProgram';
 import {Scope} from '@wildshard/engine/app/scope';
 import {compileReturnProjectionV2} from '../returnProjectionV2';
-import {lendCandidate} from '../../../test/fixtures/returnWitness';
+import {lendCandidate} from '../../../test/fixtures/returnCandidate';
 
 // WASM-HOST H13: a return row's params (Nalati's kokpar round: its home, goals and table sizes) are constants of its
 // declaration. The v2 candidate carries them as literals. Engine 0.1.129 runs no ABI 1 witness any more (H26), so the
