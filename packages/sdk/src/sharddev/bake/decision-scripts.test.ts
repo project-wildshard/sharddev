@@ -9,14 +9,14 @@ import { emitPlatformSections } from '@wildshard/sdk/platformSections';
 const modulePath = `blobs/wasm/${'a'.repeat(64)}.wasm`;
 const slot = { name: 'phase', type: 'i32', default: 0, min: 0, max: 2, scope: 'binding' };
 const raw = {
-  id: 'test.boss', abi: '1.0', side: 'sim', module: modulePath, source: 'behaviour/boss.as',
+  id: 'test.boss', abi: '2.0', side: 'sim', module: modulePath, source: 'behaviour/boss.as',
   binding: { encounter: 'test.encounter' }, onFail: 'reset', on: ['start', 'timer', 'move.done'], tick: null,
   actors: { boss: 'test.boss' }, moves: { takeoff: 'test.boss.takeoff' }, timers: ['rest'],
   stateVersion: 1, state: [slot], params: { firstRest: 2 }, reads: ['nearestPlayer', 'random', 'playersWithin'], commands: ['move', 'timer'],
 };
 function script() { const value = parseDecisionScripts([raw])[0]; if (value === undefined) throw new Error('Missing parsed fixture'); return value; }
 function references(): DecisionScriptReferences {
-  return { modules: new Map([[modulePath, { abi: 1, pages: 1 }]]),
+  return { modules: new Map([[modulePath, { abi: 2, pages: 1 }]]),
     ids: { actors: new Set(['test.boss']), moves: new Set(['test.boss.takeoff']) },
     bindings: { encounters: new Set(['test.encounter']), quests: new Set(), zones: new Set() }, migrations: [] };
 }
@@ -72,7 +72,7 @@ it('requires admitted module pages and every matching external registry', () => 
   const rows = [script()], known = references();
   expect(decisionScriptRules(rows, { ...known, modules: new Map() })).toContain('script module has matching admitted ABI and fixed pages');
   expect(decisionScriptRules(rows, { ...known, modules: new Map([[modulePath, { abi: 0, pages: 1 }]]) })).toContain('script module has matching admitted ABI and fixed pages');
-  expect(decisionScriptRules(rows, { ...known, modules: new Map([[modulePath, { abi: 1, pages: 2 }]]) })).toContain('script module has matching admitted ABI and fixed pages');
+  expect(decisionScriptRules(rows, { ...known, modules: new Map([[modulePath, { abi: 2, pages: 2 }]]) })).toContain('script module has matching admitted ABI and fixed pages');
   expect(decisionScriptRules(rows, { ...known, ids: {} })).toEqual(expect.arrayContaining(['script actors reference resolves in its platform section', 'script moves reference resolves in its platform section']));
   expect(decisionScriptRules(rows, { ...known, bindings: { ...known.bindings, encounters: new Set() } })).toContain('script binding resolves in its platform section');
 });

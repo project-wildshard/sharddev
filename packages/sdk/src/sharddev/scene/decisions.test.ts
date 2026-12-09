@@ -10,7 +10,7 @@ import type { ProjectGenerationContext } from '../projectGeneration';
 import { defineShard } from './shard';
 
 const ROW = {
-  id: 'den.boss.decision', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/boss.as',
+  id: 'den.boss.decision', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/boss.as',
   binding: { encounter: 'den.boss' }, pages: 1, onFail: 'reset', on: ['start', 'stop'], tick: null, reads: [], commands: ['stop'],
   actors: { boss: 'boss' }, moves: {}, strikes: {}, cues: {}, fields: {}, flags: {}, zones: {}, spots: {}, targets: {}, spawns: {},
   signals: {}, facts: {}, rewards: {}, channels: {}, impulses: {}, weather: {}, timers: [], stateVersion: 1, state: [], params: {},

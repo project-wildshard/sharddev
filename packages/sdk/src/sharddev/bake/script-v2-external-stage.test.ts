@@ -55,12 +55,6 @@ test('external malformed suffix and missing authority refuse without native pref
   }
   const absent = await fixture(true,false);for (let tick = 1; tick <= 6; tick++) absent.host.stepExternal(tick);
   expect(() => absent.host.prepareRestore(stage(absent.host.snapshot(),ordered))).toThrow('authority');
-  const legacy = await fixture(false);expect(() => legacy.host.prepareRestore(stage({ ...legacy.host.snapshot(),tick: 6 },ordered))).toThrow('authority');
-});
-
-test('default v1 save bytes do not acquire the external command key', async () => {
-  const f = await fixture(false), before = JSON.stringify(f.host.snapshot());
-  f.host.restore(v.parse(savedWire,JSON.parse(before)));expect(JSON.stringify(f.host.snapshot())).toBe(before);expect(before).not.toContain('external');
 });
 
 

@@ -57,9 +57,7 @@ test('prepared publication refuses a later input mutation instead of discarding 
   const accept = f.host.prepareRestore(candidate(f.host.snapshot()));f.host.enqueue(1,[1,0,0,0,0,0]);
   const before = f.host.snapshot();expect(accept).toThrow('stale');expect(f.host.snapshot()).toEqual(before);expect(f.commits).toEqual([]);
 });
-test('v1 quiet restore retains byte-identical keys and refuses mixed execution authorities', async () => {
-  const legacy = await fixture(false), original = legacy.host.snapshot(), saved = JSON.stringify(original);
-  legacy.host.restore(structuredClone(original));expect(JSON.stringify(legacy.host.snapshot())).toBe(saved);
-  expect(() => legacy.host.stepExternal(1)).toThrow('external');
+// Engine 0.1.129 runs no ABI 1 decision (H26), so a native (non-external) host of this oracle is gone; mixing stays refused.
+test('an external host refuses a native step', async () => {
   const next = await fixture();expect(() => next.host.step(1)).toThrow('external');
 });

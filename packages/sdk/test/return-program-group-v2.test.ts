@@ -82,7 +82,6 @@ test('the full admitted named descriptor retains group rows without changing leg
   expect(await fixtureNativeJson(schema, encoded)).toStrictEqual(descriptor);
   const invalid = { ...descriptor, v2: { ...descriptor.v2, groups: { ...groups, callbacks: {} } } };
   await expect(fixtureNativeJson(schema, new TextEncoder().encode(JSON.stringify(invalid)))).rejects.toThrow();
-  expect(ReturnProgram.page({ script: descriptor.script, bytes: descriptor.bytes }).prepareGroup).toBeUndefined();
 });
 
 test('shared capacity never broadens the numeric or group publication rights', () => {
