@@ -210,6 +210,9 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
     fix: 'Run each behaviour script only on the side its declaration allows, then build again.' },
   { id: 'shardfile-targets', anchor: 'shardfile-targets', steps: 'any', codes: ['world-targets'],
     fix: 'Declare the item or quest the message names, or take it out of the world targets.' },
+  // HOST-AUDIT HA14 (format 0.95.0): an item's held file or a hit's timed effect must be declared.
+  { id: 'shardfile-items', anchor: 'shardfile-items', steps: 'any', codes: ['item-templates'],
+    fix: 'Carry the held file the item names in the build (withHostRows held/files), or declare the timed effect its hit names.' },
   { id: 'shardfile-stream', anchor: 'shardfile-stream', steps: 'any', codes: ['stream-cap', 'stream-miss', 'stream-changed'],
     fix: 'Shrink the file or pack the message names under the streaming cap; if the file changed mid-read, upload again.' },
   { id: 'shardfile-refused', anchor: 'shardfile-refused', steps: ['shardfile', 'pack'],

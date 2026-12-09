@@ -1535,6 +1535,11 @@ invalid. Fix the declaration or move the script, then build again. Codes `script
 
 The world targets name an item or quest the shard does not declare. Declare it, or take it out. Code `world-targets`.
 
+#### shardfile-items
+
+An item names a held file the build does not carry, or a hit effect names a timed effect the shard does not declare.
+Carry the file under the name the item uses, or declare the effect. Code `item-templates`.
+
 #### shardfile-stream
 
 Upload's streaming check refused: a file, pack or the placed assets are over the streaming cap, or the stored file
