@@ -5,7 +5,7 @@
  * `binary` is the exact selected module for file producers; `witness` retains the original ABI1 bytes for binary sidecars.
  * WASM-HOST H13: a `view` row (a page-only programme, Pine's ambient rules) projects as a `sim` one does; the format admits
  * it as a `view` project row, which the server never installs. */
-import { parseDecisionScripts,scriptV1Identifier } from '@wildshard/format/decisionScripts';
+import { parseDecisionScripts,scriptIdentifier } from '@wildshard/format/decisionScripts';
 import { parseReturnProjectionV2,returnProjectionV2Layout,type ReturnProjectionV2Batch,type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';
 import type { GroupStepRowsV2 } from '@wildshard/format/scriptGroupStepV2';
 import { captureDecisionSources,type DecisionBuildOptions } from './decisionSourceCapture';
@@ -69,7 +69,7 @@ export async function compileReturnProjectionV2(input:unknown,_registries:Decisi
   const projectionNames=(kind:'fields'|'signals'|'channels'):string[]=>{
     const base=Object.values(row[kind]).sort(),extra=[...(additional?.[kind]??[])];
     if(extra.some((name,index)=>name<=(base.at(-1)??'')||index>0&&(extra[index-1]??'')>=name)
-      ||new Set([...Object.keys(row[kind]),...extra].map(scriptV1Identifier)).size!==Object.keys(row[kind]).length+extra.length)throw new Error('Invalid additional projection names');
+      ||new Set([...Object.keys(row[kind]),...extra].map(scriptIdentifier)).size!==Object.keys(row[kind]).length+extra.length)throw new Error('Invalid additional projection names');
     return [...base,...extra];
   };
   const fields=projectionNames('fields'),signals=projectionNames('signals'),channels=projectionNames('channels');
@@ -81,13 +81,13 @@ export async function compileReturnProjectionV2(input:unknown,_registries:Decisi
   const groups=options.groups,layout=returnProjectionV2Layout(fields.length,pages,options.outputCapacity,groups?.rows,queries,batch),path=decisionBindingsPath(row);
   const lines=["import * as core from '../../sdk/as/wsV2';"];
   for(const [kind,namespace,names]of [['fields','Field',fields],['signals','Signal',signals],['channels','Channel',channels]] as const){
-    lines.push(`export namespace ${namespace}{`,...[...Object.entries(row[kind]),...(additional?.[kind]??[]).map(name=>[name,name])].map(([alias='',name=''])=>`export const ${scriptV1Identifier(alias)}:i32=${names.indexOf(name)+1};`),'}');
+    lines.push(`export namespace ${namespace}{`,...[...Object.entries(row[kind]),...(additional?.[kind]??[]).map(name=>[name,name])].map(([alias='',name=''])=>`export const ${scriptIdentifier(alias)}:i32=${names.indexOf(name)+1};`),'}');
   }
   // A row's params are constants of its declaration (the v1 host passes them as parameters); the candidate carries them
   // as literals, so the project frame needs no parameter bank beyond the signal.
   const params=Object.entries(row.params).sort(([a],[b])=>a<b?-1:a>b?1:0);
   if(params.some(([,value])=>!Number.isFinite(value)))throw new Error('Invalid projection parameter');
-  if(params.length>0)lines.push('export class Params{',...params.map(([name,value])=>`  @inline static get ${scriptV1Identifier(name)}():f64{return ${Object.is(value,-0)?'-0.0':String(value)};}`),'}');
+  if(params.length>0)lines.push('export class Params{',...params.map(([name,value])=>`  @inline static get ${scriptIdentifier(name)}():f64{return ${Object.is(value,-0)?'-0.0':String(value)};}`),'}');
   const capture=options.capture;
   const capturedIds=(kind:'fields'|'channels'):number[]=>{const names=capture?.[kind]??[];if(new Set(names).size!==names.length||names.some(name=>!Object.hasOwn(row[kind],name)))throw new Error('Undeclared projection capture');return names.map(name=>(kind==='fields'?fields:channels).indexOf(row[kind][name]??'')+1);};
   const cf=capturedIds('fields'),co=capturedIds('channels');

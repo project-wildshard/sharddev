@@ -8,7 +8,7 @@
  * the same stream v1's host read draws). */
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/format/decisionScripts';
 import { layoutV2, type V2Layout } from '@wildshard/format/scriptWireV2';
-import { SCRIPT_V1_EVENTS, SCRIPT_V1_LISTS } from '@wildshard/format/scriptAbiV1';
+import { SCRIPT_EVENTS, SCRIPT_LISTS } from '@wildshard/format/scriptAbiIds';
 import { DECISION_HANDLERS, generateDecisionBindings } from './decisionScriptBindings';
 import type { DecisionRegistries } from './decisionBindingMap';
 import { v2CoreSource } from './as/wsV2';
@@ -43,11 +43,11 @@ function inputBindings(): string {
     '  @inline export function edgeY(index:i32):f64{return core.edgeAxis(index,1);}', '}'].join('\n');
 }
 /** How many zeros a missed list hands back, so the guest goes on and finds its other misses in the same round. */
-const NOMINAL: Record<keyof typeof SCRIPT_V1_LISTS, number> = { actorsInZone: 0, playersWithin: 0, groundHeight: 1, nearestWalkable: 3, path: 0, radial: 2, declaredFloor: 1 };
+const NOMINAL: Record<keyof typeof SCRIPT_LISTS, number> = { actorsInZone: 0, playersWithin: 0, groundHeight: 1, nearestWalkable: 3, path: 0, radial: 2, declaredFloor: 1 };
 
 /** The v1 core's exports (sdk/as/ws.ts), over a v2 frame. */
 export function decisionCoreV2Source(): string {
-  const nominal = Object.entries(NOMINAL).filter(([, count]) => count > 0).map(([name, count]) => `case ${SCRIPT_V1_LISTS[name as keyof typeof SCRIPT_V1_LISTS]}:return ${count};`).join('');
+  const nominal = Object.entries(NOMINAL).filter(([, count]) => count > 0).map(([name, count]) => `case ${SCRIPT_LISTS[name as keyof typeof SCRIPT_LISTS]}:return ${count};`).join('');
   return String.raw`
 import * as v2 from './wsV2';
 const IO:usize=${DECISION_V2_IO};
@@ -143,7 +143,7 @@ export function generateDecisionBindingsV2(input: unknown, registries: DecisionR
     'export function ws_init(lo:i32,hi:i32,fuel:i32):i32{__ws.init();return 0;}',
     'export function ws_step(tick:i32,fuel:i32):i32{v2.beginState();for(let b:i32=0;b<v2.count(1);b++){if(!v2.beginBinding(b))continue;',
     '__ws.begin();for(let index:i32=0;index<__ws.count();index++){__ws.select(index);switch(i32(__ws.value(0))){',
-    ...row.on.map(name => `case ${SCRIPT_V1_EVENTS[name]}:${DECISION_HANDLERS[name].name}(${DECISION_HANDLERS[name].args});break;`),
+    ...row.on.map(name => `case ${SCRIPT_EVENTS[name]}:${DECISION_HANDLERS[name].name}(${DECISION_HANDLERS[name].args});break;`),
     'default:unreachable();}}__ws.end();v2.endBinding();}return 0;}'].join('\n');
   // H8: format 0.85 parses `inputs`; a row from an older format has none
   const inputs = (row as { readonly inputs?: true }).inputs === true;

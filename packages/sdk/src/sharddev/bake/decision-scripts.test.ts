@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from 'vitest';
-import { actorDecisionRows, decisionScriptRules, parseDecisionScripts, scriptV1Identifier, type DecisionScriptReferences } from '@wildshard/format/decisionScripts';
+import { actorDecisionRows, decisionScriptRules, parseDecisionScripts, scriptIdentifier, type DecisionScriptReferences } from '@wildshard/format/decisionScripts';
 import { SCRIPT_LIMITS } from '@wildshard/format/scriptLimits';
 import { validateOutputSection, type OutputPlatformSectionName } from '@wildshard/format/outputIndex';
 import type { PlatformSectionName } from '@wildshard/format/sections';
@@ -61,7 +61,7 @@ it('enforces side capabilities and durable/local typed state ranges', () => {
 });
 
 it('rejects generated-name collisions and reserved names before the bindings compiler', () => {
-  expect(scriptV1Identifier('stalk-over')).toBe('stalkOver');
+  expect(scriptIdentifier('stalk-over')).toBe('stalkOver');
   expect(() => parseDecisionScripts([{ ...raw, moves: { 'take-off': 'test.a', takeOff: 'test.b' } }])).toThrow();
   for (const name of ['class', 'constructor', '__proto__']) {
     expect(() => parseDecisionScripts([{ ...raw, params: { [name]: 1 } }])).toThrow();

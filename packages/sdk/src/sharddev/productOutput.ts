@@ -9,7 +9,7 @@ import { offlineMemoryAdmission, prepareAssetDecoders } from '@wildshard/format/
 import { validationRevision, validationSourceBytes } from '@wildshard/format/validationReceipt';
 import { preflightDeclaredCosts } from '@wildshard/format/assetAdmission';
 import { CLIENT_FEATURE_SIDES, unsidedKinds } from '@wildshard/format/featureSides';
-import { PAGE_ONLY_PROGRAM_HOSTS, SCRIPT_V1_VIEW_COMMANDS } from '@wildshard/format/scriptSides';
+import { PAGE_ONLY_PROGRAM_HOSTS, SCRIPT_VIEW_COMMANDS } from '@wildshard/format/scriptSides';
 import { encodeCanonicalJson, hashImmutableBytes } from './immutable';
 import { hashAssetBytes } from './assetHandle';
 
@@ -32,7 +32,7 @@ const list = (value: unknown): readonly unknown[] => Array.isArray(value) ? valu
 /** A `view` script row that emits a gameplay command, as one plain line, or nothing (SS7's row rule, with the script named). */
 export function viewGameplayLine(row: unknown): string[] {
   if (text(row, 'side') !== 'view') return [];
-  const writes = list(prop(row, 'commands')).filter((name): name is string => typeof name === 'string' && !SCRIPT_V1_VIEW_COMMANDS.has(name as never));
+  const writes = list(prop(row, 'commands')).filter((name): name is string => typeof name === 'string' && !SCRIPT_VIEW_COMMANDS.has(name as never));
   return writes.length === 0 ? [] : [`side refused: script ${text(row, 'id') ?? '(no id)'} declares view, missing its server half: it emits ${writes.join(', ')}, which write gameplay (declare it sim)`];
 }
 

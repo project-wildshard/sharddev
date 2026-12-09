@@ -3,7 +3,7 @@
 // oxlint-disable-next-line import/no-nodejs-modules -- The check reads the authored sources the build reads.
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { SCRIPT_V1_REFERENCE_KINDS } from '@wildshard/format/decisionScripts';
+import { SCRIPT_REFERENCE_KINDS } from '@wildshard/format/decisionScripts';
 import { compileDecisionScripts } from '../src/sharddev/buildDecisionScripts';
 import { DECISIONS as MOSSGATE } from '../src/shards/mossgate/generators/fights';
 
@@ -14,7 +14,7 @@ const SAMPLES: readonly { readonly project: string; readonly rows: readonly { re
 /** Each row's own alias targets, numbered: the names it binds, standing in for the shard's catalogues. */
 function ownRegistries(row: object): Record<string, ReadonlyMap<string, number>> {
   const fields = row as Readonly<Record<string, unknown>>;
-  return Object.fromEntries(SCRIPT_V1_REFERENCE_KINDS.flatMap(kind => {
+  return Object.fromEntries(SCRIPT_REFERENCE_KINDS.flatMap(kind => {
     const aliases = fields[kind];
     if (aliases === undefined || aliases === null || typeof aliases !== 'object') return [];
     return [[kind, new Map([...new Set(Object.values(aliases as Record<string, string>))].map((target, index) => [target, index + 1]))]];
