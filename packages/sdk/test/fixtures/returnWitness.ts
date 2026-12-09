@@ -40,3 +40,10 @@ export function lendWitness(owner: Scope, witness: { readonly script: WitnessRow
   }
   ReturnProgram.lendModules(owner, assets, rows);
 }
+
+/** HA25: lend only the v2 module, as a witness-free shard's actors/return-scripts row does (engine 0.1.129 runs no ABI 1). */
+export function lendCandidate(owner: Scope, built: ReturnProjectionV2Build): void {
+  const { hash, pages, ioBytes } = built.candidate.artifact;
+  ReturnProgram.lendModules(owner, new Map([[hash, built.binary]]), [{ id: `${built.script.id}.projection`, module: `blobs/wasm/${hash}.wasm`, side: 'sim',
+    abi: 2, lane: 'project', pages, ioBytes, compilerRevision: SCRIPT_V2_REVISIONS.compiler, admissionRevision: SCRIPT_V2_REVISIONS.admission }]);
+}
