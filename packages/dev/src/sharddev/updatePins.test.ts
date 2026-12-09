@@ -384,7 +384,8 @@ export default ({ project, from, to }) => { renameSync(resolve(project, 'old-lay
   it('every shipped codemod is named for a version, exports a function, and leaves a new repo as it was', async () => {
     const folder = resolve(ROOT, CODEMODS_FOLDER), entries = readdirSync(folder);
     for (const file of entries.filter(name => name.endsWith('.d.mts'))) expect(entries).toContain(file.replace('.d.mts', '.mjs'));
-    const files = entries.filter(name => !name.endsWith('.d.mts'));
+    // A `<v>.none.json` (the codemod gate's "no migration needed" note) runs nothing; codemodFiles skips it too.
+    const files = entries.filter(name => !name.endsWith('.d.mts') && !name.endsWith('.none.json'));
     expect(files.length).toBeGreaterThan(0);
     const project = resolve(scratch, 'my-shard');
     writeShardRepo(project, 'my-shard', { empty: true });
