@@ -102,10 +102,11 @@ test('Mossgate\'s Warden runs published Wasm decisions and resumes a logical sav
   const receiptPath=env['WS_SCRIPT_SCENARIO_RECEIPT'];
   if(receiptPath!==undefined){
     const require=createRequire(import.meta.url),enginePackage=require.resolve('@wildshard/engine/package.json'),root=dirname(enginePackage),engineRequire=createRequire(enginePackage);
-    // Same logical fingerprint as engine scenarioHostHash; installed pnpm packages
-    // resolve format through its export rather than a checkout-local node_modules.
+    // Same logical fingerprint as engine scenarioHostHash (engine 0.1.129: the v2 module, the v1 one deleted); installed
+    // pnpm packages resolve format through its export rather than a checkout-local node_modules. The scriptAbiV1 path
+    // is the format's file name, kept while engine's hash names it.
     const fingerprint=createHash('sha256');
-    for(const path of ['src/server/engine/script/decision.ts','src/shared/engine/script/decisionModule.ts','src/format/scriptAbiV1.ts']){
+    for(const path of ['src/server/engine/script/decision.ts','src/shared/engine/script/decisionModuleV2.ts','src/format/scriptAbiV1.ts']){
       const file=path==='src/format/scriptAbiV1.ts'?engineRequire.resolve('@wildshard/format/scriptAbiV1'):resolve(root,path);
       fingerprint.update(`${path}\0`);fingerprint.update(readFileSync(file));fingerprint.update('\0');
     }
