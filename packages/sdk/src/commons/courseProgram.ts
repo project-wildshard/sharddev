@@ -21,7 +21,7 @@ export function courseProgramInputs(kind: 'oval' | 'checkpoints', parameters: Re
   const aliases = (names: readonly string[]): Record<string,string> => Object.fromEntries(names.map(name => [name,name]));
   const registry = (names: readonly string[]): Map<string,number> => new Map([...names].sort().map((name,index) => [name,index+1]));
   const source = 'behaviour/course.as';
-  const rows = parseDecisionScripts([{ id: 'practice.course', abi:'1.0',side:'sim',module:compiled?.module ?? `blobs/wasm/${'0'.repeat(64)}.wasm`,source,
+  const rows = parseDecisionScripts([{ id: 'practice.course', abi:'2.0',side:'sim',module:compiled?.module ?? `blobs/wasm/${'0'.repeat(64)}.wasm`,source,
     ...(compiled === undefined ? {} : { sourceHash: compiled.sourceHash }),
     binding:{shard:true},pages:1,onFail:'hold',on:['signal'],tick:null,stateVersion:1,state:[],
     params:{ courseKind:kind==='oval'?0:1,courseRadius:0,courseWidth:0,courseLine:0,resetX:0,resetZ:0,resetYaw:0,resetPitch:0,resetPrevX:0,...parameters },

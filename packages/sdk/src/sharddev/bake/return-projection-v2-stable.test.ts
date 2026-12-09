@@ -7,7 +7,7 @@ import {compileReturnProjectionV2} from '../returnProjectionV2';
 // the meter charges each block its path cost (v2PathCosts), not its whole instruction count (old: 89272d02).
 const STABLE_HASH='47c81866a1669144bebe121cbc2238c43806f50d163ab4efcebba36125fb2380';
 test('a plain projection keeps its bytes when no new option is used',async()=>{
-  const built=await compileReturnProjectionV2({id:'stableFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
+  const built=await compileReturnProjectionV2({id:'stableFixture',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/stable.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field','radial'],commands:['channel'],
     fields:{x:'x'},signals:{step:'step'},channels:{near:'near'},stateVersion:1,state:[],params:{}},
     {fields:new Map([['x',1]]),signals:new Map([['step',1]]),channels:new Map([['near',1]])},
@@ -17,7 +17,7 @@ test('a plain projection keeps its bytes when no new option is used',async()=>{
 });
 
 test('a source that imports Params from a row with none still compiles, as on v1',async()=>{
-  const built=await compileReturnProjectionV2({id:'paramlessFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
+  const built=await compileReturnProjectionV2({id:'paramlessFixture',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/paramless.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field'],commands:['channel'],
     fields:{x:'x'},signals:{step:'step'},channels:{near:'near'},stateVersion:1,state:[],params:{}},
     {fields:new Map([['x',1]]),signals:new Map([['step',1]]),channels:new Map([['near',1]])},

@@ -4,7 +4,7 @@ import { parseDecisionScripts } from '@wildshard/format/decisionScripts';
 
 function script() {
   const row = parseDecisionScripts([{
-    id: 'test', abi: '1.0', side: 'sim', module: `blobs/wasm/${'a'.repeat(64)}.wasm`, source: 'behaviour/test.as', binding: { shard: true }, onFail: 'hold',
+    id: 'test', abi: '2.0', side: 'sim', module: `blobs/wasm/${'a'.repeat(64)}.wasm`, source: 'behaviour/test.as', binding: { shard: true }, onFail: 'hold',
     on: ['start'], reads: [], commands: [], actors: { zebra: 'actor.last', alpha: 'actor.first' }, timers: ['wait', 'rest'], params: { z: 2, a: 1 }, stateVersion: 1,
     state: [{ name: 'z', type: 'i32', default: 0, scope: 'binding' }, { name: 'a', type: 'i32', default: 0, scope: 'binding' }],
   }])[0];

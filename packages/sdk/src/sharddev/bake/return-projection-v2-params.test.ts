@@ -10,7 +10,7 @@ import {lendCandidate} from '../../../test/fixtures/returnWitness';
 
 test('a projection with params answers its rule on the v2 candidate',async()=>{
   const params={home:-12.5,reach:4,count:3,neg:-2};
-  const row={id:'paramsFixture',abi:'1.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
+  const row={id:'paramsFixture',abi:'2.0',side:'sim',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/params.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field'],commands:['channel'],
     fields:{x:'x'},signals:{step:'step'},channels:{near:'near',off:'off',sign:'sign'},stateVersion:1,state:[],params},registries={fields:new Map([['x',1]]),signals:new Map([['step',1]]),channels:new Map([['near',1],['off',2],['sign',3]])},authored=new Map([['behaviour/params.as',`import {Read,Do,Field,Channel,Params} from './generated/paramsFixture';
       export function onSignal(signal:i32,value:f64,source:i32):void{
