@@ -30,3 +30,14 @@ test('a source with an undeclared handler fails the abi 2.0 build', async () => 
   const broken = `${source}\nexport function onStop():void{Do.field(Actor.a,Field.phase,1);}`;
   await expect(compileDecisionScripts([row], registries, new Map([['behaviour/pack.as', broken]]), { asLineCeiling: 10 })).rejects.toThrow();
 });
+
+// HA26: `despawn` names the owned form that takes its place (engine AC6), the shifter's man-to-beast; omitted, it is 0.
+test('a despawn names the form that takes its place, and one form alone compiles as before', async () => {
+  const shift = { ...row, id: 'test.shift', source: 'behaviour/shift.as', reads: [], commands: ['despawn'], actors: { a: 'actor.a', b: 'actor.b' }, fields: {} };
+  const both = `import {Actor,Do} from './generated/testShift';
+export function onStart():void{Do.despawn(Actor.b);}
+export function onTick(dt:f64):void{Do.despawn(Actor.a,Actor.b);}`;
+  const built = await compileDecisionScripts([shift], { actors: new Map([['actor.a', 1], ['actor.b', 2]]) }, new Map([['behaviour/shift.as', both]]), { asLineCeiling: 10 });
+  expect(built.generated.get('behaviour/generated/testShift.ts')).toContain('static despawn(actor:i32,next:i32=0):void{core.command(6,actor,f64(next));}');
+  expect(built.blobs).toHaveLength(1);
+});

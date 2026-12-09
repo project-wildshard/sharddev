@@ -24,10 +24,12 @@ const lists: Record<keyof typeof SCRIPT_V1_LISTS, Method> = {
   radial:{args:'angle:f64,radius:f64=1',values:'angle,radius'},
   declaredFloor:{args:'x:f64,z:f64',values:'x,z'},
 };
+// HA26: `despawn`'s `next` is the owned form that takes its place at its hp % (engine AC6); 0, the default, is none and
+// compiles to the same bytes as the one-argument form.
 const commands: Record<keyof typeof SCRIPT_V1_COMMANDS, Method> = {
   move:{args:'actor:i32,move:i32,target:i32=0',values:'actor,f64(move),f64(target)'},
   strike:{args:'actor:i32,strike:i32,target:i32=0',values:'actor,f64(strike),f64(target)'},stop:{args:'actor:i32',values:'actor'},
-  field:{args:'actor:i32,field:i32,value:f64',values:'actor,f64(field),value'},spawn:{args:'spawn:i32',values:'0,f64(spawn)'},despawn:{args:'actor:i32',values:'actor'},
+  field:{args:'actor:i32,field:i32,value:f64',values:'actor,f64(field),value'},spawn:{args:'spawn:i32',values:'0,f64(spawn)'},despawn:{args:'actor:i32,next:i32=0',values:'actor,f64(next)'},
   flag:{args:'flag:i32,value:bool,player:i32=0',values:'player,f64(flag),value?1.0:0.0'},timer:{args:'timer:i32,seconds:f64',values:'0,f64(timer),seconds'},
   signal:{args:'signal:i32,value:f64=0',values:'0,f64(signal),value'},grant:{args:'fact:i32,player:i32=0',values:'player,f64(fact)'},
   reward:{args:'reward:i32,player:i32=0',values:'player,f64(reward)'},cue:{args:'cue:i32,actor:i32=0',values:'actor,f64(cue)'},
