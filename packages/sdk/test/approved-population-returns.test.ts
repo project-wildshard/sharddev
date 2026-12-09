@@ -10,8 +10,8 @@ import {nameBlob} from '../src/sharddev/blobs';
 import {encodeCanonicalJson} from '@wildshard/engine/host/immutable';
 import fixture from './fixtures/approved-population-returns.json' with {type:'json'};
 
+ // format 0.89.0 deleted the actors/projection.json family (HOST-AUDIT HA2); its schema still guards the guest below
 for(const [name,schema,source] of [
- ['actors/projection.json',PopulationProjectionSchema,'@wildshard/format/populationProjection#PopulationProjectionSchema'],
  ['poses/monkey.json',PerchBodyFileSchema,'@wildshard/format/mixedPopulation#PerchBodyFileSchema'],
 ] as const)test(`the complete ${name} retains native, decoded and canonical wire identity`,()=>{
  const original=fixture[name],input:unknown=JSON.parse(original.body),before=JSON.stringify(input),result=v.parse(schema,input);

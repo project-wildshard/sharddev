@@ -7,7 +7,7 @@ settings:
 overrides:
   binaryen: npm:@pre-bundled/binaryen@132.0.0-patch-1
   assemblyscript>binaryen: npm:@pre-bundled/binaryen@131.0.0-nightly.20260721-patch-1
-  '@wildshard/format': npm:@wildshard/shard-format@0.88.3
+  '@wildshard/format': npm:@wildshard/shard-format@0.89.0
 
 packageExtensionsChecksum: sha256-4P1RJ7hiMsYRXNZzR/7SRp0cgnOnjqO4CXUbDAZm8KE=
 
@@ -46,8 +46,8 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(valibot@1.5.0(typescript@6.0.3))
       '@wildshard/format':
-        specifier: npm:@wildshard/shard-format@0.88.3
-        version: '@wildshard/shard-format@0.88.3(typescript@6.0.3)'
+        specifier: npm:@wildshard/shard-format@0.89.0
+        version: '@wildshard/shard-format@0.89.0(typescript@6.0.3)'
       '@wildshard/kit':
         specifier: workspace:*
         version: link:../kit
@@ -174,8 +174,8 @@ importers:
         specifier: 0.1.129
         version: 0.1.129(@types/three@0.186.0)(@typescript/typescript6@6.0.2)(playwright@1.65.0)(sharp@0.35.5(@types/node@24.3.1))(typescript@6.0.3)(vite@8.3.0(@types/node@24.3.1)(esbuild@0.28.2))
       '@wildshard/format':
-        specifier: npm:@wildshard/shard-format@0.88.3
-        version: '@wildshard/shard-format@0.88.3(typescript@6.0.3)'
+        specifier: npm:@wildshard/shard-format@0.89.0
+        version: '@wildshard/shard-format@0.89.0(typescript@6.0.3)'
       '@wildshard/kit':
         specifier: workspace:*
         version: link:../kit
@@ -241,8 +241,8 @@ importers:
         specifier: 0.186.0
         version: 0.186.0
       '@wildshard/shard-format':
-        specifier: 0.88.3
-        version: 0.88.3(typescript@6.0.3)
+        specifier: 0.89.0
+        version: 0.89.0(typescript@6.0.3)
       three:
         specifier: 0.186.0
         version: 0.186.0
@@ -287,8 +287,8 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(valibot@1.5.0(typescript@6.0.3))
       '@wildshard/format':
-        specifier: npm:@wildshard/shard-format@0.88.3
-        version: '@wildshard/shard-format@0.88.3(typescript@6.0.3)'
+        specifier: npm:@wildshard/shard-format@0.89.0
+        version: '@wildshard/shard-format@0.89.0(typescript@6.0.3)'
       '@wildshard/kit':
         specifier: workspace:*
         version: link:../kit
@@ -357,8 +357,8 @@ importers:
   packages/upload:
     dependencies:
       '@wildshard/format':
-        specifier: npm:@wildshard/shard-format@0.88.3
-        version: '@wildshard/shard-format@0.88.3(typescript@6.0.3)'
+        specifier: npm:@wildshard/shard-format@0.89.0
+        version: '@wildshard/shard-format@0.89.0(typescript@6.0.3)'
       valibot:
         specifier: 1.5.0
         version: 1.5.0(typescript@6.0.3)
@@ -913,8 +913,8 @@ packages:
     bundledDependencies:
       - '@wildshard/format'
 
-  '@wildshard/shard-format@0.88.3':
-    resolution: {integrity: sha512-GqyRg2mqfUefYBPOMCVTR1PG+zBDNc2o9NRgNZ3PKyo3kgn9HC1PbqosuJp1l7c5QsO5L3Uw2kJOee9agjm8tA==}
+  '@wildshard/shard-format@0.89.0':
+    resolution: {integrity: sha512-8E+HY6diWgOt+6h0MCsP0ND5HZj4slkTt6c3K1auLf5XIYxF0IbqYAshG+DdoFduiM2R0IqHJiqW9G8Cgnfc1Q==}
     engines: {node: '>=24.18.0 <27'}
     hasBin: true
 
@@ -2008,7 +2008,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wildshard/shard-format@0.88.3(typescript@6.0.3)':
+  '@wildshard/shard-format@0.89.0(typescript@6.0.3)':
     dependencies:
       '@valibot/to-json-schema': 1.8.0(valibot@1.5.0(typescript@6.0.3))
       meshoptimizer: 1.2.0
