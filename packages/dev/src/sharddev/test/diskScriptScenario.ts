@@ -11,7 +11,7 @@ import { readCreatureStrikes } from '@wildshard/format/creatures';
 import { parseWorldTargets } from '@wildshard/format/worldTargets';
 import { admitScriptContract, decisionScriptsFromSections } from '@wildshard/format/scriptContract';
 import { decisionContract } from '@wildshard/format/decisionFrameV2';
-import { SCRIPT_V1_READS, SCRIPT_V1_LISTS, type ScriptV1ReadName, type ScriptV1ListName } from '@wildshard/format/scriptAbiV1';
+import { SCRIPT_READS, SCRIPT_LISTS, type ScriptReadName, type ScriptListName } from '@wildshard/format/scriptAbiIds';
 import { outputDescriptor } from '@wildshard/engine/game/shardfile/outputDescriptor';
 import { loadHeadlessFolder } from '@wildshard/engine/host/headlessFolder';
 import { decisionStrikeRows } from '@wildshard/sdk/projectDecisions';
@@ -38,8 +38,8 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
   const nativeActors = shard.runtime === null && nativePlan !== undefined ? nativeRuntimeActorIds(nativePlan) : [];
   const registries = buildDecisionRegistries(shard, moves, targets === undefined ? undefined : parseWorldTargets(targets), decisionStrikeRows(shard, readCreatureStrikes(sections.get('actors/strikes') ?? [])), rows, nativeActors);
   const map = decisionBindingMap(row, registries), handles = Object.values(map.ids.actors ?? {});
-  const script: DecisionScript = { ...row, side: row.side, ids: map.ids, state: [...row.state], reads: row.reads.filter((name): name is ScriptV1ReadName => Object.hasOwn(SCRIPT_V1_READS, name)),
-    lists: row.reads.filter((name): name is ScriptV1ListName => Object.hasOwn(SCRIPT_V1_LISTS, name)) };
+  const script: DecisionScript = { ...row, side: row.side, ids: map.ids, state: [...row.state], reads: row.reads.filter((name): name is ScriptReadName => Object.hasOwn(SCRIPT_READS, name)),
+    lists: row.reads.filter((name): name is ScriptListName => Object.hasOwn(SCRIPT_LISTS, name)) };
   const file = index.files.find(value => value.kind === 'wasm' && value.path === row.module);
   if (file?.name === undefined) throw new Error('Scenario module requires an admitted logical blob name');
   const bytes = await product.file(file.name);

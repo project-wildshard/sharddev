@@ -1,4 +1,4 @@
-import { SCRIPT_V1_COMMANDS as commands, SCRIPT_V1_EVENTS as events, SCRIPT_V1_LAYOUT as layout, SCRIPT_V1_LISTS as lists, SCRIPT_V1_READS as reads, type ScriptV1Command, type ScriptV1Event, type ScriptV1EventName } from '@wildshard/format/scriptAbiV1';
+import { SCRIPT_COMMANDS as commands, SCRIPT_EVENTS as events, SCRIPT_LAYOUT as layout, SCRIPT_LISTS as lists, SCRIPT_READS as reads, type ScriptCommand, type ScriptEvent, type ScriptEventName } from '@wildshard/format/scriptAbiIds';
 import type { DecisionBinding, DecisionCommit, DecisionContext, DecisionHost, DecisionHostOptions, DecisionIdKind, DecisionScript, DecisionSnapshot, DecisionTrace, DecisionWorld } from '@wildshard/engine/script/decision';
 
 /** Small declared world, not a second mechanics implementation. Tests explicitly supply completion events. */
@@ -117,7 +117,7 @@ export class ScenarioWorld implements DecisionWorld {
     }
     const count = Math.min(values.length, output.length); output.set(values.slice(0, count)); return count;
   }
-  prepare(batch: readonly ScriptV1Command[], _context: DecisionContext): DecisionCommit {
+  prepare(batch: readonly ScriptCommand[], _context: DecisionContext): DecisionCommit {
     // The host validates capabilities/known handles/quotas; the world knows actual actor kinds and ownership.
     const player = (id: number): boolean => this.players.has(id) && _context.observed.has(id);
     const owned = (id: number): ScenarioActor => {
@@ -133,7 +133,7 @@ export class ScenarioWorld implements DecisionWorld {
       if ((op === commands.impulse || (op === commands.cue && target !== 0)) && !player(target)) owned(target);
       if (op === commands.flag && b !== 0 && b !== 1) throw new Error('Scenario flag value refused');
     }
-    const copy = batch.map((command): ScriptV1Command => [command[0], command[1], command[2], command[3], command[4]]);
+    const copy = batch.map((command): ScriptCommand => [command[0], command[1], command[2], command[3], command[4]]);
     return { commit: () => {
       for (const [op, target, a, b] of copy) {
         if (op === commands.flag) this.input = target === 0
@@ -168,7 +168,7 @@ export class ScenarioWorld implements DecisionWorld {
 }
 
 /** Translate validated wire commands back to the script's authored labels for readable expectations. */
-export function scenarioCommand(script: DecisionScript, [op, target, a, b, c]: ScriptV1Command): ScenarioCommand {
+export function scenarioCommand(script: DecisionScript, [op, target, a, b, c]: ScriptCommand): ScenarioCommand {
   const name = (kind: DecisionIdKind, id: number): string => {
     const found = Object.entries(script.ids[kind] ?? {}).find(([, value]) => value === id)?.[0];
     if (found === undefined) throw new Error(`Unknown scenario ${kind} id ${id}`); return found;
@@ -201,15 +201,15 @@ export class ScriptScenario {
     private readonly bindings: readonly number[] = [binding]) {}
   private advanceTicks(count: number): void { for (let index = 0; index < count; index++) this.host.step(++this.tick); }
   /** Queue a raw ABI event, then reach its decision and following atomic commit step. */
-  sendRaw(event: ScriptV1Event): void {
+  sendRaw(event: ScriptEvent): void {
     this.cursor = this.entries.length;
     for (const binding of event[0] === events.start || event[0] === events.stop ? this.bindings : [this.binding]) this.host.enqueue(binding, event);
     this.advanceTicks(layout.decisionDivisor - this.tick % layout.decisionDivisor + 1);
   }
   /** Named event arguments follow the ABI: subject first, then a/b/c/d. */
-  send(event: ScriptV1EventName, ...args: readonly (string | number | boolean)[]): void {
+  send(event: ScriptEventName, ...args: readonly (string | number | boolean)[]): void {
     if (args.length > 5) throw new Error('Too many scenario event arguments');
-    const kinds: Partial<Record<ScriptV1EventName, readonly (DecisionIdKind | null)[]>> = {
+    const kinds: Partial<Record<ScriptEventName, readonly (DecisionIdKind | null)[]>> = {
       timer: ['timers'], 'zone.enter': ['zones', 'actors'], 'zone.leave': ['zones', 'actors'],
       interact: ['spots', 'actors'], hit: ['actors', 'actors'], threshold: ['actors'], death: ['actors', 'actors'],
       'move.done': ['actors', 'moves'], 'strike.done': ['actors', 'strikes'], flag: ['flags'], signal: ['signals'],
