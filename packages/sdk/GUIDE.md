@@ -2231,7 +2231,9 @@ An open sea with waves. **Switched on:** a `sea` water row in `world/water`. **U
 
 ### `water.field`
 
-Ponds and wet ground across a field. **Switched on:** a water field in `world/field`. **Used by:** Nalati. **Row:** OF40.
+Ponds and wet ground across a field. **Switched on:** not yet; today the engine derives it from a native world's
+meadow (shard-format 0.89.0 deleted `world/field`, which had no user; one water replaces both). **Used by:** Nalati.
+**Row:** OF40.
 
 ### `quest`
 
