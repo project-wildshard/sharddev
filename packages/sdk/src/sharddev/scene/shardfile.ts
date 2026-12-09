@@ -30,6 +30,8 @@ import type { WorldTargets } from '@wildshard/format/worldTargets';
 import { parseCompletion, type CompletionRows } from '@wildshard/format/completion';
 import * as viewDrawsFormat from '@wildshard/format/viewDraws';
 import { emitPlatformSections, type PlatformSectionName } from '../platformSections';
+import { startPosts } from '../places';
+import type { WaterDriver, WaterSwell } from '@wildshard/format/waterMotion';
 
 /**
  * AUTHORING-PARITY AP2, AP3, AP4: the shardfile back end. It reads only the scene description and writes the sections an
@@ -76,10 +78,21 @@ export interface ShardfileOptions {
   readonly completion?: CompletionRows;
 }
 
+/** HOST-AUDIT HA8: the scene's `world/tags` (world.tags, place, volume, link), which the shard's tagged rows are read
+ *  against. */
+function sceneSections(scene: ShardScene): ReadonlyMap<string, unknown> | undefined {
+  return scene.anchored.places === undefined ? undefined : new Map([['world/tags', scene.anchored.places]]);
+}
+
 /** The platform sections a scene shard declares: its decision scripts, their moves and spots, its completion card, each only
  *  when given. */
-function declaredPlatform({ decisions = [], moves = [], spots = [], completion }: ShardfileOptions, scene: ShardScene, stateModule?: string): GeneratedProject['output'] {
+function declaredPlatform({ decisions = [], moves = [], spots = [], completion }: ShardfileOptions, scene: ShardScene, shard: Shardfile, stateModule?: string): GeneratedProject['output'] {
   const sections = new Map<PlatformSectionName, unknown>();
+  // HOST-AUDIT HA8: world.tags and the tagged places
+  if (scene.anchored.places !== undefined) sections.set('world/tags', scene.anchored.places);
+  // HOST-AUDIT HA29: world.waypoint's posts after the start post (and encounter respawns) the spawn stands for
+  const posts = scene.anchored.posts ?? [];
+  if (posts.length > 0) sections.set('world/waypoints', { posts: [...startPosts(shard)?.posts ?? [], ...posts] });
   // WASM-HOST H13: the generated state module is an ABI v2 numeric script; its contract rides in `sim/modules`
   if (stateModule !== undefined) sections.set('sim/modules', [sceneStateModuleRow(stateModule)]);
   // MIRROR-SALT-ZONE MSZ3: the scene's vehicle kinds and docks
@@ -527,9 +540,11 @@ export function lampRows(lights: readonly SceneLight[], swings = false): { at: [
 }
 
 /** A part's `Water` surfaces as the shardfile's water rows (AP4): the outline is the Water's own geometry. */
-export function waterRows(part: ScenePart): { id: string; kind: 'pool'; level: number; shape: { kind: 'polygon'; points: [number, number][] }; surface: PoolSurface }[] {
+export function waterRows(part: ScenePart): { id: string; kind: 'pool'; level: number; shape: { kind: 'polygon'; points: [number, number][] }; surface: PoolSurface; swell?: WaterSwell; driver?: WaterDriver }[] {
   return part.water.map((w, i) => ({
-    id: `scene.${part.name}.water${i === 0 ? '' : `-${i}`}`, kind: 'pool', level: round(w.level, 3),
+    id: w.id ?? `scene.${part.name}.water${i === 0 ? '' : `-${i}`}`, kind: 'pool', level: round(w.level, 3),
+    // HOST-AUDIT HA10: the body's swell and what moves its level, as the author gave them
+    ...(w.swell === undefined ? {} : { swell: structuredClone(w.swell) }), ...(w.driver === undefined ? {} : { driver: structuredClone(w.driver) }),
     shape: { kind: 'polygon', points: w.outline.map(([px, pz]) => [round(px, 3), round(pz, 3)]) },
     // AP14: the Water's own reflection and deep tint (format pool-surface, TEMPLATES-CLEANROOM M4.6): the cleanroom pond's
     // Fresnel 0.35 + 0.65 (1 - v.y)^3 and its 1024 mirror; a planar mirror shows the painted sky, a phone's sky reflection too
@@ -641,7 +656,7 @@ export async function compileShardfile(scene: ShardScene, ctx: ProjectGeneration
   if (report.lampsDropped > 0) console.info(`scene: ${report.lampsDropped} point lights past the 16 brightest are not in the shardfile (AP28)`);
   // AP9a: the per-part budget table, each tier's overruns named by tile and part (reported, J338; AP8: draws are a view's)
   for (const line of budgetReport(partBudgets(scene), report.tiles)) console.info(`scene: ${line}`);
-  return { shard, output: declaredPlatform(options, scene, stateModule) };
+  return { shard, output: declaredPlatform(options, scene, shard, stateModule) };
 }
 
 /**
@@ -654,7 +669,7 @@ export async function builtSceneShardfile(scene: ShardScene, compile: ProjectGen
   const built = sceneShardfile(creatures, options), lane = await withSceneState(built.shard, scene, compile);
   if (lane === null) return built;
   built.assets.set(lane.module.hash, lane.module.bytes);
-  return { ...built, shard: parseShardfile(lane.shard), stateModule: lane.module.hash };
+  return { ...built, shard: parseShardfile(lane.shard, sceneSections(scene)), stateModule: lane.module.hash };
 }
 
 /** The pure half of the back end: shardfile rows and asset bytes by hash. */
@@ -982,7 +997,12 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
   // SS-GF1a2: a part a player's own field shows (their socket) has no collider: one collider stands for every player
   const playerFields = new Set((scene.anchored.writes ?? []).filter((w) => w.scope === 'player').map((w) => w.field));
   // MSZ3: a vehicle kind's solids are its hull (`world/vehicles`), never a static collider at the cell's origin
-  const colliders = scene.parts.filter((part) => part.colliders.length > 0 && part.touch === undefined && part.move === undefined && part.vehicleKind === undefined && !(part.shownWhen !== undefined && playerFields.has(part.shownWhen.field))).map((part) => ({ id: part.panel ?? `scene.${part.name}`, panel: part.panel ?? null, initialActive: true, shapes: part.colliders.map(boxRow) }));
+  const colliders = scene.parts.filter((part) => part.colliders.length > 0 && part.touch === undefined && part.move === undefined && part.vehicleKind === undefined && !(part.shownWhen !== undefined && playerFields.has(part.shownWhen.field))).map((part) => {
+    // HOST-AUDIT HA8: the part's tags ride its collider
+    const row: { id: string; panel: string | null; initialActive: boolean; shapes: ReturnType<typeof boxRow>[]; tags?: string[] } = { id: part.panel ?? `scene.${part.name}`, panel: part.panel ?? null, initialActive: true, shapes: part.colliders.map(boxRow) };
+    if (part.tags !== undefined) row.tags = [...part.tags];
+    return row;
+  });
   // water (AP4)
   const water = scene.parts.flatMap(waterRows);
   // SS8d: a hung lamp names its swing by its number across the shard
@@ -1003,11 +1023,16 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     items: STARTER_ITEMS,
     // MOSSGATE-ZONE MZ23: world.music and world.ambience, as the format's audio rows (no recordings: no audio bytes)
     ...(scene.sound === undefined ? {} : { audio: sceneAudioRows(base.audio, scene.sound.music, scene.sound.ambience) }),
-    ...(creatures.length === 0 ? {} : { rows: { ...base.rows, species: [...base.rows.species, ...creatures.map((c) => c.species)], looks: [...base.rows.looks, ...creatures.map((c) => c.look)],
-      strikes: [...base.rows.strikes, ...creatureStrikes(creatures)] } }),
+    ...(creatures.length === 0 && scene.days === undefined ? {} : { rows: { ...base.rows,
+      ...(creatures.length === 0 ? {} : { species: [...base.rows.species, ...creatures.map((c) => c.species)], looks: [...base.rows.looks, ...creatures.map((c) => c.look)],
+        strikes: [...base.rows.strikes, ...creatureStrikes(creatures)] }),
+      // HOST-AUDIT HA6: world.days, the one clock and sky
+      ...(scene.days === undefined ? {} : { days: [...base.rows.days, scene.days] }) } }),
+    // HOST-AUDIT HA10: world.falls
+    ...(scene.anchored.falls === undefined ? {} : { falls: [...scene.anchored.falls] }),
   };
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization (signed zero), as product.ts does
-  let shard = parseShardfile(JSON.parse(JSON.stringify(product)));
+  let shard = parseShardfile(JSON.parse(JSON.stringify(product)), sceneSections(scene));
   if (options.extend !== undefined) shard = options.extend(shard);
   shard = withPageFields(withAnchored(shard, scene.anchored), scene.anchored);
   return { shard, assets, report: { cards, lampsDropped: Math.max(0, lights.filter((l) => l.kind === 'point').length - 16), tiles: tileReport } };

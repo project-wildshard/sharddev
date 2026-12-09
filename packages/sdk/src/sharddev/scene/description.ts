@@ -4,6 +4,9 @@ import type { ShardCreatures } from '@wildshard/format/creatures';
 import type { ShardRows } from '@wildshard/format/rows';
 import type { Shardfile } from '@wildshard/format/shardSchema';
 import type { SceneLanding } from './landing';
+import type { PlaceTags } from '@wildshard/format/placeTags';
+import type { WaypointPost } from '@wildshard/format/waypoints';
+import type { WaterDriver, WaterFall, WaterSwell } from '@wildshard/format/waterMotion';
 /**
  * AUTHORING-PARITY AP1: the scene description. An author writes an ordinary three.js scene inside `defineShard`; the
  * walker (`lower.ts`) reads it once into this plain, serialisable shape, and both back ends read only this: the shardfile
@@ -174,6 +177,10 @@ export interface SceneWater {
   readonly reflect: 'planar' | 'sky';
   /** the surface triangles in world space (x, y, z per vertex, non-indexed), for the dev page */
   readonly triangles: Float32Array;
+  /** HOST-AUDIT HA10: the body's own id (absent: `scene.<part>.water[-n]`), its swell and what moves its level */
+  readonly id?: string;
+  readonly swell?: WaterSwell;
+  readonly driver?: WaterDriver;
 }
 
 /** SS9d: one touchable panel's body, in the cell's frame. */
@@ -211,6 +218,8 @@ export interface ScenePart {
   readonly vehicleKind?: string;
   /** SS-GF0: a panel shown while a state field holds a value (`world.part(..., { panel, shownWhen })`) */
   readonly shownWhen?: { readonly field: string; readonly equals: number };
+  /** HOST-AUDIT HA8: tags on the part's collider (`world.part(..., { tags })`), each declared by `world.tags` */
+  readonly tags?: readonly string[];
   /** content hash of everything below and of the materials, textures and geometries it uses */
   readonly hash: string;
   readonly draws: readonly SceneDraw[];
@@ -276,6 +285,8 @@ export interface ShardScene {
   readonly look: SceneLook;
   readonly ground: SceneGround | null;
   readonly spawn: { readonly position: Vec3; readonly yaw: number };
+  /** HOST-AUDIT HA6: `world.days`, the shard's one day clock and sky (format `world/days`); absent: the engine's default */
+  readonly days?: ShardRows['days'][number];
   /** AP25: gameplay rows placed at scene nodes (`world.trigger`, `world.interact`), their positions read from the nodes */
   readonly anchored: SceneAnchored;
   /** AP32c: `world.detail` layers (format `look.details`), counted from their InstancedMeshes; absent or empty: none */
@@ -410,6 +421,12 @@ export interface SceneAnchored {
   readonly fields?: readonly SceneField[];
   /** FP49: `world.emitter`'s lights, in the order they were declared; absent or empty: none */
   readonly emitters?: readonly SceneEmitter[];
+  /** HOST-AUDIT HA29: `world.waypoint`'s posts (the start is the spawn's, written with them); absent or empty: none */
+  readonly posts?: readonly WaypointPost[];
+  /** HOST-AUDIT HA8: `world.tags`, `world.place`, `world.volume` and `world.link` as the `world/tags` section; absent: none */
+  readonly places?: PlaceTags;
+  /** HOST-AUDIT HA10: `world.falls`' falling water, in the order declared; absent or empty: none */
+  readonly falls?: readonly WaterFall[];
 }
 
 /** OF28d: one format creature spawn row (`creatures.spawns`), its `at` and `yaw` read off a scene node. */

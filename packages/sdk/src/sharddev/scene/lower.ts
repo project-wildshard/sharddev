@@ -6,7 +6,10 @@ import {
 import { vec3 } from 'three/tsl';
 import { GraphMaterial, graph, isCatalogueMaterial, meshMap, type GraphValue } from '../materials';
 import { LOOK_SKY_BUDGET } from '@wildshard/format/look-sky';
-import { hungOf, isSolid, motionOf, paintedPixels, Water, type HangOptions, type MoverOptions, type SetsOptions, type ShardWorld, type ShownWhen, type SpawnAtRow, type ToolOptions, type TouchableOptions } from './author';
+import { hungOf, isSolid, motionOf, paintedPixels, Water, type HangOptions, type MoverOptions, type SetsOptions, type ShardWorld, type ShownWhen, type SpawnAtRow, type ToolOptions, type TouchableOptions, type VolumeShape, type WaypointOptions } from './author';
+import type { PlaceLink, PlacePoint, PlaceTags, PlaceVolume } from '@wildshard/format/placeTags';
+import type { WaypointPost } from '@wildshard/format/waypoints';
+import type { WaterFall } from '@wildshard/format/waterMotion';
 import { dockOf, dockRefusals, sceneVehicles, vehicleKindOf, type DockOptions, type VehicleKindOptions } from './vehicle';
 import type { VehicleDock, VehicleKind, VehicleSurfaceGrip } from '@wildshard/format/vehicles';
 import type {
@@ -230,7 +233,8 @@ function lowerPart(root: Object3D, tables: Tables, panel?: string, touchable?: T
       const triangles = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { const p = new Vector3().fromBufferAttribute(position, index?.getX(i) ?? i).applyMatrix4(object.matrixWorld); triangles.set([p.x, p.y, p.z], i * 3); }
       const level = new Vector3().setFromMatrixPosition(object.matrixWorld).y;
-      water.push({ path, outline: outline.map((p) => [p.x, p.z] as const), level, tint: rgb(object.material.color), reflect: object.reflect, triangles });
+      water.push({ path, outline: outline.map((p) => [p.x, p.z] as const), level, tint: rgb(object.material.color), reflect: object.reflect, triangles,
+        ...(object.bodyId === undefined ? {} : { id: object.bodyId }), ...(object.swell === undefined ? {} : { swell: object.swell }), ...(object.driver === undefined ? {} : { driver: object.driver }) });
       // MOSSGATE-ZONE MZ6 (QA 11-19 row 27, "the water is clear"): the water row is the swim body and, where the page draws
       // it, the mirror; staging's phone and desktop pages drew no pool surface over Mossgate's pond (lily pads over a bare
       // pit). The surface is also an ordinary draw in its tint, a little under the row's level, so every tier shows water
@@ -456,6 +460,12 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   const landings: { landing: SceneLanding; at: Object3D }[] = [];
   // FORMAT-PRUNE FP49: the eased fields and the page's own lights, the lights placed once the build has run
   const fields: SceneField[] = [], emitters: { id: string; light: PointLight; field?: string; initially: boolean }[] = [];
+  // HOST-AUDIT HA6, HA8, HA10, HA29: the day clock, the posts, the tagged places and the falls, placed once the build has run
+  let days: ShardScene['days'];
+  let meanings: Readonly<Record<string, string>> | undefined;
+  const posts: { id: string; at: Object3D; options: WaypointOptions }[] = [], partTags = new Map<Object3D, readonly string[]>();
+  const points: { id: string; at: Object3D; tags: readonly string[]; radius?: number }[] = [], volumes: { id: string; at: Object3D; tags: readonly string[]; shape: VolumeShape }[] = [];
+  const links: PlaceLink[] = [], falls: { id: string; from: Object3D; to: Object3D; width: number; speed: number; feeds?: string }[] = [];
   const anchor = (kind: string, id: string): void => {
     if (!/^[a-z][a-zA-Z0-9.-]{0,127}$/u.test(id)) throw new SceneRefusalError(id, `a ${kind} id is not a shardfile id`, 'Name it like `slice.pond`: a lower-case letter, then letters, digits, dots and dashes');
     if (anchorIds.has(`${kind}:${id}`)) throw new SceneRefusalError(id, `two ${kind}s share this id`, `Give every world.${kind} its own id`);
@@ -495,6 +505,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
         if (options.touchable !== undefined || options.mover !== undefined) throw new SceneRefusalError(name, 'a shown part is not touchable or a mover', 'Show a still panel; drop touchable or mover, or shownWhen');
         shown.set(group, options.shownWhen);
       }
+      if (options.tags !== undefined) partTags.set(group, [...options.tags]);
       fill(group); return group;
     },
     ground: (heightAt, options = {}) => {
@@ -611,6 +622,19 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
       if (ambience !== null) throw new SceneRefusalError('ambience', 'world.ambience is called twice', 'Declare the bed once, with all its winds');
       ambience = ambienceRows(identity.slug, options);
     },
+    days: (row) => {
+      if (days !== undefined) throw new SceneRefusalError('days', 'world.days is called twice', 'A shard has one day clock: declare it once');
+      days = structuredClone(row);
+    },
+    waypoint: (id, at, options) => { anchor('waypoint', id); if (id === 'start') throw new SceneRefusalError(id, 'the start post is world.spawn\'s', 'Give the post another id; move the start with world.spawn'); posts.push({ id, at, options }); },
+    tags: (rows) => {
+      if (meanings !== undefined) throw new SceneRefusalError('tags', 'world.tags is called twice', 'Declare every tag in one world.tags');
+      meanings = { ...rows };
+    },
+    place: (id, at, options) => { anchor('place', id); points.push({ id, at, tags: [...options.tags], ...(options.radius === undefined ? {} : { radius: options.radius }) }); },
+    volume: (id, at, options) => { anchor('place', id); volumes.push({ id, at, tags: [...options.tags], shape: options.shape }); },
+    link: (from, to, options = {}) => { links.push({ from, to, ...(options.oneWay === undefined ? {} : { oneWay: options.oneWay }), ...(options.cost === undefined ? {} : { cost: options.cost }), ...(options.tags === undefined ? {} : { tags: [...options.tags] }) }); },
+    falls: (id, from, to, options) => { anchor('falls', id); falls.push({ id, from, to, width: options.width, speed: options.speed, ...(options.feeds === undefined ? {} : { feeds: options.feeds }) }); },
     detail: (id, mesh, options) => {
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/u.test(id)) throw new SceneRefusalError(id, 'a detail id is not a look id', 'Name it like `moss-grass`: lower case, digits, dots, dashes and underscores');
       if (detailRequests.some((d) => d.id === id)) throw new SceneRefusalError(id, 'two detail layers share this id', 'Give every world.detail its own id');
@@ -632,6 +656,8 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   const lowered = roots.map((root) => {
     const part = lowerPart(root, tables, panels.get(root), touchables.get(root), movers.get(root)), when = shown.get(root), kind = vehicleKinds.get(root);
     if (kind !== undefined) kindRows.push(vehicleKindOf(root, kind.id, kind.options, part.colliders));
+    const tags = partTags.get(root);
+    if (tags !== undefined) Object.assign(part, { tags });
     const shownPart = when === undefined ? part : Object.assign(part, { shownWhen: shownValue(root.name, when, writes) });
     return kind === undefined ? shownPart : Object.assign(shownPart, { vehicleKind: kind.id });
   });
@@ -673,7 +699,43 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
     const [first] = dockRefusals(vehicles, heightAt, solids);
     if (first !== undefined) throw new SceneRefusalError(first.id, first.why, first.fix);
   }
+  const heading = (node: Object3D): number => { const ahead = node.getWorldDirection(new Vector3()); return r3(Math.atan2(ahead.x, ahead.z)); };
+  const postRows = posts.map(({ id, at, options }): WaypointPost => {
+    const p = placed(id, at), row: WaypointPost = { id, kind: options.kind, at: [r3(p.x), r3(p.y), r3(p.z)], yaw: heading(at) };
+    if (options.radius !== undefined) row.radius = options.radius;
+    if (options.network !== undefined) row.network = options.network;
+    if (options.unlock !== undefined) row.unlock = structuredClone(options.unlock);
+    if (options.encounter !== undefined) row.encounter = options.encounter;
+    if (options.label !== undefined) row.label = options.label;
+    return row;
+  });
+  const volumeRows = volumes.map(({ id, at, tags, shape }): PlaceVolume => {
+    const p = placed(id, at), centre: [number, number, number] = [r3(p.x), r3(p.y), r3(p.z)];
+    const placedShape: PlaceVolume['shape'] = shape.kind === 'box' ? { kind: 'box', at: centre, half: [shape.half[0], shape.half[1], shape.half[2]], yaw: heading(at) }
+      : shape.kind === 'sphere' ? { kind: 'sphere', at: centre, radius: shape.radius } : { kind: 'cylinder', at: centre, radius: shape.radius, ...(shape.height === undefined ? {} : { height: shape.height }) };
+    return { id, shape: placedShape, tags: [...tags] };
+  });
+  const tagged = [...lowered.flatMap((part) => part.tags ?? []), ...points.flatMap((p) => p.tags), ...volumes.flatMap((v) => v.tags), ...links.flatMap((l) => l.tags ?? []), ...spawnRows.flatMap((row) => (row as { tags?: readonly string[] }).tags ?? [])];
+  if (meanings === undefined && tagged.length > 0) throw new SceneRefusalError(tagged[0] ?? 'tags', 'a tag is used but world.tags declares none', 'Declare each tag once with world.tags({ id: \'what it marks\' })');
+  const places: PlaceTags | undefined = meanings === undefined ? undefined : {
+    tags: Object.entries(meanings).map(([id, meaning]) => ({ id, meaning })),
+    ...(points.length === 0 ? {} : { points: points.map(({ id, at, tags, radius }): PlacePoint => {
+      const p = placed(id, at), row: PlacePoint = { id, at: [r3(p.x), r3(p.y), r3(p.z)], yaw: heading(at), tags: [...tags] };
+      if (radius !== undefined) row.radius = radius;
+      return row;
+    }) }),
+    ...(links.length === 0 ? {} : { links }),
+    ...(volumeRows.length === 0 ? {} : { volumes: volumeRows }),
+  };
+  const fallRows = falls.map(({ id, from, to, width, speed, feeds }): WaterFall => {
+    const a = placed(id, from), b = placed(id, to), row: WaterFall = { id, kind: 'fall', from: [r3(a.x), r3(a.y), r3(a.z)], to: [r3(b.x), r3(b.y), r3(b.z)], width, speed };
+    if (feeds !== undefined) row.feeds = feeds;
+    return row;
+  });
   const anchored: ShardScene['anchored'] = {
+    ...(postRows.length === 0 ? {} : { posts: postRows }),
+    ...(places === undefined ? {} : { places }),
+    ...(fallRows.length === 0 ? {} : { falls: fallRows }),
     ...(vehicles === null ? {} : { vehicles }),
     ...(writes.length === 0 ? {} : { writes }),
     ...(pickups.length === 0 ? {} : { pickups }),
@@ -695,6 +757,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   return {
     identity, parts: lowered, materials: Object.fromEntries(tables.materials), textures: Object.fromEntries(tables.textures),
     geometries: Object.fromEntries(tables.geometries), look: { fog, background, post, sky }, ground, spawn, anchored,
+    ...(days === undefined ? {} : { days }),
     ...(details.length === 0 ? {} : { details }),
     ...(creatures.length === 0 ? {} : { creatures }),
     ...(music === null && ambience === null ? {} : { sound: { music, ambience } }),

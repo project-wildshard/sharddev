@@ -8,6 +8,9 @@ import type { VehicleSurfaceGrip } from '@wildshard/format/vehicles';
 import type { DockOptions, VehicleKindOptions } from './vehicle';
 import type { AmbienceOptions, MusicOptions } from './sound';
 import type { LandingOptions, PayoffOptions } from './landing';
+import type { ShardRows } from '@wildshard/format/rows';
+import type { PostUnlock } from '@wildshard/format/waypoints';
+import type { WaterDriver, WaterSwell } from '@wildshard/format/waterMotion';
 
 /**
  * AUTHORING-PARITY AP1: what an author's scene module calls besides three.js itself. Everything here runs at compile time
@@ -31,6 +34,12 @@ export interface PartOptions {
    * otherwise, its solids with it. The field is one a use prompt's `sets` writes.
    */
   readonly shownWhen?: ShownWhen;
+  /**
+   * HOST-AUDIT HA8 (G12): up to 8 tags on the part's collider (its `props` row: `scene.<part>`, or the panel's id), each
+   * declared once with `world.tags`. What a tag means is the shard's: its scripts and rows query it, the engine never
+   * reads a tag word of its own.
+   */
+  readonly tags?: readonly string[];
 }
 
 /** SS-GF0: when a panel part shows. `equals` is the field's value: true or false for a flag, a whole number for a count. */
@@ -245,7 +254,49 @@ export interface ShardWorld {
    * its colour, intensity, reach, decay and `flicker` as it stands, its gain scaled by `field` (a `world.field`, 0 to 1).
    */
   emitter: (id: string, light: PointLight, options?: EmitterOptions) => void;
+  /**
+   * HOST-AUDIT HA6 (G2): the shard's one day clock and sky (format `world/days`): its schedule, start, units and sun, and
+   * optionally its `mode` (running, fixed, scripted), `rate`, named `times` and `sky`. Once.
+   */
+  days: (row: ShardRows['days'][number]) => void;
+  /**
+   * HOST-AUDIT HA29 (G21): a post at `at`'s world position and heading. `respawn`: a fallen player stands up here (with
+   * `encounter`, only while they fight it); `checkpoint`: walking into `radius` makes it their respawn; `travel`: once
+   * reached, they may travel between the posts of its `network`. `world.spawn` is always the start post (`start`).
+   */
+  waypoint: (id: string, at: Object3D, options: WaypointOptions) => void;
+  /** HOST-AUDIT HA8 (G12): the tags the shard uses, each with one line of what it marks (`{ dock: 'a boat ties up here' }`). */
+  tags: (meanings: Readonly<Record<string, string>>) => void;
+  /** HA8: a tagged point at `at`'s world position and heading (a rest spot, a site, a way stop), optionally a reach. */
+  place: (id: string, at: Object3D, options: { readonly tags: readonly string[]; readonly radius?: number }) => void;
+  /** HA8: a tagged volume centred on `at`'s world position: a box (half extents, turned with `at`), a sphere, or an upright
+   *  cylinder standing there (no height: an endless column). */
+  volume: (id: string, at: Object3D, options: { readonly tags: readonly string[]; readonly shape: VolumeShape }) => void;
+  /** HA8: a way between two places (`world.place` ids), both ways unless `oneWay`. */
+  link: (from: string, to: string, options?: { readonly oneWay?: true; readonly cost?: number; readonly tags?: readonly string[] }) => void;
+  /** HOST-AUDIT HA10 (G4): a falling sheet of water from `from`'s world position (the lip) to `to`'s (the foot), its width
+   *  and speed at the lip, and the water body it feeds (a `Water`'s `id`). It draws and sounds; it is not swum. */
+  falls: (id: string, from: Object3D, to: Object3D, options: { readonly width: number; readonly speed: number; readonly feeds?: string }) => void;
 }
+
+/** HA29: a `world.waypoint`'s kind and how it opens (absent: a respawn post is open, the others open when reached). */
+export interface WaypointOptions {
+  readonly kind: 'respawn' | 'checkpoint' | 'travel';
+  /** metres: reaching it within this opens it (a checkpoint or travel post opened by reach needs one) */
+  readonly radius?: number;
+  /** a travel post's network */
+  readonly network?: string;
+  readonly unlock?: PostUnlock;
+  /** a respawn post used only while the player fights this encounter */
+  readonly encounter?: string;
+  /** a `ui/strings` key the travel and map UI shows */
+  readonly label?: string;
+}
+/** HA8: a `world.volume`'s shape, centred on its node. */
+export type VolumeShape =
+  | { readonly kind: 'box'; readonly half: readonly [number, number, number] }
+  | { readonly kind: 'sphere'; readonly radius: number }
+  | { readonly kind: 'cylinder'; readonly radius: number; readonly height?: number };
 
 /** FP49: `world.field`'s table. `min` and `max` bound every value (default 0 and 1). */
 export interface FieldOptions {
@@ -367,10 +418,16 @@ export class Water extends Mesh<ShapeGeometry, MeshStandardMaterial> {
   readonly tint: ColorRepresentation;
   readonly reflect: 'planar' | 'sky';
   readonly shape: Shape;
-  constructor(shape: Shape, options: { tint?: ColorRepresentation; reflect?: 'planar' | 'sky'; segments?: number } = {}) {
+  /** HOST-AUDIT HA10 (G4): the body's id (a falls' `feeds` names it; absent: `scene.<part>.water`), its swell and what
+   *  moves its level (a tide, or named states a script moves it between); absent, it stands still and flat */
+  readonly bodyId: string | undefined;
+  readonly swell: WaterSwell | undefined;
+  readonly driver: WaterDriver | undefined;
+  constructor(shape: Shape, options: { tint?: ColorRepresentation; reflect?: 'planar' | 'sky'; segments?: number; id?: string; swell?: WaterSwell; driver?: WaterDriver } = {}) {
     const material = new MeshStandardMaterial({ color: options.tint ?? '#3a3458', roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.86 });
     super(new ShapeGeometry(shape, options.segments ?? 24), material);
     this.shape = shape; this.tint = options.tint ?? '#3a3458'; this.reflect = options.reflect ?? 'planar';
+    this.bodyId = options.id; this.swell = options.swell; this.driver = options.driver;
     this.rotation.x = -Math.PI / 2;
     this.name = 'water';
   }
