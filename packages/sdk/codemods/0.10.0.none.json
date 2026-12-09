@@ -1,0 +1,1 @@
+{ "reason": "No shard repo imports the five removed exports (as/prelude, directorAbi, test/compileDualScriptV2, commons/practiceCourse, internal/engine/script/decisionModule), and every org shard on 0.9.22 is already ABI v2 only; a repo with a v1 row or ABI 0 Wasm must rebuild it on abi '2.0' by hand (GUIDE.md migrate-0-10-0)." }

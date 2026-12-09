@@ -89,6 +89,11 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
     fix: 'Read files through the build context (`ctx.cached`), not node:fs, in code that shard.config.ts imports.' },
   { id: 'project-folder-slug', anchor: 'project-folder-slug', steps: ['build'], match: /Manifest identity differs from its folder/u,
     fix: 'Name the shard source folder after the shard\'s slug (data/identity.json), or change the slug to the folder\'s name.' },
+  // HOST-AUDIT HA25: ABI 0 and v1 are retired (WASM-HOST H26). The format refuses a sim/scripts row at abi '1.0' and a
+  // Wasm module no v2 row names; the sdk refuses compiling a '1.0' row and a Wasm blob with no script contract.
+  { id: 'script-abi-retired', anchor: 'script-abi-retired', steps: 'any',
+    match: /v1 modules are retired|ABI 0 and v1 modules are retired|declares abi '1\.0': ABI 1 was deleted|Wasm needs an explicit script contract/u,
+    fix: "Declare the script abi '2.0' and build it from its behaviour/*.as source; drop any prebuilt ABI 0 or v1 Wasm." },
   // ONE-FORMAT CC47: the creature caps (sdk creatureCaps.ts). Over 16 volumes the format's own parse refuses first.
   { id: 'creature-bones', anchor: 'creature-bones', steps: 'any', codes: ['creature-bone-cap'],
     fix: 'Give the creature at most 64 bones: merge twist and helper bones in the modelling tool, or split it into two creatures.' },

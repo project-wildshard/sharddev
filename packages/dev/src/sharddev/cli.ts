@@ -17,7 +17,7 @@ import { assetOverdraw } from '@wildshard/sdk/assets';
 import process from 'node:process';
 import { synthProject } from '@wildshard/build/synth';
 import { formatJsonSchemas, schemaAt, schemaDeclaration } from '@wildshard/sdk/formatJsonSchema';
-import { decisionModuleContracts } from '@wildshard/format/scriptContract';
+import { decisionModuleContracts, scriptContractOf } from '@wildshard/format/scriptContract';
 import { outputPlatformPayloads, outputScriptAdmissionRows, validateOutputProduct } from '@wildshard/sdk/outputProduct';
 import { locatedError } from '@wildshard/sdk/internal/authorError';
 import { DEFAULT_TEMPLATE, templateNamed, writeShardRepo, zoneName } from '@wildshard/sdk/internal/newProject';
@@ -217,7 +217,7 @@ async function runCommand(given: readonly string[], options: CliOptions): Promis
     const kinds = new Map(shard.files.map((file) => [file.hash, file.kind]));
     for (const [hash, bytes] of assets) {
       const kind = kinds.get(hash) ?? 'commons';
-      const estimate = assetOverdraw(kind, bytes, kind === 'wasm' ? contracts.get(hash) ?? { abi: 0 } : undefined); layers += estimate.layers; blended += estimate.blendedLayers; masked += estimate.maskedLayers;
+      const estimate = assetOverdraw(kind, bytes, kind === 'wasm' ? scriptContractOf(contracts, hash) : undefined); layers += estimate.layers; blended += estimate.blendedLayers; masked += estimate.maskedLayers;
     }
     console.info(`advisory asset raster layers: ${layers.toFixed(2)} total, ${blended.toFixed(2)} blended, ${masked.toFixed(2)} alpha-tested (primitive bounds; before culling/occlusion, not measured screen overdraw)`);
     // The static half of the performance report (declared bounds, downloads, memory) stays; scripts are check's to measure.

@@ -4,7 +4,7 @@ import { Buffer } from 'node:buffer';
 import { isProxy } from 'node:util/types';
 import { AdmissionLateSchema, lateLibraryRootsValid, type AdmissionLate, type LateFile } from '@wildshard/format/admissionLate';
 import * as v from 'valibot';
-import { ScriptContractSchema, decisionModuleContracts, type ScriptContractInput, type ScriptContract } from '@wildshard/format/scriptContract';
+import { ScriptContractSchema, decisionModuleContracts, scriptContractOf, type ScriptContractInput, type ScriptContract } from '@wildshard/format/scriptContract';
 import { OutputIndexSchema, type OutputFile } from '@wildshard/format/outputIndex';
 import { ShardNaturalSchema } from '@wildshard/format/shardSections';
 import { parseShardfile, type Shardfile } from '@wildshard/format/shardSchema';
@@ -115,7 +115,8 @@ export async function prepareProjectOutput(project: string, input: unknown, deci
     const value = parsed.assets.get(file.hash);
     if (value === undefined) overlays.push(file);
     else {
-      const script = file.kind === 'wasm' ? contracts.get(file.hash) ?? { abi: 0 as const } : undefined;
+      // HA25: a Wasm file no v2 row names is an ABI 0 module, which the format retired (WASM-HOST H26): refuse it here.
+      const script = file.kind === 'wasm' ? scriptContractOf(contracts, file.hash) : undefined;
       const checked = emitNamedBlobs([{ file, bytes: value, ...(script === undefined ? {} : { script }) }]), owned = checked.assets.get(file.hash);
       if (owned === undefined) throw new Error('Named output asset was not admitted');
       blobs.push({ file, bytes: owned, ...(script === undefined ? {} : { script }) });

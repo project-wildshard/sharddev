@@ -66,8 +66,9 @@ test('project ABI survives named reconstruction, disk, browser and native withou
 },30000);
 test('missing or mismatched project contracts refuse without guessing the ABI',async()=>{
   const f=fixture(),rows=scriptAdmissionRows(f.sections);
-  await expect(prepareProjectOutput(f.root,{namedFiles:[f.blob.file],assets:f.assets})).rejects.toThrow('Missing instrumentation');
-  expect(()=>validateShardfileAssets(f.shard,f.assets,hashImmutableBytes)).toThrow('Missing instrumentation');
+  // WASM-HOST H26: a Wasm file no v2 row names is an ABI 0 module, and ABI 0 is retired
+  await expect(prepareProjectOutput(f.root,{namedFiles:[f.blob.file],assets:f.assets})).rejects.toThrow('has no ABI v2 contract');
+  expect(()=>validateShardfileAssets(f.shard,f.assets,hashImmutableBytes)).toThrow('has no ABI v2 contract');
   expect(()=>v.parse(ReturnModulesSchema,[{...f.module,lane:'view'}])).toThrow();
   // format 0.87 admits project rows on the sim or view side (WASM-HOST H13 view rows); any other side refuses
   expect(()=>v.parse(ReturnModulesSchema,[{...f.module,side:'client'}])).toThrow();

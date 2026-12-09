@@ -1,7 +1,7 @@
 // SHARD-AUTHORING SA21 (J317): every refusal names a rule id, a one-line fix and a GUIDE.md section. The table must be
 // whole, and a seeded set of bad shards, run through the real `check`, must print all three for every refusal.
 // oxlint-disable-next-line import/no-nodejs-modules -- Seed bad projects under the repository's tmp.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve only owned fixture paths.
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -11,6 +11,7 @@ import { GUIDE_FILE, LINT_OTHER, LINT_RULES, REFUSAL_ANCHORS, REFUSAL_RULES, lin
 import { checkLines, lintOutcome, runCheck, type CheckResult, type StepOutcome } from './check';
 import { checkProject } from './checkProject';
 import { newProject } from '@wildshard/build/project';
+import { handwrittenTemplate } from '@wildshard/sdk/internal/handwritten';
 import { runCli } from './cli';
 import { draftMessage } from '@wildshard/upload/sharddev/draft';
 
@@ -171,6 +172,45 @@ describe('a seeded set of bad shards through the real check (SA21)', () => {
       writeFileSync(card, readFileSync(card, 'utf8').replaceAll('"isle"', '"Bad Slug!"'));
     })), ['source-schema']);
     expectNamed(await check(seeded('proof', project => { writeFileSync(resolve(project, 'proof.json'), '{ "steps": 3 }'); })), ['proof-tape-invalid']);
+  });
+
+  // HOST-AUDIT HA25: ABI 0 and v1 are retired (WASM-HOST H26), so check refuses both, as the api and engine do. A
+  // hand-written shard file's src/ (shard-stranger's shape) packs its own sim/scripts rows and Wasm, so the format refuses.
+  function handwritten(name: string, edit: (source: string) => void): string {
+    const source = resolve(scratch, name, 'src');
+    mkdirSync(resolve(scratch, name));
+    cpSync(handwrittenTemplate(), source, { recursive: true });
+    edit(source);
+    return source;
+  }
+  const scripts = (source: string): string => resolve(source, 'sections/sim/scripts.json');
+
+  it('an abi \'1.0\' decision row in a hand-written shard file', async () => {
+    const result = await check(handwritten('abi-one', source => {
+      const text = readFileSync(scripts(source), 'utf8');
+      expect(text).toContain('"abi":"2.0"');
+      writeFileSync(scripts(source), text.replaceAll('"abi":"2.0"', '"abi":"1.0"'));
+    }));
+    expectNamed(result, ['script-abi-retired']);
+    expect(result.refusals[0]?.message).toMatch(/Decision script \S+ is abi '1\.0'/u);
+  });
+
+  it('an ABI 0 module: a hand-written Wasm file no v2 row names', async () => {
+    const result = await check(handwritten('abi-zero-file', source => { writeFileSync(scripts(source), '[]\n'); }));
+    expectNamed(result, ['script-abi-retired']);
+    expect(result.refusals[0]?.message).toMatch(/Wasm module [0-9a-f]{64} has no ABI v2 contract/u);
+  });
+
+  it('an ABI 0 module: an authored Wasm blob with no v2 contract', async () => {
+    // A module exporting ABI 0's on_tick, the shape every pre-v2 script had.
+    const abiZero = Uint8Array.from([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 7, 11, 1, 7,
+      ...new TextEncoder().encode('on_tick'), 0, 0, 10, 4, 1, 2, 0, 11]);
+    expect(WebAssembly.Module.exports(new WebAssembly.Module(abiZero)).map(row => row.name)).toEqual(['on_tick']);
+    expectNamed(await check(seeded('abi-zero-blob', project => {
+      writeFileSync(resolve(project, 'behaviour/old.wasm'), abiZero);
+      writeFileSync(resolve(project, 'generators/output.ts'), "import type { ProjectOutput } from '@wildshard/sdk/projectOutput';\n\n"
+        + "export const output = { blobs: [{ name: 'behaviour/old.wasm', kind: 'wasm', source: 'behaviour/old.wasm' }] } satisfies ProjectOutput;\n");
+    })), ['script-abi-retired']);
   });
 
   it('passes a fresh project with one warning: its shard file is an unprepared draft (J198)', async () => {

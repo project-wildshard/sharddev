@@ -53,7 +53,7 @@
     "@types/three": "0.186.0",
     "@typescript/typescript6": "6.0.2",
     "@valibot/to-json-schema": "1.8.0",
-    "@wildshard/format": "npm:@wildshard/shard-format@0.87.1",
+    "@wildshard/format": "npm:@wildshard/shard-format@0.88.3",
     "@wildshard/kit": "workspace:*",
     "@wildshard/upload": "workspace:*",
     "ajv": "6.15.0",
@@ -74,7 +74,7 @@
   "devDependencies": {
     "@dimforge/rapier3d-simd": "0.21.0",
     "@types/node": "24.3.1",
-    "@wildshard/engine": "0.1.125",
+    "@wildshard/engine": "0.1.129",
     "@wildshard/sdk": "link:.",
     "happy-dom": "21.0.4",
     "postprocessing": "6.39.5",
@@ -510,7 +510,6 @@
     "./internal/engine/quest/players": "./src/sharddev/internal-engine/quest/players.ts",
     "./internal/engine/saves/store": "./src/sharddev/internal-engine/saves/store.ts",
     "./internal/engine/script/decision": "./src/sharddev/internal-engine/script/decision.ts",
-    "./internal/engine/script/decisionModule": "./src/sharddev/internal-engine/script/decisionModule.ts",
     "./internal/engine/script/groupStepV2": "./src/sharddev/internal-engine/script/groupStepV2.ts",
     "./internal/engine/script/host": "./src/sharddev/internal-engine/script/host.ts",
     "./internal/engine/script/moduleV2": "./src/sharddev/internal-engine/script/moduleV2.ts",
@@ -540,11 +539,7 @@
     "./internal/engine/world/registry": "./src/sharddev/internal-engine/world/registry.ts",
     "./internal/engine/world/scalarChannel": "./src/sharddev/internal-engine/world/scalarChannel.ts",
     "./internal/engine/world/skyRig": "./src/sharddev/internal-engine/world/skyRig.ts",
-    "./internal/engine/world/steppeWind": "./src/sharddev/internal-engine/world/steppeWind.ts",
-    "./as/prelude": "./src/deprecated/as/prelude.ts",
-    "./directorAbi": "./src/deprecated/directorAbi.ts",
-    "./test/compileDualScriptV2": "./src/deprecated/test/compileDualScriptV2.ts",
-    "./commons/practiceCourse": "./src/deprecated/commons/practiceCourse.ts"
+    "./internal/engine/world/steppeWind": "./src/sharddev/internal-engine/world/steppeWind.ts"
   },
   "sideEffects": [
     "./src/sharddev/!(bakePublication).*",

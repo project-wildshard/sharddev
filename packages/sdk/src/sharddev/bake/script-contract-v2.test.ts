@@ -33,9 +33,9 @@ test('an abi 2 contract refuses another lane, other pages, unpinned revisions an
   expect(() => admitScriptContract(bytes, v.parse(ScriptContractSchema, contract('view', { ioBytes: 65536 + 16 })))).toThrow('exceeds its pages');
 });
 
-test('the v0 and v1 contract rows are unchanged', () => {
-  expect(v.parse(ScriptContractSchema, { abi: 0 })).toEqual({ abi: 0 });
-  expect(v.parse(ScriptContractSchema, { abi: 1, pages: 1 })).toEqual({ abi: 1, pages: 1 });
+test('the v0 and v1 contract rows are refused: ABI 0 and v1 are retired (WASM-HOST H26)', () => {
+  expect(() => v.parse(ScriptContractSchema, { abi: 0 })).toThrow();
+  expect(() => v.parse(ScriptContractSchema, { abi: 1, pages: 1 })).toThrow();
   expect(() => v.parse(ScriptContractSchema, { abi: 1, pages: 1, lane: 'view' })).toThrow();
   expect(() => v.parse(ScriptContractSchema, { abi: 2, pages: 1 })).toThrow();
 });
