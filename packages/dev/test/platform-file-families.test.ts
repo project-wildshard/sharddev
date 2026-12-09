@@ -42,7 +42,9 @@ test('shared names require the defining type and keep private neighbours custom'
   // v0.4.0 still names the wildlife page the feed's cut deleted. Its rows are read here until format moves at the lift.
   // Engine SA25 (0.1.35) renamed productCreatures to folderCreatures; format still names the old reader (SHARD-SOURCE SA25b).
   const retired = new Map([['src/game/population/wildlife.ts', 'src/game/population/wildlifeFeature.ts'],
-    ['src/game/population/productCreatures.ts', 'src/game/population/folderCreatures.ts']]);
+    ['src/game/population/productCreatures.ts', 'src/game/population/folderCreatures.ts'],
+    // HOST-AUDIT HA5 (engine 0.1.130) moved game/plugin/director to game/shard; format 0.95.0 still names the old path.
+    ['src/game/plugin/director.ts', 'src/game/shard/director.ts']]);
   // ONE-FORMAT OF30 cut B (engine 5eb35ecee): folderCreatures.ts went with no successor; format keeps the
   // product-creatures families only so Driftwood r4/r5 originals still admit (J506), and no engine reads them.
   // FORMAT-PRUNE FP20 (engine 5dac625fc): looks/speciesBook.ts went too; the packed-looks families stay for kept originals.
