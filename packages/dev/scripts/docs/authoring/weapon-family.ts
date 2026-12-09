@@ -1,4 +1,4 @@
-import { registerWeaponFamily } from '@wildshard/engine/game/plugin/weaponFamily';
+import { registerWeaponFamily } from '@wildshard/engine/game/weapons/weaponFamily';
 
 /** runtime/ only: register an existing constructor in the explicit session-local registry. */
 export function weaponFamilyExample(

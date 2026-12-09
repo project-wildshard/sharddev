@@ -186,7 +186,7 @@ Views, audio, contacts, aim, ammunition and native continuations retain their
 real owners. Profiles are not arbitrary new weapon algorithms.
 
 Only a trusted `runtime/` imports
-`@wildshard/engine/game/plugin/weaponFamily.registerWeaponFamily`. It registers an
+`@wildshard/engine/game/weapons/weaponFamily.registerWeaponFamily`. It registers an
 existing weapon constructor in a caller-owned session registry, with a bounded
 shard-local name; duplicate/reserved names and tool constructors refuse. Signal
 and Sky use this for their native lash/fan. An author row naming a family does

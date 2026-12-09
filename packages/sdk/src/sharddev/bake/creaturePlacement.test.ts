@@ -1,6 +1,6 @@
 import { expect, expectTypeOf, test } from 'vitest';
 import { sampleCreatureGroup as nativeGroup, selectCreatureSites as nativeSites,
-  type CreatureGroupSpec as NativeSpec } from '@wildshard/engine/game/plugin/brain';
+  type CreatureGroupSpec as NativeSpec } from '@wildshard/engine/game/ai/brain';
 import { Rng as NativeRng } from '@wildshard/format/seededRng';
 import { Rng } from '../random';
 import { sampleCreatureGroup, selectCreatureSites, type CreatureGroupSpec } from './creaturePlacement';

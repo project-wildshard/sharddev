@@ -91,7 +91,7 @@ export interface NumericChannelOutput {
 }
 const NUMERIC_PROPERTIES: readonly ClientChannelProperty[] = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'scaleX', 'scaleY', 'scaleZ', 'value', 'turn', 'visible'];
 /** A numeric group's outputs as programs of at most twelve channels each (`<prefix>.<n>`), every read a declared owner
- *  path: build-time authoring for `@wildshard/engine/game/plugin/channelPrograms` (a sky's frame, a weather's look). */
+ *  path: build-time authoring for `@wildshard/engine/game/animation/channelPrograms` (a sky's frame, a weather's look). */
 export function numericChannelPrograms(prefix: string, group: string, outputs: readonly NumericChannelOutput[]): ClientChannelProgram[] {
   const programs: ClientChannelProgram[] = [];
   for (let at = 0; at < outputs.length; at += NUMERIC_PROPERTIES.length) {

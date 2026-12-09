@@ -3,7 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { BufferGeometry, Group, InstancedMesh, MeshBasicMaterial } from 'three';
-import { createClientChannelView } from '@wildshard/engine/game/plugin/clientChannelView';
+import { createClientChannelView } from '@wildshard/engine/game/animation/clientChannelView';
 import { moverChannelValues } from '@wildshard/format/moverPose';
 
 export function mapRest(scene, programs, poses) {

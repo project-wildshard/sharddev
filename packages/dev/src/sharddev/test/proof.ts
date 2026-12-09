@@ -20,7 +20,7 @@ import type { ShardFolder } from '@wildshard/engine/game/shardfile/shardFolder';
 import type { SimHost } from '@wildshard/engine/sim';
 import { loadHeadlessFolder } from '@wildshard/engine/host/headlessFolder';
 import { serverInputFiles } from '@wildshard/engine/game/shardfile/serverSkinRigs';
-import { createShardfileSim, type ShardfileSimulation } from '@wildshard/engine/game/plugin/simulation';
+import { createShardfileSim, type ShardfileSimulation } from '@wildshard/engine/game/shard/simulation';
 import { createQuestLedger } from '@wildshard/engine/game/quest/ledger';
 import { SaveStore } from '@wildshard/engine/saves/store';
 import { actRoutes } from '@wildshard/engine/sim/actRoutes';

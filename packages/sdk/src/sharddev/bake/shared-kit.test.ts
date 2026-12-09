@@ -4,7 +4,7 @@ import { forearm, gloveFist, riderArm } from '@wildshard/engine/player/firstPers
 import { SWORD_WOOD } from '@wildshard/engine/game/weapons/starterMeleeProfile';
 import STARTER_BOW from '@wildshard/engine/game/weapons/starterBow.json' with { type: 'json' };
 import PICKUPS from '@wildshard/engine/game/data/pickupCatalogue' with { type: 'json' };
-import { TREE_SPECS } from '@wildshard/engine/world/forest/treeSpec';
+import { TREE_SPECS } from '@wildshard/engine/world/trees/treeSpec';
 import { BARREL_BODY } from '@wildshard/engine/world/interact/barrel';
 import { sharedMeleeAuthorBase } from '@wildshard/kit/weapons/meleeProfile';
 import { sharedBowAuthorBase } from '@wildshard/kit/weapons/bowProfile';

@@ -26,6 +26,14 @@ export interface ViewmodelFeel {
   portraitFov?: number
 }
 /** How the held melee model sits in the view: shrink, offset, tilt and yaw. */
+/** HOST-AUDIT HA14: one thumb button of a held item, as engine 0.1.130's `WeaponUi.verbs` reads it. */
+export interface ItemTouchVerb {
+  readonly action: string
+  readonly press: 'tap' | 'hold' | 'toggle' | 'draw' | 'charge'
+  readonly label?: string
+  readonly icon?: string
+}
+
 export interface MeleeFraming {
   shrink: number
   dx: number
@@ -49,7 +57,10 @@ export interface EquipmentUi<
     bagLabelFor?: string
   }
   inputContext?: string
-  touch: Touch
+  /** Deprecated by HOST-AUDIT HA14 (engine 0.1.130): a row says its `verbs`; the engine falls back to these. */
+  touch?: Touch
+  /** HOST-AUDIT HA14: the item's thumb buttons, the primary first; a row without them draws its touch mode's. */
+  verbs?: readonly ItemTouchVerb[]
   lockOn: boolean
   melee: boolean
   tracers: boolean

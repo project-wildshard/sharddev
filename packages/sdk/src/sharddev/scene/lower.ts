@@ -10,11 +10,13 @@ import { hungOf, isSolid, motionOf, paintedPixels, Water, type HangOptions, type
 import type { PlaceLink, PlacePoint, PlaceTags, PlaceVolume } from '@wildshard/format/placeTags';
 import type { WaypointPost } from '@wildshard/format/waypoints';
 import type { WaterFall } from '@wildshard/format/waterMotion';
+import { heldDocument, modelFile, type AuthorCamp, type AuthorModelRow, type AuthorPlayerLevels, type AuthorPopulation, type AuthorScenePages, type AuthorSenses, type AuthorWeatherRow, type AuthorWidget } from '../hostRows';
+import type { NamedBlob } from '../blobs';
 import { dockOf, dockRefusals, sceneVehicles, vehicleKindOf, type DockOptions, type VehicleKindOptions } from './vehicle';
 import type { VehicleDock, VehicleKind, VehicleSurfaceGrip } from '@wildshard/format/vehicles';
 import type {
   Rgb, SceneCollider, SceneDraw, SceneSky, SceneGeometry, SceneGround, SceneLight, SceneLook, SceneMaterial, SceneMotion, ScenePart, ScenePoints, ScenePost, SceneSprite, SceneTexture,
-  SceneDetailScatter, SceneEmitter, SceneField, SceneMove, ScenePickup, SceneCreature, SceneRace, SceneSpawnRow, SceneStateWrite, SceneSwing, SceneTool, SceneTouch, SceneWater, ShardIdentityInput, ShardScene, Vec3,
+  SceneDetailScatter, SceneEmitter, SceneField, SceneMove, ScenePickup, SceneCreature, SceneRace, SceneSpawnRow, SceneStateWrite, SceneSwing, SceneTool, SceneTouch, SceneWater, SceneHostRows, ShardIdentityInput, ShardScene, Vec3,
 } from './description';
 import { compileWorldCreature } from './worldCreature';
 import { SceneRefusalError } from './refusal';
@@ -466,6 +468,15 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   const posts: { id: string; at: Object3D; options: WaypointOptions }[] = [], partTags = new Map<Object3D, readonly string[]>();
   const points: { id: string; at: Object3D; tags: readonly string[]; radius?: number }[] = [], volumes: { id: string; at: Object3D; tags: readonly string[]; shape: VolumeShape }[] = [];
   const links: PlaceLink[] = [], falls: { id: string; from: Object3D; to: Object3D; width: number; speed: number; feeds?: string }[] = [];
+  // HOST-AUDIT HA7, HA9, HA11, HA14, HA28: the newer rows, each the format's own, kept as declared
+  const weather: AuthorWeatherRow[] = [], widgets: AuthorWidget[] = [], models: AuthorModelRow[] = [], held: NamedBlob[] = [];
+  let styled: SceneHostRows['style'];
+  const camps: AuthorCamp[] = [];
+  let population: AuthorPopulation | undefined, pages: AuthorScenePages | undefined, levels: AuthorPlayerLevels | undefined, senses: AuthorSenses | undefined;
+  const once = <T>(name: string, seen: T | undefined, value: T): T => {
+    if (seen !== undefined) throw new SceneRefusalError(name, `world.${name} is called twice`, `Declare the shard's ${name} once`);
+    return structuredClone(value);
+  };
   const anchor = (kind: string, id: string): void => {
     if (!/^[a-z][a-zA-Z0-9.-]{0,127}$/u.test(id)) throw new SceneRefusalError(id, `a ${kind} id is not a shardfile id`, 'Name it like `slice.pond`: a lower-case letter, then letters, digits, dots and dashes');
     if (anchorIds.has(`${kind}:${id}`)) throw new SceneRefusalError(id, `two ${kind}s share this id`, `Give every world.${kind} its own id`);
@@ -635,6 +646,31 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
     volume: (id, at, options) => { anchor('place', id); volumes.push({ id, at, tags: [...options.tags], shape: options.shape }); },
     link: (from, to, options = {}) => { links.push({ from, to, ...(options.oneWay === undefined ? {} : { oneWay: options.oneWay }), ...(options.cost === undefined ? {} : { cost: options.cost }), ...(options.tags === undefined ? {} : { tags: [...options.tags] }) }); },
     falls: (id, from, to, options) => { anchor('falls', id); falls.push({ id, from, to, width: options.width, speed: options.speed, ...(options.feeds === undefined ? {} : { feeds: options.feeds }) }); },
+    weather: (row) => { weather.push(structuredClone(row)); },
+    style: (row, styleFields) => {
+      if (styled !== undefined) throw new SceneRefusalError('style', 'world.style is called twice', 'A shard has one look style: declare it once');
+      styled = styleFields === undefined ? { style: structuredClone(row) } : { style: structuredClone(row), fields: structuredClone([...styleFields]) };
+    },
+    widget: (row) => { widgets.push(structuredClone(row)); },
+    camp: (row) => { camps.push(structuredClone(row)); },
+    population: (row) => { population = once('population', population, row); },
+    pages: (section) => { pages = once('pages', pages, section); },
+    levels: (section) => { levels = once('levels', levels, section); },
+    senses: (section) => { senses = once('senses', senses, section); },
+    // HA11: a row's files ride with the held documents as named files, each under the name the row uses
+    model: (row, files = {}) => {
+      models.push(structuredClone(row));
+      for (const [name, bytes] of Object.entries(files)) {
+        try { held.push(modelFile(name, bytes)); } catch (error) {
+          throw new SceneRefusalError(name, `the model file ${name} is not admitted: ${error instanceof Error ? error.message : String(error)}`, 'Give a .glb, .ktx2 or image file under the name the row uses');
+        }
+      }
+    },
+    held: (heldClass, id, document) => {
+      try { held.push(heldDocument(heldClass, id, document)); } catch (error) {
+        throw new SceneRefusalError(id, `the held document is not a ${heldClass}: ${error instanceof Error ? error.message : String(error)}`, `Write it as the format's ${heldClass} document`);
+      }
+    },
     detail: (id, mesh, options) => {
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/u.test(id)) throw new SceneRefusalError(id, 'a detail id is not a look id', 'Name it like `moss-grass`: lower case, digits, dots, dashes and underscores');
       if (detailRequests.some((d) => d.id === id)) throw new SceneRefusalError(id, 'two detail layers share this id', 'Give every world.detail its own id');
@@ -758,6 +794,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
     identity, parts: lowered, materials: Object.fromEntries(tables.materials), textures: Object.fromEntries(tables.textures),
     geometries: Object.fromEntries(tables.geometries), look: { fog, background, post, sky }, ground, spawn, anchored,
     ...(days === undefined ? {} : { days }),
+    ...hostOf(hostRows(weather, styled, widgets, models, held), { camps, population, pages, levels, senses }),
     ...(details.length === 0 ? {} : { details }),
     ...(creatures.length === 0 ? {} : { creatures }),
     ...(music === null && ambience === null ? {} : { sound: { music, ambience } }),
@@ -821,4 +858,26 @@ export function sceneSummary(shard: ShardScene): { part: string; draws: number; 
     triangles: part.draws.reduce((n, d) => n + (shard.geometries[d.geometry]?.triangles ?? 0) * (d.instances?.count ?? 1), 0),
     sprites: part.sprites.length + part.points.reduce((n, c) => n + c.positions.length / 3, 0), lights: part.lights.length, colliders: part.colliders.length, water: part.water.length, materials: part.materials.length, textures: part.textures.length,
   }));
+}
+
+/** HOST-AUDIT HA7, HA9, HA11, HA14, HA28: the newer rows a scene declared, each only when given. */
+function hostRows(weather: readonly AuthorWeatherRow[], styled: SceneHostRows['style'], widgets: readonly AuthorWidget[], models: readonly AuthorModelRow[], held: readonly NamedBlob[]): SceneHostRows {
+  const rows: { weather?: readonly AuthorWeatherRow[]; style?: NonNullable<SceneHostRows['style']>; widgets?: readonly AuthorWidget[]; models?: readonly AuthorModelRow[]; held?: readonly NamedBlob[] } = {};
+  if (weather.length > 0) rows.weather = weather;
+  if (styled !== undefined) rows.style = styled;
+  if (widgets.length > 0) rows.widgets = widgets;
+  if (models.length > 0) rows.models = models;
+  if (held.length > 0) rows.held = held;
+  return rows;
+}
+
+/** HA12/13, HA15, HA20, HA30: the scene's host rows with its camps, population, pages and levels, or nothing when it declared none. */
+function hostOf(rows: SceneHostRows, more: { camps: readonly AuthorCamp[]; population: AuthorPopulation | undefined; pages: AuthorScenePages | undefined; levels: AuthorPlayerLevels | undefined; senses: AuthorSenses | undefined }): { host?: SceneHostRows } {
+  const host: { -readonly [K in keyof SceneHostRows]: SceneHostRows[K] } = { ...rows };
+  if (more.camps.length > 0) host.camps = more.camps;
+  if (more.population !== undefined) host.population = more.population;
+  if (more.pages !== undefined) host.pages = more.pages;
+  if (more.levels !== undefined) host.levels = more.levels;
+  if (more.senses !== undefined) host.senses = more.senses;
+  return Object.keys(host).length === 0 ? {} : { host };
 }

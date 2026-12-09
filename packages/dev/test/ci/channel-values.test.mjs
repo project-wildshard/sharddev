@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseClientChannels } from '@wildshard/format/clientChannels';
 import { NumericInputError } from '@wildshard/engine/core/faults';
-import { admittedClientChannels, planMergedChannels, publishMergedChannels } from '@wildshard/engine/game/plugin/channels';
+import { admittedClientChannels, planMergedChannels, publishMergedChannels } from '@wildshard/engine/game/animation/channels';
 
 function timed(name, run) {
   test(name, { timeout: 9500 }, () => {

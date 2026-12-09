@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { ClientChannels } from '../clientChannels';
-import { admittedClientChannels, createClientChannels } from '@wildshard/engine/game/plugin/channels';
+import { admittedClientChannels, createClientChannels } from '@wildshard/engine/game/animation/channels';
 
 const observation = { time: 1, delta: 1 / 60, values: [1] };
 

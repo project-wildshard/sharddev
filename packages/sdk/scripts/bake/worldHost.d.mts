@@ -1,7 +1,7 @@
 import type { Scene } from 'three';
 import type { SkyRig } from '@wildshard/engine/world/skyRig';
 import type { Terrain } from '@wildshard/engine/world/Terrain';
-import type { Forest } from '@wildshard/engine/world/forest/Forest';
+import type { Forest } from '@wildshard/engine/world/trees/Forest';
 import type { Physics } from '@wildshard/engine/physics/Physics';
 import type { WorldRegistry, ColliderDesc } from '@wildshard/engine/world/registry';
 import type { ModelPlacementVisitor } from '@wildshard/engine/models/model';

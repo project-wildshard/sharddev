@@ -8,7 +8,7 @@ import { enterOwner } from '@wildshard/engine/app/ownership';
 import { fetchDeflatedBytes } from '@wildshard/engine/core/deflate';
 import * as pacing from '@wildshard/engine/core/framePacing';
 import * as workSlices from '@wildshard/engine/core/workSlice';
-import { assembleWholeGeometryViews, fetchLaneBake, readWholeGeometry, unshuffleLanes } from '@wildshard/engine/game/plugin/geometry';
+import { assembleWholeGeometryViews, fetchLaneBake, readWholeGeometry, unshuffleLanes } from '@wildshard/engine/game/models/geometry';
 import { provideRuntimeFolder } from '@wildshard/engine/game/shardfile/runtimeFolder';
 import { emptyShardfile } from '../author';
 import { staticGlb } from './glb';

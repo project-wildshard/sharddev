@@ -98,7 +98,7 @@ test('the new author beats a grey blob with its sword on the tape and the quest 
  const {HeadlessSimulation}=await import('@wildshard/engine/host/headless');
  const {folderHeadlessSections}=await import('@wildshard/engine/host/headlessSections');
  const {outputDescriptor}=await import('@wildshard/engine/game/shardfile/outputDescriptor');
- const {createShardfileSim}=await import('@wildshard/engine/game/plugin/simulation');
+ const {createShardfileSim}=await import('@wildshard/engine/game/shard/simulation');
  const {loadRapier}=await import('@wildshard/engine/physics/rapier');
  const {serializeSimSnapshot,snapshotSimHostBytes}=await import('@wildshard/engine/sim/snapshot');
  const engineRequire=createRequire(import.meta.resolve('@wildshard/engine/package.json'));

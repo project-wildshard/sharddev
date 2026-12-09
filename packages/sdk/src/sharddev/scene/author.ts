@@ -11,6 +11,7 @@ import type { LandingOptions, PayoffOptions } from './landing';
 import type { ShardRows } from '@wildshard/format/rows';
 import type { PostUnlock } from '@wildshard/format/waypoints';
 import type { WaterDriver, WaterSwell } from '@wildshard/format/waterMotion';
+import type { AuthorCamp, AuthorHeldClass, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
 
 /**
  * AUTHORING-PARITY AP1: what an author's scene module calls besides three.js itself. Everything here runs at compile time
@@ -277,6 +278,37 @@ export interface ShardWorld {
   /** HOST-AUDIT HA10 (G4): a falling sheet of water from `from`'s world position (the lip) to `to`'s (the foot), its width
    *  and speed at the lip, and the water body it feeds (a `Water`'s `id`). It draws and sounds; it is not swum. */
   falls: (id: string, from: Object3D, to: Object3D, options: { readonly width: number; readonly speed: number; readonly feeds?: string }) => void;
+  /** HOST-AUDIT HA9 (G3): a plain weather row (format `world/weather`): its states and, optionally, its `climate` (declared
+   *  channels, local cells, quest holds, strikes, wind, lifts and rain cover). In the order declared. */
+  weather: (row: AuthorWeatherRow) => void;
+  /** HOST-AUDIT HA7 (G5): the one look style (`look.style`: a lighting preset or graph, masks, tone, screen states, an
+   *  image chain) and the world fields it reads (`look.fields`). Once. */
+  style: (style: AuthorLookStyle, fields?: readonly AuthorWorldField[]) => void;
+  /** HOST-AUDIT HA28 (G25): a widget the engine draws (`ui/ui` `widgets`: a meter, a readout, a panel...), bound to
+   *  declared state. In the order declared. */
+  widget: (row: AuthorWidget) => void;
+  /** HOST-AUDIT HA11 (G9): a model in the shard's one model library (`models/library`): a GLB or a card, its lods, far
+   *  card, proxies, sockets, colliders and lights. In the order declared. `files` holds each file the row names (its GLB,
+   *  lods, far form, proxy, mesh colliders, card image), emitted under exactly that name; engine 0.1.130 refuses a row
+   *  naming a file the build does not hold, and so does the build. */
+  model: (row: AuthorModelRow, files?: Readonly<Record<string, Uint8Array>>) => void;
+  /** HOST-AUDIT HA14 (G7): an item's held document (`items/held/<class>/<id>.json`), checked as its class; the item row
+   *  names it by `held`. */
+  held: (heldClass: AuthorHeldClass, id: string, document: unknown) => void;
+  /** HOST-AUDIT HA15 (G8): a camp (`actors/creatures` `camps`): a seeded spawn area of one species (a roster, a wildlife
+   *  ring, a herd) with its variants, level band, conditions, leash and moves. In the order declared. */
+  camp: (row: AuthorCamp) => void;
+  /** HA15: the population over every camp (`actors/creatures` `population`): the seed, the slots, the default leash, the
+   *  attack budget and the minimum wind-up. Once. */
+  population: (row: AuthorPopulation) => void;
+  /** HOST-AUDIT HA12/13: the shard's pages (`world/pages`): stacked layers and the forest, meadow, cave, interior and
+   *  mover pages. Once. */
+  pages: (section: AuthorScenePages) => void;
+  /** HOST-AUDIT HA30: the player's levels (`player/levels`): level bands and the XP rules. Once. */
+  levels: (section: AuthorPlayerLevels) => void;
+  /** HOST-AUDIT HA20: what hides and alerts the player (`actors/senses`): cover, stance, noise, ambush, safe volumes and
+   *  talk grace. Once. */
+  senses: (section: AuthorSenses) => void;
 }
 
 /** HA29: a `world.waypoint`'s kind and how it opens (absent: a respawn post is open, the others open when reached). */

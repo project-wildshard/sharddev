@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { BufferAttribute, BufferGeometry, Float16BufferAttribute, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { assembleWholeGeometryViews, type WholeGeometryPiece } from '@wildshard/engine/game/plugin/geometry';
+import { assembleWholeGeometryViews, type WholeGeometryPiece } from '@wildshard/engine/game/models/geometry';
 import { wholeGeometryPieces } from '@wildshard/engine/game/shardfile/wholeGeometryPieces';
 import { joinWholePieces, joinWholePieceSteps } from './wholePieceJoin';
 

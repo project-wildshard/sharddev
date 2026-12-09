@@ -66,11 +66,31 @@ test('`@wildshard/sdk/headless` names the engine the shard pins: its folder, ver
 
 // SI6: the engine internals a shard's tests read sit behind `@wildshard/sdk/internal/engine/<path>`, each with its removal note (SI8).
 const internal = Object.entries(pkg.exports).filter(([key]) => key.startsWith('./internal/engine/'));
+/** HOST-AUDIT HA5 (engine 0.1.130) dissolved `game/plugin/`: these sdk paths keep their names, which shard tests import,
+ *  and re-export the engine module from where it moved. */
+const HA5_MOVED: ReadonlyMap<string, string> = new Map([
+  ['game/plugin/animation', 'game/animation/creaturePoses'],
+  ['game/plugin/bakedGeometry', 'game/models/bakedGeometry'],
+  ['game/plugin/bossPhase', 'game/boss/bossPhase'],
+  ['game/plugin/channelPrograms', 'game/animation/channelPrograms'],
+  ['game/plugin/channels', 'game/animation/channels'],
+  ['game/plugin/creatureFrame', 'game/animation/creatureFrame'],
+  ['game/plugin/director', 'game/shard/director'],
+  ['game/plugin/geometry', 'game/models/geometry'],
+  ['game/plugin/moduleHash', 'game/shard/moduleHash'],
+  ['game/plugin/mover', 'game/movers/mover'],
+  ['game/plugin/nativeItems', 'game/weapons/nativeItems'],
+  ['game/plugin/quests', 'game/quest/questBridge'],
+  ['game/plugin/scene', 'game/models/scene'],
+  ['game/plugin/simulation', 'game/shard/simulation'],
+  ['game/plugin/ui', 'game/ui/scriptViews'],
+  ['world/steppeWind', 'world/worldWind'],
+]);
 test('every internal engine row re-exports exactly its engine path, resolves, and names SI8 as its removal', () => {
   expect(internal.length).toBeGreaterThan(200);
   const require = createRequire(resolve(SDK, 'package.json'));
   for (const [key, file] of internal) {
-    const engine = `@wildshard/engine/${key.slice('./internal/engine/'.length)}`, text = readFileSync(resolve(SDK, file), 'utf8');
+    const path = key.slice('./internal/engine/'.length), engine = `@wildshard/engine/${HA5_MOVED.get(path) ?? path}`, text = readFileSync(resolve(SDK, file), 'utf8');
     expect(new Set([...text.matchAll(/from '([^']+)'/gu)].map(match => match[1])), key).toEqual(new Set([engine]));
     expect(text, key).toContain('Removal: SI8');
     expect(() => require.resolve(engine), key).not.toThrow();

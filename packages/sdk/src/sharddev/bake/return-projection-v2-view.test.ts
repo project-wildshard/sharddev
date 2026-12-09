@@ -9,7 +9,7 @@ import {lendCandidate} from '../../../test/fixtures/returnCandidate';
 // witness any more (H26), so the candidate answers against the rule its source states.
 
 test('a view return row projects to v2 and answers its rule',async()=>{
-  const row={id:'viewFixture',abi:'1.0',side:'view',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
+  const row={id:'viewFixture',abi:'2.0',side:'view',module:`blobs/wasm/${'0'.repeat(64)}.wasm`,
     source:'behaviour/view.as',binding:{shard:true},pages:1,onFail:'hold',on:['signal'],reads:['field'],commands:['channel'],
     fields:{night:'night',combat:'combat'},signals:{guide:'guide'},channels:{eligible:'eligible'},stateVersion:1,state:[],params:{}},registries={fields:new Map([['combat',1],['night',2]]),signals:new Map([['guide',1]]),channels:new Map([['eligible',1]])},authored=new Map([['behaviour/view.as',`import {Read,Do,Field,Channel,Signal} from './generated/viewFixture';
       export function onSignal(signal:i32,value:f64,source:i32):void{

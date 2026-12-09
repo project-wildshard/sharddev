@@ -7,6 +7,8 @@ import type { SceneLanding } from './landing';
 import type { PlaceTags } from '@wildshard/format/placeTags';
 import type { WaypointPost } from '@wildshard/format/waypoints';
 import type { WaterDriver, WaterFall, WaterSwell } from '@wildshard/format/waterMotion';
+import type { AuthorCamp, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
+import type { NamedBlob } from '../blobs';
 /**
  * AUTHORING-PARITY AP1: the scene description. An author writes an ordinary three.js scene inside `defineShard`; the
  * walker (`lower.ts`) reads it once into this plain, serialisable shape, and both back ends read only this: the shardfile
@@ -275,6 +277,29 @@ export interface SceneGround {
 
 export interface ShardIdentityInput { readonly slug: string; readonly name: string; readonly author?: string; readonly revision?: number; readonly seed?: number }
 
+/** HOST-AUDIT's newer rows a scene declares, each the format's own row (hostRows.ts). */
+export interface SceneHostRows {
+  /** HA9: `world.weather`'s plain weather rows, climate and all */
+  readonly weather?: readonly AuthorWeatherRow[];
+  /** HA7: `world.style`'s look style and world fields */
+  readonly style?: { readonly style: AuthorLookStyle; readonly fields?: readonly AuthorWorldField[] };
+  /** HA28: `world.widget`'s widgets */
+  readonly widgets?: readonly AuthorWidget[];
+  /** HA11: `world.model`'s model library rows */
+  readonly models?: readonly AuthorModelRow[];
+  /** HA14: `world.held`'s held documents, checked as named files */
+  readonly held?: readonly NamedBlob[];
+  /** HA15: `world.camp`'s camps and `world.population`'s rules */
+  readonly camps?: readonly AuthorCamp[];
+  readonly population?: AuthorPopulation;
+  /** HA12/13: `world.pages`' section */
+  readonly pages?: AuthorScenePages;
+  /** HA30: `world.levels`' section */
+  readonly levels?: AuthorPlayerLevels;
+  /** HA20: `world.senses`' section */
+  readonly senses?: AuthorSenses;
+}
+
 /** Everything the walker read from one run of the author's scene. */
 export interface ShardScene {
   readonly identity: ShardIdentityInput;
@@ -287,6 +312,9 @@ export interface ShardScene {
   readonly spawn: { readonly position: Vec3; readonly yaw: number };
   /** HOST-AUDIT HA6: `world.days`, the shard's one day clock and sky (format `world/days`); absent: the engine's default */
   readonly days?: ShardRows['days'][number];
+  /** HOST-AUDIT HA7, HA9, HA11, HA14, HA28: `world.style`, `world.weather`, `world.widget`, `world.model` and
+   *  `world.held`'s rows; absent: none of them */
+  readonly host?: SceneHostRows;
   /** AP25: gameplay rows placed at scene nodes (`world.trigger`, `world.interact`), their positions read from the nodes */
   readonly anchored: SceneAnchored;
   /** AP32c: `world.detail` layers (format `look.details`), counted from their InstancedMeshes; absent or empty: none */

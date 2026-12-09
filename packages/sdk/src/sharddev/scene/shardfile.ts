@@ -30,6 +30,7 @@ import type { WorldTargets } from '@wildshard/format/worldTargets';
 import { parseCompletion, type CompletionRows } from '@wildshard/format/completion';
 import * as viewDrawsFormat from '@wildshard/format/viewDraws';
 import { emitPlatformSections, type PlatformSectionName } from '../platformSections';
+import { withHostRows, type AuthorModelLibrary } from '../hostRows';
 import { startPosts } from '../places';
 import type { WaterDriver, WaterSwell } from '@wildshard/format/waterMotion';
 
@@ -76,6 +77,9 @@ export interface ShardfileOptions {
   readonly spots?: WorldTargets['spots'];
   /** meta MOSSGATE-ZONE MZ35: the shard's completion card (`ui/completion`), admitted as every card is */
   readonly completion?: CompletionRows;
+  /** HOST-AUDIT: any other platform section the pinned format names, by name, written through its defining parser (a
+   *  section the scene writes itself is refused, not replaced) */
+  readonly sections?: ReadonlyMap<PlatformSectionName, unknown>;
 }
 
 /** HOST-AUDIT HA8: the scene's `world/tags` (world.tags, place, volume, link), which the shard's tagged rows are read
@@ -86,7 +90,7 @@ function sceneSections(scene: ShardScene): ReadonlyMap<string, unknown> | undefi
 
 /** The platform sections a scene shard declares: its decision scripts, their moves and spots, its completion card, each only
  *  when given. */
-function declaredPlatform({ decisions = [], moves = [], spots = [], completion }: ShardfileOptions, scene: ShardScene, shard: Shardfile, stateModule?: string): GeneratedProject['output'] {
+function declaredPlatform({ decisions = [], moves = [], spots = [], completion, sections: extra }: ShardfileOptions, scene: ShardScene, shard: Shardfile, stateModule?: string): GeneratedProject['output'] {
   const sections = new Map<PlatformSectionName, unknown>();
   // HOST-AUDIT HA8: world.tags and the tagged places
   if (scene.anchored.places !== undefined) sections.set('world/tags', scene.anchored.places);
@@ -103,7 +107,17 @@ function declaredPlatform({ decisions = [], moves = [], spots = [], completion }
   if (completion !== undefined) sections.set('ui/completion', parseCompletion(completion));
   const plan = scenePagePlan(scene.anchored);
   if (plan !== null) sections.set('client/plan', plan);
-  return sections.size === 0 ? {} : { platform: emitPlatformSections(sections) };
+  const output: GeneratedProject['output'] = sections.size === 0 ? {} : { platform: emitPlatformSections(sections) };
+  // HOST-AUDIT HA11, HA14: world.model's library and world.held's documents, then the sections options name
+  const host = scene.host, models = host?.models ?? [];
+  return withHostRows(output, {
+    ...(models.length === 0 ? {} : { models: { models: [...models] } as AuthorModelLibrary }),
+    ...(host?.pages === undefined ? {} : { pages: host.pages }),
+    ...(host?.levels === undefined ? {} : { levels: host.levels }),
+    ...(host?.senses === undefined ? {} : { senses: host.senses }),
+    ...(host?.held === undefined ? {} : { held: host.held }),
+    ...(extra === undefined ? {} : { sections: extra }),
+  });
 }
 
 /**
@@ -1010,10 +1024,14 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
   const base = emptyShardfile({ slug: scene.identity.slug, name: scene.identity.name, author: scene.identity.author ?? 'Wildshard', saveRevision: scene.identity.revision ?? 1, seed: scene.identity.seed ?? 1 });
   const [sx, sy, sz] = scene.spawn.position;
   const spawnY = Math.max(sy, (ground?.heightAt(sx, sz) ?? 0) + 1);
+  // HOST-AUDIT HA7, HA9, HA28: the scene's look style, weather rows and widgets
+  const weather = scene.host?.weather ?? [], widgets = scene.host?.widgets ?? [], styled = scene.host?.style;
+  const camps = scene.host?.camps ?? [], population = scene.host?.population;
+  const lookStyle = styled === undefined ? {} : { style: styled.style, ...(styled.fields === undefined ? {} : { fields: [...styled.fields] }) };
   const product = {
     ...base, budgets: { ...base.budgets, library: libraryCost(files, library), sim: { resident: SIM_CEILING, compressed: libraryCost(files, terrain.critical).compressed } },
     serverBudget: { ...base.serverBudget, tickMicros: SERVER_TICK_MICROS, memory: SIM_CEILING },
-    look: { ...sceneLook(scene, lights, lookMaterials, swings), ...(details.length === 0 ? {} : { details }) }, spawn: { x: round(sx, 3), y: round(spawnY, 3), z: round(sz, 3), yaw: round(scene.spawn.yaw, 4) },
+    look: { ...sceneLook(scene, lights, lookMaterials, swings), ...(details.length === 0 ? {} : { details }), ...lookStyle }, spawn: { x: round(sx, 3), y: round(spawnY, 3), z: round(sz, 3), yaw: round(scene.spawn.yaw, 4) },
     terrain: { ...terrain.terrain, shadow: { cast: true, receive: true }, follow: 5 }, tiles: shardTiles, files: files.sort((a, b) => a.hash.localeCompare(b.hash)), edge: terrain.edge,
     critical: [...terrain.critical], far: null, library: [...base.library, ...library],
     props: { version: 1, family: 'pbr', overhang: OVERHANG, tiles: propTiles, panels, models: [], far: null, textures: [], colliders, ...(bodies.length === 0 ? {} : { bodies }), ...(Object.keys(propMaterials).length === 0 ? {} : { materials: propMaterials }) },
@@ -1023,11 +1041,17 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     items: STARTER_ITEMS,
     // MOSSGATE-ZONE MZ23: world.music and world.ambience, as the format's audio rows (no recordings: no audio bytes)
     ...(scene.sound === undefined ? {} : { audio: sceneAudioRows(base.audio, scene.sound.music, scene.sound.ambience) }),
-    ...(creatures.length === 0 && scene.days === undefined ? {} : { rows: { ...base.rows,
+    ...(creatures.length === 0 && scene.days === undefined && weather.length === 0 ? {} : { rows: { ...base.rows,
       ...(creatures.length === 0 ? {} : { species: [...base.rows.species, ...creatures.map((c) => c.species)], looks: [...base.rows.looks, ...creatures.map((c) => c.look)],
         strikes: [...base.rows.strikes, ...creatureStrikes(creatures)] }),
       // HOST-AUDIT HA6: world.days, the one clock and sky
-      ...(scene.days === undefined ? {} : { days: [...base.rows.days, scene.days] }) } }),
+      ...(scene.days === undefined ? {} : { days: [...base.rows.days, scene.days] }),
+      // HOST-AUDIT HA9: world.weather, climate and all
+      ...(weather.length === 0 ? {} : { weather: [...base.rows.weather, ...weather] }) } }),
+    // HOST-AUDIT HA28: world.widget
+    ...(widgets.length === 0 ? {} : { widgets: [...widgets] }),
+    // HOST-AUDIT HA15: world.camp and world.population on actors/creatures
+    ...(camps.length === 0 && population === undefined ? {} : { creatures: { ...base.creatures, ...(camps.length === 0 ? {} : { camps: [...camps] }), ...(population === undefined ? {} : { population }) } }),
     // HOST-AUDIT HA10: world.falls
     ...(scene.anchored.falls === undefined ? {} : { falls: [...scene.anchored.falls] }),
   };

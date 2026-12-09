@@ -188,6 +188,7 @@
   "@wildshard/sdk/headless/test/FakeGame",
   "@wildshard/sdk/headless/world/Heightfield",
   "@wildshard/sdk/headless/world/terrainHeight",
+  "@wildshard/sdk/hostRows",
   "@wildshard/sdk/immutable",
   "@wildshard/sdk/interactions",
   "@wildshard/sdk/internal/agentFiles",

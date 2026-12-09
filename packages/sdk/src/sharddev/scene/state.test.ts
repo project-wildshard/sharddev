@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { expect, test } from 'vitest';
 import { loadRapier } from '@wildshard/engine/physics/rapier';
-import { createShardfileSim } from '@wildshard/engine/game/plugin/simulation';
+import { createShardfileSim } from '@wildshard/engine/game/shard/simulation';
 import { solid, type ShardWorld } from './author';
 import { lowerShard } from './lower';
 import { SceneRefusalError } from './refusal';

@@ -14,7 +14,7 @@ const { folderHeadlessSections } = await import('@wildshard/engine/host/headless
 const { outputDescriptor } = await import('@wildshard/engine/game/shardfile/outputDescriptor');
 // engine 007a2f5fd (SHARD-COMPAT PR6): the server's read set is the format's rule now
 const { serverReadsFile } = await import('@wildshard/format/serverReads');
-const { createShardfileSim } = await import('@wildshard/engine/game/plugin/simulation');
+const { createShardfileSim } = await import('@wildshard/engine/game/shard/simulation');
 const { encounterRows } = await import('@wildshard/engine/sim/encounterRows');
 const { loadRapier } = await import('@wildshard/engine/physics/rapier');
 const { installDeclaredKitItems } = await import('@wildshard/engine/game/shardfile/declaredKitItems');

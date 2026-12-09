@@ -67,7 +67,7 @@ import { expandHarvestSource } from '@wildshard/sdk/internal/harvestSource';
 import { requireJournalImages } from '@wildshard/sdk/internal/journalIconSource';
 import { expandCombatSource } from '@wildshard/sdk/internal/combatSource';
 /** HOST-AUDIT HA29: whether every build writes the start post (on with the engine pin that reads `world/waypoints`). */
-const START_POSTS = false;
+const START_POSTS = true;
 /** The build's output with the start posts added to its platform sections. */
 function withStartPostsOutput<Output extends { readonly platform?: EmittedSections }>(output: Output, shard: Shardfile): Output {
   const platform = withStartPosts(output.platform, shard);

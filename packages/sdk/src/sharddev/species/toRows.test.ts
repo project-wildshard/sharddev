@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { parseRows } from '@wildshard/format/rows';
 import { emptyShardfile } from '@wildshard/engine/host/author';
-import { bakedSpec, seedHash, speciesResolver } from '@wildshard/engine/game/plugin/brain';
+import { bakedSpec, seedHash, speciesResolver } from '@wildshard/engine/game/ai/brain';
 import DUNES from '../../../test/fixtures/dunes-species-program.json' with { type: 'json' };
 import type { BrainedSpecies } from '../speciesBrains';
 import type { StrikeData } from '../species';

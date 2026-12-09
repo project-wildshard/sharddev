@@ -1,6 +1,6 @@
 // SHARD-AUTHORING SA12: the SDK's bake reader is its own; it reads the same geometry from the same bytes as the engine's.
 import { expect, test } from 'vitest';
-import * as engine from '@wildshard/engine/game/plugin/bakedGeometry';
+import * as engine from '@wildshard/engine/game/models/bakedGeometry';
 import type { BufferGeometry } from 'three';
 import { BAKED_BYTES, bakedGeometryBytes, pad4, readBakedGeometry, type BakedGeometryRow } from './bakedGeometry';
 

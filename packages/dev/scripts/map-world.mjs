@@ -5,7 +5,7 @@ import { inflateSync } from 'node:zlib';
 import { readBakedGeometry } from '@wildshard/sdk/kit/bakedGeometry';
 import { _applyChunkConstants } from '@wildshard/engine/core/config';
 import { configureLevel } from '@wildshard/engine/level/selection';
-import { placeForest } from '@wildshard/engine/world/forest/placement';
+import { placeForest } from '@wildshard/engine/world/trees/placement';
 
 import { BufferGeometry, Euler, Float32BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three';
 import { MapRaster } from '@wildshard/sdk/bake/mapRaster';

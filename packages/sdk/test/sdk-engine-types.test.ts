@@ -1,10 +1,10 @@
 // SHARD-AUTHORING SA12: the SDK defines its own author types, and this file (tsc-checked by tsconfig.author.json) keeps
 // each one equal to the engine type it stands for. When engine changes one of these types, `pnpm typecheck:author`
 // fails here, naming the SDK type to update.
-import type * as Animation from '@wildshard/engine/game/plugin/animation';
-import type * as Baked from '@wildshard/engine/game/plugin/bakedGeometry';
-import type * as Boss from '@wildshard/engine/game/plugin/bossPhase';
-import type * as Brain from '@wildshard/engine/game/plugin/brain';
+import type * as Animation from '@wildshard/engine/game/animation/creaturePoses';
+import type * as Baked from '@wildshard/engine/game/models/bakedGeometry';
+import type * as Boss from '@wildshard/engine/game/boss/bossPhase';
+import type * as Brain from '@wildshard/engine/game/ai/brain';
 import type * as Bow from '@wildshard/engine/combat/view/bowProfile';
 import type * as Melee from '@wildshard/engine/combat/meleeProfile';
 import type * as Clips from '@wildshard/sdk/species/clips';

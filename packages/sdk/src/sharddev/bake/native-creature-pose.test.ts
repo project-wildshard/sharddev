@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { Vector3 } from 'three';
 import { AnimalSim } from '@wildshard/engine/entities/AnimalSim';
-import { createNativeCreaturePoses, NativeCreaturePose, type NativeCreaturePoseRecipe } from '@wildshard/engine/game/plugin/animation';
-import { numericCreaturePose, numericCreaturePoseFromBook } from '@wildshard/engine/game/plugin/channelPrograms';
+import { createNativeCreaturePoses, NativeCreaturePose, type NativeCreaturePoseRecipe } from '@wildshard/engine/game/animation/creaturePoses';
+import { numericCreaturePose, numericCreaturePoseFromBook } from '@wildshard/engine/game/animation/channelPrograms';
 import { creaturePoseRows, numericChannelPrograms } from '../clientChannels';
 import { parsePackedCreatureLooks } from '@wildshard/format/speciesLooks';
 

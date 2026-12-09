@@ -1,5 +1,5 @@
 import { BufferGeometry, Group, InstancedMesh, MeshBasicMaterial } from 'three';
-import { createClientChannelView } from '@wildshard/engine/game/plugin/clientChannelView';
+import { createClientChannelView } from '@wildshard/engine/game/animation/clientChannelView';
 import { moverChannelValues, type MoverPose } from '@wildshard/format/moverPose';
 import { parseClientChannels } from '@wildshard/format/clientChannels';
 

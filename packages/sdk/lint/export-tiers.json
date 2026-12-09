@@ -139,6 +139,7 @@
     "./sections": "contract",
     "./platformSections": "contract",
     "./places": "rows",
+    "./hostRows": "rows",
     "./blobs": "contract",
     "./blobBytes": "contract",
     "./schemaValidation": "contract",

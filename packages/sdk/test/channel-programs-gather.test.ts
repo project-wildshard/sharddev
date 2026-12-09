@@ -1,7 +1,7 @@
 import {expect,test} from 'vitest';
 import {ClientChannels} from '@wildshard/sdk/clientChannels';
 import {parseClientChannels,type ClientChannelProgram} from '@wildshard/format/clientChannels';
-import {installChannelPrograms} from '@wildshard/engine/game/plugin/channelPrograms';
+import {installChannelPrograms} from '@wildshard/engine/game/animation/channelPrograms';
 import {onFault,type Fault} from '@wildshard/engine/core/faults';
 
 function row(id:string,input:string,target:string,bound?:string):ClientChannelProgram{

@@ -3,7 +3,7 @@ import { createTerrainField, terrainFieldPolicy } from '../src/sharddev/bake/nat
 import { forestDefaultTreeSpecs } from '../src/sharddev/bake/forest';
 import { buildTerrain } from '@wildshard/format/terrainField';
 import { CHUNK_HALF, ROAD_WIDTH, ROAD_LENGTH } from '@wildshard/format/contentBounds';
-import { TREE_SPECS } from '@wildshard/engine/world/forest/treeSpec';
+import { TREE_SPECS } from '@wildshard/engine/world/trees/treeSpec';
 
 
 test('native field and planting metadata retain complete signatures, mandatory dimensions and identity', () => {

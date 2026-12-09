@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadRapier } from '@wildshard/engine/physics/rapier';
 import { Physics } from '@wildshard/engine/physics/Physics';
-import { addBakedPieces } from '@wildshard/engine/game/plugin/simulation';
+import { addBakedPieces } from '@wildshard/engine/game/shard/simulation';
 import { proveEntryways } from '@wildshard/engine/game/bake/entryways';
 import { readBoundedFile } from '@wildshard/sdk/sourceReader';
 import { parseShardfile, type Shardfile } from '@wildshard/format/shardSchema';

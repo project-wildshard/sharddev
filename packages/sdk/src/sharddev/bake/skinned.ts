@@ -13,7 +13,7 @@ export type AuthorRiggedHullUrls = RiggedHullUrls;
  * (`readSourceModel`), runs its own processing on it (fit, retarget, merge, strip, recolour, re-skin: a generator function in
  * the shard's folder), and writes the result as a standard skinned glTF (`skinnedGlb`): a joint hierarchy with inverse
  * bind matrices, `JOINTS_0` / `WEIGHTS_0`, the animations as glTF channels and the shard's own JSON beside it. The client
- * only loads it (`@wildshard/engine/game/plugin/geometry` skinnedModel / creatureBodies), bit-exact: every float32 channel, the joint bind positions as JSON
+ * only loads it (`@wildshard/engine/game/models/geometry` skinnedModel / creatureBodies), bit-exact: every float32 channel, the joint bind positions as JSON
  * doubles, the weights as written (never renormalized) and an authored triangle soup restored. Every accessor rides
  * EXT_meshopt_compression (lossless: the vertex and index-sequence codecs return the exact bytes), about half the floats.
  *
@@ -128,7 +128,7 @@ export interface SkinnedPart {
 }
 /**
  * One skinned model to bake (`skinnedGlb`): its skeleton, its parts skinned over it, its clips and the shard's extras. The
- * runtime reads the GLB back bit-exact with the game's `skinnedModel` (`@wildshard/engine/game/plugin/geometry`), a creature body
+ * runtime reads the GLB back bit-exact with the game's `skinnedModel` (`@wildshard/engine/game/models/geometry`), a creature body
  * with `creatureBodies`.
  */
 export interface SkinnedBake {
