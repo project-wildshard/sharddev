@@ -56,6 +56,7 @@ import { readManifestSource, type ProjectManifestSource } from '@wildshard/sdk/p
 import { projectDecisionOptions } from '@wildshard/sdk/projectDecisions';
 import { projectDecisionBudget } from '@wildshard/sdk/internal/projectPolicy';
 import { nameBlob } from '@wildshard/sdk/blobs';
+import { withStartPosts } from '@wildshard/sdk/places';
 import { lowerMaterialGraphs } from '@wildshard/sdk/internal/materialGraphFiles';
 import { parseDiscoveryValues, type DiscoveryValues } from '@wildshard/format/discoveryValues';
 import { diagnosticNow } from '@wildshard/sdk/internal/diagnosticClock';
@@ -310,6 +311,8 @@ export async function buildProject(project: string, output?: string, options: { 
   // far proxy (`<source>/static/assets/baked/<slug>/far.*`, A7; byte for byte), so the engine needs no baked folder of its own
   const placed = options.placeholders === true ? await projectPlaceholders(expanded, assets) : withRepoFar(expanded, assets, shardStaticRoot(project));
   const shard = withEdgeObservations(validateProject(placed, assets, project, outputScriptAdmissionRows(loaded.output.platform), sections));
+  // HOST-AUDIT HA29: the start post (and the encounters' respawn posts) from the spawn, unless the shard writes its own
+  const platform = withStartPosts(loaded.output.platform, shard), product = platform === undefined ? loaded.output : { ...loaded.output, platform };
   phase('asset-admission');
   // The decision rows travel with the moves they bind, so a headless admission resolves the same registries as the build.
   await options.admit?.(shard, assets, projectPerformancePolicy(project, shard), outputPlatformPayloads(loaded.output.platform));
@@ -336,11 +339,11 @@ export async function buildProject(project: string, output?: string, options: { 
     const cook = await withDiscovery(project, withoutMovedWords(discovery), loaded.output.discovery, encoded?.input, assets);
     // PLAY-IN-30S TP13 (D1): the same pixels and meshes in fewer bytes, each blob under its new name and every reference
     // with it (`WILDSHARD_SAME_BYTES=off` builds without it, to measure what it takes)
-    const same = process.env['WILDSHARD_SAME_BYTES'] === 'off' ? undefined : await sameBytesAdmitted(shard, assets, loaded.output, cook);
+    const same = process.env['WILDSHARD_SAME_BYTES'] === 'off' ? undefined : await sameBytesAdmitted(shard, assets, product, cook);
     if (same !== undefined && same.stats.files > 0) console.info(sameBytesLine(shard.identity.slug, same.stats, same.renamed.size) + (same.glbKept ? '; GLB blobs kept as they are (the library declares their plain bytes)' : ''));
     phase('same-bytes');
     const written = same?.cook ?? cook;
-    descriptor = writeOutputProduct(same?.shard ?? shard, same?.assets ?? assets, destination, { ...loaded.output, ...same?.output, ...(shardVersion === undefined ? {} : { shardVersion }), ...(runtime === undefined ? {} : { runtime }), ...(written === undefined ? {} : { cook: written }) });
+    descriptor = writeOutputProduct(same?.shard ?? shard, same?.assets ?? assets, destination, { ...product, ...same?.output, ...(shardVersion === undefined ? {} : { shardVersion }), ...(runtime === undefined ? {} : { runtime }), ...(written === undefined ? {} : { cook: written }) });
     assertNoRenamedAudioNames(destination, encoded?.renamed ?? new Map());
     assertNoRenamedBlobNames(destination, same?.renamed ?? new Map());
     phase('product-write');

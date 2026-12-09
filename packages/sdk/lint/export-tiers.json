@@ -138,6 +138,7 @@
     "./measure": "contract",
     "./sections": "contract",
     "./platformSections": "contract",
+    "./places": "rows",
     "./blobs": "contract",
     "./blobBytes": "contract",
     "./schemaValidation": "contract",

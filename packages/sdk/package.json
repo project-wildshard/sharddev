@@ -214,6 +214,7 @@
     "./measure": "./src/sharddev/measure.ts",
     "./sections": "./src/sharddev/sections.ts",
     "./platformSections": "./src/sharddev/platformSections.ts",
+    "./places": "./src/sharddev/places.ts",
     "./blobs": "./src/sharddev/blobs.ts",
     "./blobBytes": "./src/sharddev/blobBytes.ts",
     "./schemaValidation": "./src/sharddev/schemaValidation.ts",
