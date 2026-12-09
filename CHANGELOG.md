@@ -23,6 +23,10 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.3 (2026-12-09)
+
+- Pins engine 0.1.131, the first engine that reads camps and population in `actors/creatures`; shard-format stays 0.95.0.
+
 ## v0.10.2 (2026-12-09)
 
 - Pins shard-format 0.95.0 and engine 0.1.130; every build writes the start post in `world/waypoints`.
