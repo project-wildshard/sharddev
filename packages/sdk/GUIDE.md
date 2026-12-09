@@ -156,7 +156,10 @@ prints what happened as JSON. The shape:
   `wildshard schema` does not print the tape; this list is its whole shape for authors.
 - **`checkpointTick`**: the tick, from 1 to the tape's length, where prove saves the cell, unloads it and loads it
   again. The player must come back where they stood, and the rest of the tape must play as it would have.
-- **`requiredFacts`**: the facts the run must file, each a quest's `onComplete.fact`, at least one, no repeats.
+- **`requiredFacts`**: the facts the run must file, each a quest's `onComplete.fact`, no repeats. With none (and no
+  `requiredItems`) the tape is a **walk tape**, which any shard plays, a native one too: prove saves at `checkpointTick`,
+  restores in a fresh worker and replays the rest, which must land exactly where the straight run did (engine 0.1.130).
+  The tape is input, so adding or changing `proof.json` never makes the hero stale.
 
 Write a long tape with a few lines of code rather than by hand, for example 300 ticks of walking:
 

@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import * as v from 'valibot';
 import { AuthorProofPlanSchema } from '@wildshard/engine/host/tickProtocol';
-import { proveAuthorSimulation } from '@wildshard/engine/host/headless';
+import { proveAuthorSimulation, proveWalkSimulation } from '@wildshard/engine/host/headless';
 import { checkShardfile } from '@wildshard/engine/host/checkShardfile';
 import type { ShardfileCheckReport } from '@wildshard/engine/game/shardfile/checkReport';
 import type { Shardfile } from '@wildshard/format/shardSchema';
@@ -151,8 +151,14 @@ export async function checkProject(projectPath: string, outputPath: string | und
       const tape = resolve(project, PROOF_FILE);
       if (!existsSync(tape)) return { status: 'skip', note: `no ${PROOF_FILE}: add an author proof tape to prove the shard's quests` };
       const { shard, assets, sections } = validateOutputProduct(built());
-      if (shard.runtime !== null) return { status: 'skip', note: 'native gameplay: the author proof needs data-only gameplay' };
       const plan = readProofTape(tape);
+      // HOST-AUDIT (engine 0.1.130): a tape that asks no fact or item is a walk tape, which every shard plays, a native one
+      // in the room's world from its built folder: the checkpoint restores in a fresh worker and the rest replays the same.
+      if (plan.requiredFacts.length === 0 && plan.requiredItems === undefined) {
+        const walk = await proveWalkSimulation(shard as unknown as EngineShardfile, assets, plan, { sections, product: built() });
+        return { status: 'pass', note: `walk tape: ${walk.ticks} ticks, ${walk.moved.toFixed(1)} m walked, checkpoint ${walk.checkpointTick} replayed ${walk.replay.suffixTicks} ticks exactly` };
+      }
+      if (shard.runtime !== null) return { status: 'skip', note: 'native gameplay: a quest tape needs data-only gameplay; a walk tape (no requiredFacts) plays on any shard' };
       // The output's sections name each decision's ABI; without them a v1 decision fails `Import signature outside ABI`.
       const report = await proveAuthorSimulation(shard as unknown as EngineShardfile, assets, plan, sections);
       return { status: 'pass', note: `${report.ticks} ticks, ${report.ledger.facts.length} facts filed` };

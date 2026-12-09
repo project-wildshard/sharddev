@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { shardCardPath, shardFolderName } from '../../sharddev/shardSource.ts'
+import { folderContentHash } from './content-hash.ts'
 import { sceneCardUrls } from './scene-card.ts'
 
 // A shard's hero (its SHARD SELECT card: thumb, portrait and landscape) is a picture of its world, so it goes stale
@@ -15,16 +16,6 @@ import { sceneCardUrls } from './scene-card.ts'
 
 const STAMP = 'hero.json'
 const SLOTS = ['thumb', 'portrait', 'landscape'] as const
-// Not what a hero shows: generated, ignored, test or prose files, and at the
-// top only out/ (build), static/ (A7), scripts/ and test/ (lean tooling, D31).
-const SKIPPED_DIRECTORIES = new Set(
-  '.cache .git .worktrees dist node_modules out public scripts static test tmp'.split(
-    ' ',
-  ),
-)
-const SKIPPED_SUFFIXES = '.generated.ts .test.ts .test.mjs .md .DS_Store'.split(
-  ' ',
-)
 const NOT_FOUND = 'ENOENT'
 const VALUE = 1
 const NONE = 0
@@ -144,56 +135,24 @@ async function heroFiles(shard: string): Promise<ReadonlySet<string>> {
   return new Set(Object.values(await heroSlotFiles(shard)))
 }
 
-async function contentFiles(
-  directory: string,
-  skip: ReadonlySet<string>,
-  top = true,
-): Promise<readonly string[]> {
-  const entries = await readdir(directory, { withFileTypes: true })
-  const nested = await Promise.all(
-    entries.map(
-      async (
-        entry: Readonly<{
-          name: string
-          isDirectory: () => boolean
-          isFile: () => boolean
-        }>,
-      ): Promise<readonly string[]> => {
-        const file = path.join(directory, entry.name)
-        if (entry.isDirectory()) {
-          return top && SKIPPED_DIRECTORIES.has(entry.name)
-            ? []
-            : await contentFiles(file, skip, false)
-        }
-        const ignored =
-          !entry.isFile() ||
-          skip.has(file) ||
-          SKIPPED_SUFFIXES.some((suffix: string): boolean =>
-            entry.name.endsWith(suffix),
-          )
-        return ignored ? [] : [file]
-      },
-    ),
-  )
-  return nested.flat()
-}
-
 /**
  * One hash over every content file's folder-relative path and bytes: the
- * shard as a hero would show it. The hero files and the stamp are left out,
- * so a capture never makes its own hero stale.
+ * shard as a hero would show it. The hero files, the stamp and the proof
+ * tape (input, HOST-AUDIT 2026-12-09) are left out, so a capture never makes
+ * its own hero stale; `withProof` is the hash older stamps recorded.
  */
-async function heroContentHash(shard: string): Promise<string> {
+async function heroContentHash(
+  shard: string,
+  withProof = false,
+): Promise<string> {
   const root = path.resolve(shard)
-  const skip = new Set([...(await heroFiles(root)), path.join(root, STAMP)])
-  const found = await contentFiles(root, skip)
-  const rows = await Promise.all(
-    found.map(async (file: string): Promise<string> => {
-      const relative = path.relative(root, file).split(path.sep).join('/')
-      return `${relative}\0${sha256(await readFile(file))}\n`
-    }),
-  )
-  return sha256(rows.toSorted().join(''))
+  const tape = withProof ? [] : [path.join(root, 'proof.json')]
+  const skip = new Set([
+    ...(await heroFiles(root)),
+    path.join(root, STAMP),
+    ...tape,
+  ])
+  return await folderContentHash(root, skip)
 }
 
 function textOf(value: unknown): string | undefined {
@@ -247,7 +206,13 @@ async function heroState(shard: string): Promise<HeroState> {
   }
   const sameArt = sameCard(field(stamp, 'card'), await cardHashes(shard))
   return {
-    state: stamped === content && sameArt ? 'fresh' : 'stale',
+    // A stamp from before the proof tape left the hash names it: the same content.
+    state:
+      (stamped === content ||
+        stamped === (await heroContentHash(shard, true))) &&
+      sameArt
+        ? 'fresh'
+        : 'stale',
     content,
     sameArt,
     stamped,

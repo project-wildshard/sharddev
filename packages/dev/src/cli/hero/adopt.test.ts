@@ -7,6 +7,7 @@ import type { TestContext } from 'node:test'
 
 import {
   field,
+  heroContentHash,
   heroState,
   readJson,
   writeHeroStamp,
@@ -106,6 +107,38 @@ test('stamp-existing leaves a current stamp alone and adopts hand-swapped files 
   const adopted = await stampExistingHero(space.shard)
   assert.equal(adopted.written, true)
   assert.equal(await stateOf(space.shard), 'fresh')
+})
+
+test('a proof tape is input, not content: adding one keeps the hero fresh', async (context: TestContext): Promise<void> => {
+  const space = await project(context)
+  await writeHeroStamp(space.shard, { base: BASE })
+  await writeFile(
+    path.join(space.shard, 'proof.json'),
+    '{"version":1,"tape":[[]],"checkpointTick":1,"requiredFacts":[]}',
+  )
+  assert.equal(await stateOf(space.shard), 'fresh')
+})
+
+/** Rewrite a stamp's content to the hash a stamp from before the proof tape left it recorded. */
+async function legacyStamp(shard: string): Promise<void> {
+  const stamp = path.join(shard, 'hero.json')
+  const recorded = String(await stampedField(shard, 'content'))
+  const text = await readFile(stamp, 'utf8')
+  await writeFile(
+    stamp,
+    text.replace(recorded, await heroContentHash(shard, true)),
+  )
+}
+
+test('a stamp from before the proof tape left the hash still matches its content', async (context: TestContext): Promise<void> => {
+  const space = await project(context)
+  const tape = path.join(space.shard, 'proof.json')
+  await writeFile(tape, 'a tape')
+  await writeHeroStamp(space.shard, { base: BASE })
+  await legacyStamp(space.shard)
+  assert.equal(await stateOf(space.shard), 'fresh')
+  await writeFile(tape, 'another tape')
+  assert.equal(await stateOf(space.shard), 'stale')
 })
 
 test('stamp-existing refuses a stamp for other content, and a hero.json that does not parse', async (context: TestContext): Promise<void> => {
