@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.0 (2026-12-08)
+
+- **Breaking:** pins shard-format 0.88.3 and engine 0.1.129; ABI 0 and v1 scripts are retired. Run `wildshard upgrade 0.10.0`.
+- `wildshard check` refuses an abi '1.0' decision row and a Wasm module with no v2 contract (script-abi-retired, GUIDE.md).
+- Five exports go: decisionModule, as/prelude, directorAbi, test/compileDualScriptV2, commons/practiceCourse (no shard uses them).
+- `Do.despawn(actor, next)` names the form that replaces a despawned actor; one argument keeps its bytes.
+
 ## v0.9.22 (2026-12-07)
 
 - compileScript builds ABI v2 only; an abi option or an abi '1.0' decision row refuses (WASM-HOST H26).
