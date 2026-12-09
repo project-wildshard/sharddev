@@ -10,8 +10,11 @@ export type AuthorGroupStepProfile = GroupStepProfileV2;
 /** Version stamps for source-owned projection metadata; no compiler is loaded. */
 export function scriptV2Revisions(): typeof SCRIPT_V2_REVISIONS { return SCRIPT_V2_REVISIONS; }
 
-/** Defining v1 reference maps whose empty defaults may be omitted from author wires. */
-export function scriptV1ReferenceKinds(): typeof SCRIPT_REFERENCE_KINDS { return SCRIPT_REFERENCE_KINDS; }
+/** Defining reference maps whose empty defaults may be omitted from author wires. */
+export function scriptReferenceKinds(): typeof SCRIPT_REFERENCE_KINDS { return SCRIPT_REFERENCE_KINDS; }
+
+/** @deprecated HOST-AUDIT HA27: use `scriptReferenceKinds` (the ids are the same for ABI v2); goes at the next minor. */
+export function scriptV1ReferenceKinds(): typeof SCRIPT_REFERENCE_KINDS { return scriptReferenceKinds(); }
 
 /** Admitted decision-script metadata, independent of source readers and compilation services. */
 export type DecisionScriptRow = Row;

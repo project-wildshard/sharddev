@@ -11,3 +11,6 @@ patch. It can go with the next minor.
 
 The commit lane's 8 s budget tripped on each try of the one combined commit (typecheck across packages on a busy
 Mac), so the pin, the dev rename and the sdk rename went in as three commits; the push gate checks them together.
+
+Follow-up: the sdk gains `scriptReferenceKinds()` and `scriptV1ReferenceKinds()` becomes its deprecated alias (gone at
+the next minor), so a shard can drop the last v1 name it imports (Nalati's `returnProgramRows.ts`) when it upgrades.

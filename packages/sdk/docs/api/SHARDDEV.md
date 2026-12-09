@@ -454,7 +454,8 @@
 | `parseDecisionScripts` | function | @wildshard/sdk/decisionScripts | Admit bounded script metadata with the unchanged runtime contract; no source file is read or compiled. |
 | `parseReturnProjectionV2` | function | @wildshard/sdk/decisionScripts | Admit cached or authored projection metadata through the runtime's complete contract. |
 | `ReturnProjectionV2Rows` | type | @wildshard/sdk/decisionScripts | Strict numeric projection metadata, with no compiler or filesystem dependency. |
-| `scriptV1ReferenceKinds` | function | @wildshard/sdk/decisionScripts | Defining v1 reference maps whose empty defaults may be omitted from author wires. |
+| `scriptReferenceKinds` | function | @wildshard/sdk/decisionScripts | Defining reference maps whose empty defaults may be omitted from author wires. |
+| `scriptV1ReferenceKinds` | function | @wildshard/sdk/decisionScripts | Deprecated (HA27): use `scriptReferenceKinds`; goes at the next minor. |
 | `scriptV2Revisions` | function | @wildshard/sdk/decisionScripts | Version stamps for source-owned projection metadata; no compiler is loaded. |
 | `checkDecisionHandlers` | function | @wildshard/sdk/decisionSource | A subscription must have exactly its named exported handler; extra handlers never silently sleep. |
 | `inspectDecisionSource` | function | @wildshard/sdk/decisionSource | Count the pinned parser's source lines; comment-looking text inside strings remains authored code. |
