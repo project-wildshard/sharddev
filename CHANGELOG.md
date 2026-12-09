@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.1 (2026-12-09)
+
+- Pins shard-format 0.91.0: world/field is gone; world/tags, one day clock and sky, one water and world/waypoints arrive.
+- Bindings and helpers use the format's version-neutral script ABI names (scriptAbiIds); generated code is unchanged.
+- The guide says a curated hero may stay on a new version: upload and the API never refuse it as hero-unchanged.
+
 ## v0.10.0 (2026-12-08)
 
 - **Breaking:** pins shard-format 0.88.3 and engine 0.1.129; ABI 0 and v1 scripts are retired. Run `wildshard upgrade 0.10.0`.
