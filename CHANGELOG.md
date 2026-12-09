@@ -23,6 +23,14 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.2 (2026-12-09)
+
+- Pins shard-format 0.95.0 and engine 0.1.130; every build writes the start post in `world/waypoints`.
+- Scene shards write posts, the day clock, tags, water, weather with a climate, the look style, widgets and held items.
+- Scene shards write camps, the population, pages, levels, senses, and models with their files under the names their rows use.
+- `wildshard check` proves a walk tape (a `proof.json` with no `requiredFacts`) on any shard, native ones too; a tape never stales the hero.
+- `@wildshard/sdk/places` and `@wildshard/sdk/hostRows` hold the writers; `withHostRows` adds them to a project.
+
 ## v0.10.1 (2026-12-09)
 
 - Pins shard-format 0.91.0: world/field is gone; world/tags, one day clock and sky, one water and world/waypoints arrive.
