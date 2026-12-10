@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { nativeRuntimeActorIds } from '@wildshard/format/nativeRuntimePlan';
 import { buildDecisionRegistries } from '@wildshard/format/decisionBindings';
+import { campBodyRows } from '@wildshard/format/campParts';
 import { DeclaredBodyOpsSchema, declaredBodyRegistries } from '@wildshard/format/bodySlots';
 import { parseActorMoves } from '@wildshard/format/actorMoves';
 import { readCreatureStrikes } from '@wildshard/format/creatures';
@@ -52,7 +53,10 @@ export async function prepareProjectDecisions(project: string, source: Shardfile
   const bodyEntry = platform?.sections.find(row => row.name === 'sim/bodies'), bodyBytes = bodyEntry === undefined ? undefined : platform?.files.get(bodyEntry.path);
   if (bodyEntry !== undefined && (bodyBytes === undefined || bodyBytes.length !== bodyEntry.bytes || hashAssetBytes(bodyBytes) !== bodyEntry.hash)) throw new Error('Declared body section hash or size mismatch');
   const bodies = bodyBytes === undefined ? {} : declaredBodyRegistries(v.parse(DeclaredBodyOpsSchema, JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bodyBytes))));
-  const built = await compileDecisionScripts(rows, { ...buildDecisionRegistries(source, moves, worldTargets, decisionStrikeRows(source, strikes), rows, nativeActors), ...bodies }, authored, options);
+  // HOST-AUDIT HA15: the bodies a camp with points always stands are named actors, as the room numbers them (engine
+  // decisions.ts), so a port that moves rows onto camps keeps every handle its old build compiled
+  const campBodies = campBodyRows(source.creatures.camps ?? []).map(row => row.id);
+  const built = await compileDecisionScripts(rows, { ...buildDecisionRegistries(source, moves, worldTargets, decisionStrikeRows(source, strikes), rows, [...nativeActors, ...campBodies]), ...bodies }, authored, options);
   const emitted = emitPlatformSections(new Map([['sim/scripts', built.rows]])), sections = [...(platform?.sections ?? []).filter(row => row.name !== 'sim/scripts'), ...emitted.sections];
   const files = new Map(platform?.files);
   for (const row of platform?.sections ?? []) if (row.name === 'sim/scripts') files.delete(row.path);

@@ -22,3 +22,11 @@ data that ports author as rows; the schema admits them and no sdk writer reshape
 
 Still to do for the release: move the engine pins (sdk and dev) from 0.1.134 to 0.1.136 once that is cut. Until then
 this worktree tests against engine's plan/w1-engine worktree, symlinked into its node_modules.
+
+## Camp bodies keep their handles
+
+Codex, reviewing engine's pin, found that the room and the sdk number decision handles over different rosters. In
+Driftwood's camps build 34 handles differed. Both sides now number the shard's own rows plus the bodies its camps with
+points always stand (format `campBodyRows`, each point's id kept), passed as extra actors to `buildDecisionRegistries`
+in `projectDecisions` and `compileDeclaredDecisionScripts`. A port that moves rows onto camps keeps the handles its old
+build compiled. Engine's half is on plan/w1-engine (`decisions.ts`).
