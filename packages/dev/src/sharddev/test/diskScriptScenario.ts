@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { DecisionHost, type DecisionScript } from '@wildshard/engine/script/decision';
 import { parseShardfile } from '@wildshard/format/shardSchema';
 import { nativeRuntimeActorIds } from '@wildshard/format/nativeRuntimePlan';
-import { buildDecisionRegistries, decisionBindingMap, decisionSpawnGroups } from '@wildshard/format/decisionBindings';
+import { decisionBindingMap, decisionSpawnGroups } from '@wildshard/format/decisionBindings';
+import { campDecisionRegistries } from '@wildshard/sdk/campDecisionRegistries';
 import { parseActorMoves } from '@wildshard/format/actorMoves';
 import { readCreatureStrikes } from '@wildshard/format/creatures';
 import { parseWorldTargets } from '@wildshard/format/worldTargets';
@@ -40,7 +41,8 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
   const moves = parseActorMoves(sections.get('actors/moves') ?? []), targets = sections.get('world/targets');
   const nativePlan = sections.get('sim/runtime-plan');
   const nativeActors = shard.runtime === null && nativePlan !== undefined ? nativeRuntimeActorIds(nativePlan) : [];
-  const registries = buildDecisionRegistries(shard, moves, targets === undefined ? undefined : parseWorldTargets(targets), decisionStrikeRows(shard, readCreatureStrikes(sections.get('actors/strikes') ?? [])), rows, nativeActors);
+  // HOST-AUDIT HA15: the handles the sdk compiled, numbered as the room numbers them
+  const registries = campDecisionRegistries(shard, moves, targets === undefined ? undefined : parseWorldTargets(targets), decisionStrikeRows(shard, readCreatureStrikes(sections.get('actors/strikes') ?? [])), rows, nativeActors);
   const map = decisionBindingMap(row, registries), handles = Object.values(map.ids.actors ?? {});
   const script: DecisionScript = { ...row, side: row.side, ids: map.ids, state: [...row.state],
     commands: row.commands.filter((name): name is EngineCommand => Object.hasOwn(SCRIPT_COMMANDS, name)), reads: row.reads.filter((name): name is EngineRead => Object.hasOwn(SCRIPT_READS, name)),

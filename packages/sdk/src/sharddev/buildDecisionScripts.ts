@@ -4,13 +4,13 @@ import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { parseDecisionScripts, type DecisionScriptRow } from '@wildshard/format/decisionScripts';
 import { admitScriptContract } from '@wildshard/format/scriptContract';
-import { buildDecisionRegistries, type DecisionRegistries } from '@wildshard/format/decisionBindings';
-import { campBodyRows } from '@wildshard/format/campParts';
+import type { buildDecisionRegistries, DecisionRegistries } from '@wildshard/format/decisionBindings';
 import { parseActorMoves } from '@wildshard/format/actorMoves';
 import { CreaturesSchema } from '@wildshard/format/creatures';
 import { parseRows } from '@wildshard/format/rows';
 import * as v from 'valibot';
 import { generateDecisionBindingsV2 } from './decisionScriptBindingsV2';
+import { campDecisionRegistries } from './campDecisionRegistries';
 import { compileScriptV2 } from './bake/compileScriptV2';
 import { decisionContract } from '@wildshard/format/decisionFrameV2';
 import { SCRIPT_V2_REVISIONS } from '@wildshard/format/scriptAdmissionV2';
@@ -58,9 +58,7 @@ export async function compileDecisionScripts(input: unknown, registries: Decisio
 }
 /** Compile from validated author registry rows and actual move data; no format/compiler import enters a build program. */
 export function compileDeclaredDecisionScripts(input: unknown, source: Omit<Parameters<typeof buildDecisionRegistries>[0], 'creatures' | 'rows'> & { creatures: unknown; rows: unknown }, moves: unknown, authored: ReadonlyMap<string, string>, options: DecisionBuildOptions): ReturnType<typeof compileDecisionScripts> {
-  // HOST-AUDIT HA15: a camp with points names its bodies, as the room numbers them (see projectDecisions)
-  const creatures = v.parse(CreaturesSchema, source.creatures), campBodies = campBodyRows(creatures.camps ?? []).map(row => row.id);
-  return compileDecisionScripts(input, buildDecisionRegistries({ ...source, creatures, rows: parseRows(source.rows) }, parseActorMoves(moves), undefined, [], [], campBodies), authored, options);
+  return compileDecisionScripts(input, campDecisionRegistries({ ...source, creatures: v.parse(CreaturesSchema, source.creatures), rows: parseRows(source.rows) }, parseActorMoves(moves)), authored, options);
 }
 /** Read every authored .as (including unreferenced files) for the budget, refusing symlinks and escapes. */
 export function readDecisionSources(project: string): ReadonlyMap<string, string> {

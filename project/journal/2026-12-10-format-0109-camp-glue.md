@@ -30,3 +30,7 @@ Driftwood's camps build 34 handles differed. Both sides now number the shard's o
 points always stand (format `campBodyRows`, each point's id kept), passed as extra actors to `buildDecisionRegistries`
 in `projectDecisions` and `compileDeclaredDecisionScripts`. A port that moves rows onto camps keeps the handles its old
 build compiled. Engine's half is on plan/w1-engine (`decisions.ts`).
+
+w1-pine's patch replaces the inline version with `campDecisionRegistries` (sdk export), used by projectDecisions,
+compileDeclaredDecisionScripts and dev's diskScriptScenario. Its test pins the room's numbers (herd.1 and herd.2 are 1
+and 2, the camp 3, where the old sdk gave the camp 1).

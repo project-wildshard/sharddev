@@ -226,6 +226,7 @@
     "./decisionScriptBindings": "./src/sharddev/decisionScriptBindings.ts",
     "./decisionSource": "./src/sharddev/decisionSource.ts",
     "./buildDecisionScripts": "./src/sharddev/buildDecisionScripts.ts",
+    "./campDecisionRegistries": "./src/sharddev/campDecisionRegistries.ts",
     "./decisionSourceCapture": "./src/sharddev/decisionSourceCapture.ts",
     "./numericScriptV2": "./src/sharddev/numericScriptV2.ts",
     "./projectDecisions": "./src/sharddev/projectDecisions.ts",
