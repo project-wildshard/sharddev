@@ -84,7 +84,12 @@ test.each(['world/casts.json','world/fabric.json'])('%s refuses incomplete or ex
 });
 
 test('alias registration does not capture private names or the other withdrawn welds',()=>{
-  for(const name of ['scenes/new-private.json','world/cards/capped-streaks.json','look/other-posed.json',
-    'scenes/cabins-phone-shadow-false.json','world/casts-extra.json','world/fabric-extra.json'])
+  for(const name of ['world/cards/capped-streaks.json','look/other-posed.json','world/casts-extra.json','world/fabric-extra.json'])
     expect(registeredJsonContract(name)).toBeUndefined();
+});
+
+// HOST-AUDIT HA22: a scene under any id is a world scene (format's `scenes/<id>` pattern), the withdrawn weld name too
+test('scenes under any id are world scenes, the withdrawn weld name included',()=>{
+  for(const name of ['scenes/new-private.json','scenes/cabins-phone-shadow-false.json'])
+    expect(registeredJsonContract(name)?.schema).toBe(WorldSceneSchema);
 });

@@ -29,7 +29,8 @@ test('scene names refuse nested, empty and oversized ids without capturing other
   expect(registeredJsonContract('world/sources/bakes.json').schema).toBe(SceneBakeSourceSchema);
   expect(registeredJsonContract('world/sources/bakes.json').source).toBe('@wildshard/format/sceneSources#SceneBakeSourceSchema');
   expect(registeredJsonContract('world/sources/private.json')).toBeUndefined();
-  expect(registeredJsonContract('scenes/cabins-phone-shadow-false.json')).toBeUndefined();
+  // HOST-AUDIT HA22: the old weld name is a world scene now (`scenes/<id>`), not a weld
+  expect(registeredJsonContract('scenes/cabins-phone-shadow-false.json')?.schema).toBe(WorldSceneSchema);
 });
 
 test('scene admission refuses absent or foreign defining metadata before resource reads',async()=>{

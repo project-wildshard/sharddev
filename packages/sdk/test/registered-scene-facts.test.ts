@@ -33,8 +33,8 @@ for(const root of roots){
   await expect(product.json(root.name)).rejects.toThrow('unregistered named JSON is retired');expect(reads).toBe(0);
  });
 }
-test('the withheld living envelopes and withdrawn 62 welds remain unregistered',()=>{
- for(const name of ['scenes/cabins/living/phone-false-false.json','scenes/cabins-phone-shadow-false.json',
-  'scenes/cabins/specimens/log-cabin-east-phone-false.json'])
+test('the withheld living envelopes remain unregistered',()=>{
+ // HOST-AUDIT HA22: the withdrawn 62 weld name (`scenes/cabins-phone-shadow-false.json`) is a world scene now, by pattern
+ for(const name of ['scenes/cabins/living/phone-false-false.json','scenes/cabins/specimens/log-cabin-east-phone-false.json'])
   expect(registeredJsonContract(name)).toBeUndefined();
 });
