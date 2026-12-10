@@ -76,6 +76,7 @@
   "@wildshard/sdk/bake/geometryError",
   "@wildshard/sdk/bake/glb",
   "@wildshard/sdk/bake/glbCompression",
+  "@wildshard/sdk/bake/glyphAtlas",
   "@wildshard/sdk/bake/groundMap",
   "@wildshard/sdk/bake/hullLook",
   "@wildshard/sdk/bake/image",
