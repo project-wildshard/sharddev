@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.7 (2026-12-10)
+
+- Engine 0.1.137 and shard format 0.109.0.
+- Behaviour scripts can steer a camp (camp.goal, camp.centre) and read a weather channel.
+- A camp's bodies keep the decision handles the room gives them, so a camp row steers the right herd.
+
 ## v0.10.6 (2026-12-10)
 
 - A hand-written shard file's hero lives in its pack: `hero` and upload's `hero-unchanged` now say so, not "run wildshard hero".
