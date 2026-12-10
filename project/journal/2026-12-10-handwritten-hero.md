@@ -13,3 +13,9 @@ hero. GUIDE's hero-unchanged entry says the same. Test: `upload-curated.test.ts`
 
 I considered treating a hand-written hero as curated, so it could stay the same across versions. I didn't: that would
 quietly drop the rule that a new version shows a new card. The stranger already has its edition stamp for this.
+
+## Released
+
+sdk 0.10.6 (tag f680fdc7, merged back as f62cb25c) carries only this. Engine and format pins are unchanged (engine
+0.1.134, format 0.101.0). All six packages are on npm. No shard repo needs it to upload, so none moved. The next sdk
+release is the one that pins v0.1.135.
