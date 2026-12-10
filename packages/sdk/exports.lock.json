@@ -127,6 +127,7 @@
   "@wildshard/sdk/bossProfiles",
   "@wildshard/sdk/buildBehaviour",
   "@wildshard/sdk/buildDecisionScripts",
+  "@wildshard/sdk/campDecisionRegistries",
   "@wildshard/sdk/clientChannels",
   "@wildshard/sdk/clientScripts",
   "@wildshard/sdk/commons/courseProgram",
