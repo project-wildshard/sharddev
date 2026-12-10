@@ -51,7 +51,7 @@ function kCos(x: number, y: number): number {
 }
 /** x = n * pi/2 + (hi + lo): Cody–Waite reduction (fdlibm's first step, and its second for larger n). Returns n and leaves
  *  hi and lo in `reducedParts` [hi, lo]: a returned triple was a fresh array per sin and cos, the sim's and the frame's
- *  largest single allocator on Pine (MEMORY-STRUCTURE STR20). DF11: a typed slot, not two module `let`s; V8 boxed every
+ *  largest single allocator on one zone (MEMORY-STRUCTURE STR20). DF11: a typed slot, not two module `let`s; V8 boxed every
  *  double stored to a module binding (two heap numbers a sin or cos, ~16 KB a dock frame at 3x) */
 const reducedParts = new Float64Array(2);
 function reduced(x: number): number {
