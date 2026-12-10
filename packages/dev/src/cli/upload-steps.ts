@@ -21,6 +21,8 @@ interface Steps {
   readonly browsers: readonly string[]
   /** The project folder: the repo root the shard source sits in. */
   readonly cwd: string
+  /** WILDSHARD_ASSISTED_BY (`Claude:<model>`): the Assisted-by trailer on upload's own commits, when set. */
+  readonly assistedBy: string
   readonly report: Report
 }
 
@@ -31,13 +33,6 @@ const MS_PER_S = 1000
 const DEV_URL = /^wildshard dev: (?<url>https?:\/\/\S+)/u
 const TAIL = 20
 const NONE = 0
-// Only when the builder has no git identity yet: a commit needs one.
-const FALLBACK_IDENTITY = [
-  '-c',
-  'user.name=wildshard upload',
-  '-c',
-  'user.email=upload@wildshard.invalid',
-]
 
 /**
  * The command that installs the headless browsers hero (Chromium) and
@@ -153,27 +148,6 @@ async function changes(cwd: string): Promise<ReadonlySet<string>> {
   return new Set(out.split('\n').filter((line: string): boolean => line !== ''))
 }
 
-/** Commit `paths`, as the builder when git knows them, else as `wildshard upload`. */
-async function commit(
-  cwd: string,
-  message: string,
-  paths: readonly string[],
-): Promise<boolean> {
-  const email = (await git(cwd, ['config', 'user.email'])) ?? ''
-  const identity = email.trim() === '' ? FALLBACK_IDENTITY : []
-  const added = await git(cwd, ['add', '--', ...paths])
-  const made = await git(cwd, [
-    ...identity,
-    'commit',
-    '-q',
-    '-m',
-    message,
-    '--',
-    ...paths,
-  ])
-  return added !== undefined && made !== undefined
-}
-
 /** The path of a porcelain line (`XY path`, or `XY old -> new`). */
 function pathOf(line: string): string {
   const named = line.slice('XY '.length)
@@ -241,7 +215,6 @@ export {
   type Report,
   type Steps,
   changes,
-  commit,
   git,
   draftFilter,
   pathOf,

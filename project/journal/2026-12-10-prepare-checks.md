@@ -20,3 +20,18 @@ Run over every shard's built `out/` here: only Pine's stale pre-fix hare flags; 
 predates the sdk's format contract and would not load, so its stage path rests on the unit tests. Wired into the
 validate step; refusal rules and GUIDE.md anchors added. Not covered: a view program naming draws (its rows carry no
 slots; views move a stage's draw by stage id).
+
+## upload's own commits: the repo's commit-msg hook refused them
+
+Reproduced in a clone of Pine (hooks on, `pnpm install` for its commit lane): upload's `git commit -m 'wildshard upload:
+the hero and look this build wears' -- src/hero.json` dies in `.githooks/commit-msg` ("Use a Conventional Commits
+subject"; the same hook also wants `type(scope): summary` at most 50 characters and an `Assisted-by: Agent:model`
+trailer on an AI's commit). The commit step ran git with stderr thrown away and only said "committing ... failed", which
+is why every lane saw a bare failure and committed by hand. The version raise (`wildshard upload: version X`) and the
+first commit had the same message shape.
+
+Fix, in `upload-steps.ts`/`upload-build.ts`/`upload-version.ts`: subjects are `chore(upload): version X`, `chore(upload):
+stamp the hero and look`, `chore(upload): the first upload`; `WILDSHARD_ASSISTED_BY=Claude:<model>` adds the trailer
+(upload cannot know the agent, so an agent session sets it; I did not invent a default); and a refusal now prints the
+hook's last lines under upload's line. Never `SKIP_ATTRIB`/`--no-verify`. Test: `upload-build.test.ts` runs a repo with a
+commit-msg hook of that shape, sees the refusal named, then the commit pass with the env var.

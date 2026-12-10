@@ -91,7 +91,7 @@ async function assertRaised(project: Project): Promise<void> {
   assert.deepEqual(await versions(project), ['0.0.2', '0.0.2'])
   assert.match(
     git(project, ['log', '--format=%s']),
-    /wildshard upload: version 0\.0\.2\na new name/u,
+    /chore\(upload\): version 0\.0\.2\na new name/u,
   )
   assert.equal(git(project, ['status', '--porcelain', '-uno']), '')
 }

@@ -1,7 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { commit, git } from './upload-steps.ts'
+import { commit, refusalTail } from './upload-commit.ts'
+import { git } from './upload-steps.ts'
 
 import type { Steps } from './upload-steps.ts'
 
@@ -239,16 +240,12 @@ async function raiseTo(
   steps.report(
     `upload: ${raise.slug} ${raise.local} is already uploaded with other files; raising the version to ${raise.raised} in ${both}`,
   )
-  const committed =
-    !raise.repo ||
-    (await commit(
-      steps.cwd,
-      `wildshard upload: version ${raise.raised}`,
-      named,
-    ))
-  return committed
+  const refused = raise.repo
+    ? await commit(steps, `chore(upload): version ${raise.raised}`, named)
+    : undefined
+  return refused === undefined
     ? undefined
-    : `upload: committing the version ${raise.raised} failed; commit ${both}, then wildshard upload again`
+    : `upload: committing the version ${raise.raised} failed; commit ${both}, then wildshard upload again\n${refusalTail(refused)}`
 }
 
 /**

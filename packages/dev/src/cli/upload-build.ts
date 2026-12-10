@@ -9,10 +9,10 @@ import {
   shardOutputRoot,
 } from '@wildshard/upload/sharddev/shardSource.ts'
 
+import { commit, refusalTail } from './upload-commit.ts'
 import {
   browsersCommand,
   changes,
-  commit,
   git,
   pathOf,
   runCheckStep,
@@ -44,8 +44,8 @@ type Before =
   | Readonly<{ repo: true; changed: ReadonlySet<string> }>
 
 const NONE = 0
-const FIRST_COMMIT = 'wildshard upload: the first upload'
-const HERO_COMMIT = 'wildshard upload: the hero and look this build wears'
+const FIRST_COMMIT = 'chore(upload): the first upload'
+const HERO_COMMIT = 'chore(upload): stamp the hero and look'
 const AGAIN = 'then wildshard upload again'
 
 async function exists(file: string): Promise<boolean> {
@@ -109,11 +109,12 @@ async function gitBefore(root: string): Promise<Before | string> {
 
 /** A project with no git yet: `git init` and its first commit. */
 async function firstCommit(steps: Steps): Promise<string | undefined> {
-  const made =
-    (await git(steps.cwd, ['init', '-q'])) !== undefined &&
-    (await commit(steps.cwd, FIRST_COMMIT, ['.']))
-  if (!made) {
-    return `upload: git init or the first commit failed; run git init, commit the project, ${AGAIN}`
+  if ((await git(steps.cwd, ['init', '-q'])) === undefined) {
+    return `upload: git init failed; run git init, commit the project, ${AGAIN}`
+  }
+  const refused = await commit(steps, FIRST_COMMIT, ['.'])
+  if (refused !== undefined) {
+    return `upload: the first commit failed; commit the project, ${AGAIN}\n${refusalTail(refused)}`
   }
   steps.report(
     'upload: made a git repo here and committed the project (upload names the commit it was built from)',
@@ -137,9 +138,10 @@ async function commitStep(
     return undefined
   }
   steps.report(`upload: committing ${written.join(', ')}`)
-  return (await commit(steps.cwd, HERO_COMMIT, written))
+  const refused = await commit(steps, HERO_COMMIT, written)
+  return refused === undefined
     ? undefined
-    : `upload: committing ${written.join(', ')} failed; commit them, ${AGAIN}`
+    : `upload: committing ${written.join(', ')} failed; commit them, ${AGAIN}\n${refusalTail(refused)}`
 }
 
 /** One step that must pass, timed. */
@@ -275,6 +277,7 @@ async function buildForUpload(
         {
           bin: stepBin(env),
           browsers: browsersCommand(env),
+          assistedBy: env['WILDSHARD_ASSISTED_BY'] ?? '',
           cwd: root,
           report,
         },

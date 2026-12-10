@@ -325,6 +325,10 @@ raises the version too (step 6). Name a shard file to send one you made yourself
 3. **Commit.** Upload names the commit the bytes came from and refuses uncommitted changes to tracked files. The first
    time: `git init`, then commit (the `.gitignore` `new` wrote keeps the build output and `node_modules/` out).
    Every time: commit everything, the hero and `hero.json` included. Done when `git status` is clean.
+   Upload's own commits (the version raise, the hero and look stamp, the first commit) carry a Conventional Commits
+   subject (`chore(upload): ...`, at most 50 characters). A repo whose commit-msg hook asks an AI's commit for an
+   `Assisted-by` trailer takes upload's commit when `WILDSHARD_ASSISTED_BY=Claude:<model>` is set; without it the hook
+   refuses, upload prints the hook's words under its own line, and you commit those files by hand.
 4. **Prepare.** `wildshard prepare out/<slug>` records the draft in phone WebKit and turns it into the
    uploadable form (`sdk: "0.3"`). It serves engine's preparation client around the draft itself, fetched once from
    engine's release at the SDK's engine pin (about 310 MB, kept in `~/.cache/wildshard/dev-client`), so no engine

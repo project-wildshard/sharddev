@@ -46,7 +46,7 @@ test('new, then upload with no flags, builds the shard file and uploads it', asy
   assert.equal(git(project, ['status', '--porcelain', '-uno']), '')
   assert.equal(
     git(project, ['log', '--format=%s']),
-    'wildshard upload: the first upload',
+    'chore(upload): the first upload',
   )
   assert.match(
     git(project, ['show', '--stat', '--format=', 'HEAD']),
@@ -124,7 +124,7 @@ test('a second upload in a clean repo commits only what the hero and check wrote
   assert.equal(git(project, ['status', '--porcelain', '-uno']), '')
   assert.equal(
     git(project, ['log', '-1', '--format=%s']),
-    'wildshard upload: the hero and look this build wears',
+    'chore(upload): stamp the hero and look',
   )
 })
 
