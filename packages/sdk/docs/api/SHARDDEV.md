@@ -889,7 +889,7 @@
 | `setTerrainDatum` | function | @wildshard/sdk/headless/world/terrainHeight | Bind the level's vertical datum (its terrain field's `datum`: a level shifted up or down at runtime, 0 for every level |
 | `setTerrainHeight` | function | @wildshard/sdk/headless/world/terrainHeight | — |
 | `setTerrainPlacement` | function | @wildshard/sdk/headless/world/terrainHeight | — |
-| `terrainDatum` | function | @wildshard/sdk/headless/world/terrainHeight | How far the level's world is shifted vertically at runtime (Driftwood's G164 drop with its runtime row ON: −0.8). Readers |
+| `terrainDatum` | function | @wildshard/sdk/headless/world/terrainHeight | How far the level's world is shifted vertically at runtime (one zone's G164 drop with its runtime row ON: −0.8). Readers |
 | `terrainHeight` | function | @wildshard/sdk/headless/world/terrainHeight | — |
 | `terrainNormal` | function | @wildshard/sdk/headless/world/terrainHeight | — |
 | `terrainWaterLevel` | function | @wildshard/sdk/headless/world/terrainHeight | — |
@@ -1179,7 +1179,7 @@
 | `SwingTiming` | interface | @wildshard/sdk/internal/engine/combat/sweptMeleeCore | The part of a move the clock reads: its windup, the end of its active window, its length and its damage factor. |
 | `bootstrap` | function | @wildshard/sdk/internal/engine/core/bootstrap | Builds the base chunk (renderer, sky, terrain, forest, player) and returns the handles. |
 | `World` | interface | @wildshard/sdk/internal/engine/core/bootstrap | — |
-| `base64Bytes` | function | @wildshard/sdk/internal/engine/core/byteCodec | Base64 text as bytes (an inline block): one pass over the decoded text, never a mapper call per byte (G639: Nalati's grass |
+| `base64Bytes` | function | @wildshard/sdk/internal/engine/core/byteCodec | Base64 text as bytes (an inline block): one pass over the decoded text, never a mapper call per byte (G639: one zone's grass |
 | `decodeDeflatedLanes` | function | @wildshard/sdk/internal/engine/core/byteCodec | Decode a zlib word-lane bake using the same word restorer as the page. |
 | `inflateDeflatedBytes` | function | @wildshard/sdk/internal/engine/core/byteCodec | Inflate owned zlib bytes through the native platform stream. The caller may |
 | `unshuffleLanes` | function | @wildshard/sdk/internal/engine/core/byteCodec | Restore a range of four-byte words from their four byte lanes into a distinct complete buffer. |
@@ -1248,7 +1248,7 @@
 | `ChannelLook` | interface | @wildshard/sdk/internal/engine/entities/species/registry | ONE-FORMAT CC28b: a body's material terms bound to its actor channels, each by its index in the wire's order |
 | `creatureSoundDefaults` | function | @wildshard/sdk/internal/engine/entities/species/registry | — |
 | `CreatureSoundDefaults` | interface | @wildshard/sdk/internal/engine/entities/species/registry | The calls a species with no `sounds` falls back on, by temperament: the composition root installs them (the kit's, |
-| `EnemyWorld` | interface | @wildshard/sdk/internal/engine/entities/species/registry | What the shard hands the enemy species' AI (`AnimalManager.enemyWorld`, filled by main.ts / src/shards/driftwood-isle/creatures/Enemies.ts): |
+| `EnemyWorld` | interface | @wildshard/sdk/internal/engine/entities/species/registry | What the shard hands the enemy species' AI (`AnimalManager.enemyWorld`, filled by main.ts / a shard's creatures/Enemies.ts): |
 | `findSpecies` | function | @wildshard/sdk/internal/engine/entities/species/registry | `speciesDef` without the throw: undefined where it would refuse (DF11: an undrawable wire row asked every frame built an |
 | `FurStyle` | interface | @wildshard/sdk/internal/engine/entities/species/registry | Fur texture + material look of a species (per-variant overrides via VariantDef.fur). |
 | `hasSpecies` | function | @wildshard/sdk/internal/engine/entities/species/registry | — |
@@ -1930,7 +1930,7 @@
 | `SpawnScript` | class | @wildshard/sdk/internal/engine/game/population/spawnScript | V1 commands over existing actor lifetimes. Logical slots never replace native identity allocation or its RNG stream. |
 | `SpawnV2Owners` | type | @wildshard/sdk/internal/engine/game/population/spawnScript | Entered concrete service loans only; no shard callback or reflected name resolver. |
 | `carriedRound` | function | @wildshard/sdk/internal/engine/game/quest/carriedRound | A fresh round: the rows' initial continuation, the prop at home. |
-| `CarriedRound` | interface | @wildshard/sdk/internal/engine/game/quest/carriedRound | A carried-prop round (Nalati's kokpar goat) as numbers only: its guest's continuation, where the prop rests and the |
+| `CarriedRound` | interface | @wildshard/sdk/internal/engine/game/quest/carriedRound | A carried-prop round (one zone's kokpar goat) as numbers only: its guest's continuation, where the prop rests and the |
 | `carriedRoundCarrying` | function | @wildshard/sdk/internal/engine/game/quest/carriedRound | Whether the guest's continuation says the prop is carried. |
 | `carriedRoundDue` | function | @wildshard/sdk/internal/engine/game/quest/carriedRound | Add a frame's `dt`: the time to project when a step is due (every `rows.step` s), else null. |
 | `carriedRoundFrame` | function | @wildshard/sdk/internal/engine/game/quest/carriedRound | The guest's observation for a step of `dt` s: its continuation, then the declared world fields. |
@@ -2075,7 +2075,7 @@
 | `skinSave` | const | @wildshard/sdk/internal/engine/game/saves | Weapon finishes retain their pre-flip save document and version. |
 | `syncPageRewards` | function | @wildshard/sdk/internal/engine/game/saves | Reconcile the page's current discovery and cosmetics before booting a worker. The stores are distinct in production; |
 | `vehicleGarageSave` | const | @wildshard/sdk/internal/engine/game/saves | — |
-| `VehicleGarageState` | interface | @wildshard/sdk/internal/engine/game/saves | MIRROR-SALT-ZONE MSZ19: a player's vehicles on one shard. A vehicle itself is never saved (a dock makes it): the kinds and |
+| `VehicleGarageState` | interface | @wildshard/sdk/internal/engine/game/saves | MSZ19: a player's vehicles on one shard. A vehicle itself is never saved (a dock makes it): the kinds and |
 | `BagVerbs` | interface | @wildshard/sdk/internal/engine/game/shard/context | Scoped bag registration verbs supplied to native plugins. |
 | `buildProgress` | function | @wildshard/sdk/internal/engine/game/shard/context | Read the current counted world-step sink through the defining game context port. |
 | `compiledPageBoot` | function | @wildshard/sdk/internal/engine/game/shard/context | A fully declared page reads world bytes through its admitted product, not |
@@ -2294,7 +2294,7 @@
 | `defineSceneModels` | function | @wildshard/sdk/internal/engine/models/model | Define an ordered private-scene catalogue without constructing or preloading any model. |
 | `ModelBuild` | type | @wildshard/sdk/internal/engine/models/model | What `build` returns: the parts of one copy (every draw technique), or a whole object (`draw: 'single'` only). |
 | `ModelBuildVisit` | type | @wildshard/sdk/internal/engine/models/model | One actual builder result, observed synchronously before transforms, merging or culling mutate it. |
-| `modelContext` | function | @wildshard/sdk/internal/engine/models/model | A context for one shard (its sky, and the renderer when there is one). A structure shard has no engine Sky (Nine |
+| `modelContext` | function | @wildshard/sdk/internal/engine/models/model | A context for one shard (its sky, and the renderer when there is one). A structure shard has no engine Sky (one zone, E306 M4): pass null — its models take their look from `once`, and reading `sky` throws. |
 | `ModelContext` | interface | @wildshard/sdk/internal/engine/models/model | What a model's builder gets from the shard it's placed on. Make one per shard with `modelContext`. |
 | `ModelDef` | interface | @wildshard/sdk/internal/engine/models/model | A model: one builder, its variants, its LODs, its own-space colliders. Made with `defineModel`. |
 | `ModelPart` | interface | @wildshard/sdk/internal/engine/models/model | One draw of one copy: a geometry in the model's own space and its material. |
@@ -2317,7 +2317,7 @@
 | `claimCopy` | function | @wildshard/sdk/internal/engine/models/place | the smallest of `p`'s copy boxes holding `pt` (grown by CLAIM_MARGIN), or null when `pt` is on none of them |
 | `cullPlaced` | function | @wildshard/sdk/internal/engine/models/place | Per-copy culling and LODs of everything the live shards placed — once a frame, after the camera is posed. A world whose |
 | `Draw` | type | @wildshard/sdk/internal/engine/models/place | how the copies are drawn (see ./model.ts step 3) |
-| `DrawnInto` | interface | @wildshard/sdk/internal/engine/models/place | Copies drawn by the set they stand in, not by `place` (M3): each Nalati place is ONE painted mesh — every model of a |
+| `DrawnInto` | interface | @wildshard/sdk/internal/engine/models/place | Copies drawn by the set they stand in, not by `place` (M3): each such place is ONE painted mesh — every model of a |
 | `installWeldCulling` | function | @wildshard/sdk/internal/engine/models/place | Attach restored weld bands to ordinary placed-model culling. The resident |
 | `LIVE_SPLIT_EVERY` | const | @wildshard/sdk/internal/engine/models/place | A split piece's colliders per registration in play (OP4): ~0.3-0.6 ms a hull on the Simulator, so a dozen stays |
 | `LIVE_SPLIT_OVER` | const | @wildshard/sdk/internal/engine/models/place | In play, a piece with more colliders than this and no `split` of its own splits by LIVE_SPLIT_EVERY on the engine's |
@@ -2388,7 +2388,7 @@
 | `worldHit` | function | @wildshard/sdk/internal/engine/physics/query | First world contact through at most four invisible edge strips. Radius zero casts a segment; positive radius sweeps a ball. |
 | `ColliderTag` | interface | @wildshard/sdk/internal/engine/physics/surface | — |
 | `isTerrainCollider` | function | @wildshard/sdk/internal/engine/physics/surface | JS-only query: native controller predicates cannot reborrow Rapier's collider set. |
-| `Material` | type | @wildshard/sdk/internal/engine/physics/surface | `felt` (a yurt's walls) and `earth` (a kurgan's turf, a kokpar goal mound): Nalati's soft surfaces — arrows stick, blades thud |
+| `Material` | type | @wildshard/sdk/internal/engine/physics/surface | `felt` (a yurt's walls) and `earth` (a kurgan's turf, a kokpar goal mound): one zone's soft surfaces — arrows stick, blades thud |
 | `tagCollider` | function | @wildshard/sdk/internal/engine/physics/surface | Classify at registration, outside Rapier's borrowed native query callbacks. |
 | `tagOf` | function | @wildshard/sdk/internal/engine/physics/surface | — |
 | `untagCollider` | function | @wildshard/sdk/internal/engine/physics/surface | — |

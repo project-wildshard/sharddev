@@ -17,6 +17,9 @@ const reads: Record<keyof typeof SCRIPT_READS, Method> = {
   bodyAlive:{args:'body:i32',values:'f64(body)',result:'bool'},
   bodyYaw:{args:'body:i32',values:'f64(body)'},bodyVisible:{args:'body:i32',values:'f64(body)',result:'bool'},
   playerIntent:{args:'axis:i32',values:'f64(axis)'},
+  // HOST-AUDIT HA18 (format 0.96): the world a fight or quest stands in
+  worldLight:{args:'actor:i32',values:'f64(actor)'},waterLevel:{args:'',values:''},
+  weatherShare:{args:'weather:i32',values:'f64(weather)'},night:{args:'',values:'',result:'bool'},
 };
 const lists: Record<keyof typeof SCRIPT_LISTS, Method> = {
   actorsInZone:{args:'zone:i32',values:'f64(zone)'},playersWithin:{args:'actor:i32,radius:f64',values:'f64(actor),radius'},
@@ -67,6 +70,9 @@ export const DECISION_HANDLERS: Record<ScriptEventName, { name: string; args: st
   'part.broken':{name:'onPartBroken',args:'i32(__ws.value(2))'},
   // WASM-HOST H25 (W27): [0, seconds slept], once when the binding's slept cell next seats a player
   wake:{name:'onWake',args:'__ws.value(2)'},
+  // HOST-AUDIT HA20 (format 0.96): [actor, player seat]; the actor is the subject
+  'senses.noticed':{name:'onSensesNoticed',args:'i32(__ws.value(2))'},'senses.seen':{name:'onSensesSeen',args:'i32(__ws.value(2))'},
+  'senses.lost':{name:'onSensesLost',args:'i32(__ws.value(2))'},
 };
 const namespaces = {actors:'Actor',moves:'Move',strikes:'Strike',cues:'Cue',fields:'Field',flags:'Flag',zones:'Zone',spots:'Spot',targets:'Target',spawns:'Spawn',signals:'Signal',facts:'Fact',rewards:'Reward',channels:'Channel',impulses:'Impulse',weather:'Weather',bodies:'Body',colliders:'Collider'} as const;
 /** Safe generated filename shared by the compiler and author imports. */
