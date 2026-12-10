@@ -25,6 +25,7 @@
     "./scene/creature-import": "bake kit",
     "./watch/protocol": "bake kit",
     "./bake/tileEncoder": "bake kit",
+    "./bake/glyphAtlas": "bake kit",
     "./bake/wholePartition": "bake kit",
     "./bake/basisGlb": "bake kit",
     "./bake/placement": "bake kit",
@@ -468,6 +469,7 @@
     "./internal/engine/world/registry": "internal",
     "./internal/engine/world/scalarChannel": "internal",
     "./internal/engine/world/skyRig": "internal",
+    "./internal/prepareChecks": "internal",
     "./internal/engine/world/steppeWind": "internal"
   }
 }
