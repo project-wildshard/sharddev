@@ -93,6 +93,7 @@
     "../../sharddev/buildCacheMetrics.ts",
     "../../sharddev/buildDecisionScripts.ts",
     "../../sharddev/bundle.ts",
+    "../../sharddev/campDecisionRegistries.ts",
     "../../sharddev/clientScripts.ts",
     "../../sharddev/cookInput.ts",
     "../../sharddev/decisionBindingMap.ts",

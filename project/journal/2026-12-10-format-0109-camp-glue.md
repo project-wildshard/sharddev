@@ -36,3 +36,5 @@ w1-pine's patch replaces the inline version with `campDecisionRegistries` (sdk e
 compileDeclaredDecisionScripts and dev's diskScriptScenario. Its test pins the room's numbers (herd.1 and herd.2 are 1
 and 2, the camp 3, where the old sdk gave the camp 1).
 - `@wildshard/sdk/campDecisionRegistries` is a new public name (exports lock), for dev's disk scenario.
+- Fix forward (main ci on 578b07ff): the new export needed its tier row (scripts) and the EXPORT-TIERS page, and
+  pastel-plain's map lists the sdk files its generators reach, now campDecisionRegistries.ts too.

@@ -150,6 +150,7 @@
     "./decisionScriptBindings": "scripts",
     "./decisionSource": "scripts",
     "./buildDecisionScripts": "scripts",
+    "./campDecisionRegistries": "scripts",
     "./decisionSourceCapture": "scripts",
     "./numericScriptV2": "scripts",
     "./projectDecisions": "contract",
