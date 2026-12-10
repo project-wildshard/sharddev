@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.5 (2026-12-09)
+
+- Pins engine 0.1.134 and shard-format 0.101.0: camps with points, ranks and scales, limbPoses, field cover, items.arms.
+- New writers: `world.limbPoses`, `spawnGroupCamps` (an old zone's spawn groups as camps, a point per body) and `bakeWorldField`.
+- `modelLibraryFiles` names a variant's own far image; decision rows hear weather (`onWeatherState`, `onWeatherStrike`).
+
 ## v0.10.4 (2026-12-09)
 
 - Pins engine 0.1.133 and shard-format 0.96.0: boss-fight fields, the quest table, senses with shot and landing noise, camps' shelter.
