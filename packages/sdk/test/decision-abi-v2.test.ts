@@ -41,3 +41,21 @@ export function onTick(dt:f64):void{Do.despawn(Actor.a,Actor.b);}`;
   expect(built.generated.get('behaviour/generated/testShift.ts')).toContain('static despawn(actor:i32,next:i32=0):void{core.command(6,actor,f64(next));}');
   expect(built.blobs).toHaveLength(1);
 });
+
+// HOST-AUDIT HA15 (format 0.106): a camp's herd wanders to a goal (camp.goal 29, r 0 lets go), its group centre moves
+// (camp.centre 30), and a row reads a weather channel now (weatherChannel 31): the forest's rain shelter, ported.
+test('camp.goal, camp.centre and weatherChannel bind for an abi 2.0 row', async () => {
+  const shelter = { ...row, id: 'test.shelter', source: 'behaviour/shelter.as', reads: ['weatherChannel'], commands: ['camp.goal', 'camp.centre'],
+    actors: {}, fields: {}, spawns: { deer: 'camp.deer' } };
+  const text = `import {Spawn,Read,Do} from './generated/testShelter';
+export function onStart():void{Do.campCentre(Spawn.deer,1,2);}
+export function onTick(dt:f64):void{if(Read.weatherChannel(1)>0.3)Do.campGoal(Spawn.deer,30,40,3.5);else Do.campGoal(Spawn.deer,0,0,0);}`;
+  const built = await compileDecisionScripts([shelter], { spawns: new Map([['camp.deer', 3]]) }, new Map([['behaviour/shelter.as', text]]), { asLineCeiling: 10 });
+  const generated = built.generated.get('behaviour/generated/testShelter.ts') ?? '';
+  expect(generated).toContain('static campGoal(camp:i32,x:f64,z:f64,r:f64):void{core.command(29,camp,x,z,r);}');
+  expect(generated).toContain('static campCentre(camp:i32,x:f64,z:f64):void{core.command(30,camp,x,z);}');
+  expect(generated).toContain('static weatherChannel(channel:i32):f64{return core.read(31,f64(channel));}');
+  const script = built.rows[0], blob = built.blobs[0];
+  if (script === undefined || blob === undefined) throw new Error('Missing shelter program');
+  expect(() => admitScriptContract(blob.bytes, decisionContract(script))).not.toThrow();
+});

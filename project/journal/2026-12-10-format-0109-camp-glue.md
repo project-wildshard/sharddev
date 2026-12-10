@@ -1,0 +1,24 @@
+# 2026-12-10: format 0.109 and the camp glue (sdk 0.10.7, HOST-AUDIT Wave 1)
+
+> Written by: Claude (w1-engine, formerly ha-pin). State: held on plan/w1-sdk until engine v0.1.136 is cut.
+
+Wave 1 cuts one sdk, 0.10.7, on engine v0.1.136 and format 0.109.0. Every package's format pin moves from 0.101.0 to
+0.109.0. `@wildshard/build` bundles its format, and a 0.101 bundle refuses a 0.109 shard's registered JSON (w1-pine
+hit this). Format 0.102 to 0.109 only add rows, so the sdk typechecks unchanged apart from the decision glue.
+
+The glue tables are `Record`s over format's ids, so 0.106's three new ids had to be added:
+
+- `Read.weatherChannel(channel)`: read 31. The channel is its index in format's `WEATHER_CHANNELS` (overcast, rain,
+  wet, wind, fog), and the value is 0 to 1.
+- `Do.campGoal(camp, x, z, r)`: command 29. Every body of the camp wanders to the goal; r 0 lets it go.
+- `Do.campCentre(camp, x, z)`: command 30. It moves the camp's group centre.
+
+The camp handle is its `Spawn` alias, which the binding map already appends (`campsAfter`, 0.101). These names are the
+ones Pine's shelter port (`shelterRain.as`) already calls. The new test compiles a camp row on ABI 2 and admits its
+contract.
+
+The other new rows (keepAway, harvestTime, view sounds, draws and attributes, flock tints, day-row sky fields) are plain
+data that ports author as rows; the schema admits them and no sdk writer reshapes them, so nothing else changes.
+
+Still to do for the release: move the engine pins (sdk and dev) from 0.1.134 to 0.1.136 once that is cut. Until then
+this worktree tests against engine's plan/w1-engine worktree, symlinked into its node_modules.

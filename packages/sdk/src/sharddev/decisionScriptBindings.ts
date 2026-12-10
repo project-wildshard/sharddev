@@ -20,6 +20,8 @@ const reads: Record<keyof typeof SCRIPT_READS, Method> = {
   // HOST-AUDIT HA18 (format 0.96): the world a fight or quest stands in
   worldLight:{args:'actor:i32',values:'f64(actor)'},waterLevel:{args:'',values:''},
   weatherShare:{args:'weather:i32',values:'f64(weather)'},night:{args:'',values:'',result:'bool'},
+  // HOST-AUDIT HA15 (format 0.106): a weather channel now, 0 to 1 (format WEATHER_CHANNELS: overcast, rain, wet, wind, fog)
+  weatherChannel:{args:'channel:i32',values:'f64(channel)'},
 };
 const lists: Record<keyof typeof SCRIPT_LISTS, Method> = {
   actorsInZone:{args:'zone:i32',values:'f64(zone)'},playersWithin:{args:'actor:i32,radius:f64',values:'f64(actor),radius'},
@@ -53,6 +55,8 @@ const commands: Record<keyof typeof SCRIPT_COMMANDS, Method> = {
   pull:{args:'player:i32,metres:f64,actor:i32',values:'player,metres,f64(actor)'},root:{args:'player:i32,seconds:f64',values:'player,seconds'},
   ability:{args:'actor:i32,strike:i32',values:'actor,f64(strike)'},
   actorChannel:{args:'actor:i32,channel:i32,value:f64',values:'actor,f64(channel),value'},
+  // HOST-AUDIT HA15 (format 0.106): a camp (its Spawn alias) wanders to a goal (r 0 lets go), or moves its group centre
+  'camp.goal':{args:'camp:i32,x:f64,z:f64,r:f64',values:'camp,x,z,r'},'camp.centre':{args:'camp:i32,x:f64,z:f64',values:'camp,x,z'},
 };
 /** Handlers follow the design's implicit-subject form; Event.subject retains the full current subject for multi-actor bindings. */
 export const DECISION_HANDLERS: Record<ScriptEventName, { name: string; args: string }> = {

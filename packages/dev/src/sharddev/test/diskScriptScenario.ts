@@ -11,11 +11,15 @@ import { readCreatureStrikes } from '@wildshard/format/creatures';
 import { parseWorldTargets } from '@wildshard/format/worldTargets';
 import { admitScriptContract, decisionScriptsFromSections } from '@wildshard/format/scriptContract';
 import { decisionContract } from '@wildshard/format/decisionFrameV2';
-import { SCRIPT_READS, SCRIPT_LISTS, type ScriptReadName, type ScriptListName } from '@wildshard/format/scriptAbiIds';
+import { SCRIPT_COMMANDS, SCRIPT_READS, SCRIPT_LISTS } from '@wildshard/format/scriptAbiIds';
 import { outputDescriptor } from '@wildshard/engine/game/shardfile/outputDescriptor';
 import { loadHeadlessFolder } from '@wildshard/engine/host/headlessFolder';
 import { decisionStrikeRows } from '@wildshard/sdk/projectDecisions';
 import { createScriptScenario, type ScenarioActor, type DiskScenarioOptions, type DiskScriptScenario } from './scriptScenario';
+/** The command, read and list names the linked engine's decision host takes: its own format's, which may trail the sdk's by a pin. */
+type EngineRead = DecisionScript['reads'][number];
+type EngineList = DecisionScript['lists'][number];
+type EngineCommand = DecisionScript['commands'][number];
 
 /** Disk admission and the game use the same defining catalogue; the fixture never allocates actor ids. */
 export async function readDiskScriptScenario(slug: string, id: string, options: DiskScenarioOptions): Promise<DiskScriptScenario> {
@@ -38,8 +42,9 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
   const nativeActors = shard.runtime === null && nativePlan !== undefined ? nativeRuntimeActorIds(nativePlan) : [];
   const registries = buildDecisionRegistries(shard, moves, targets === undefined ? undefined : parseWorldTargets(targets), decisionStrikeRows(shard, readCreatureStrikes(sections.get('actors/strikes') ?? [])), rows, nativeActors);
   const map = decisionBindingMap(row, registries), handles = Object.values(map.ids.actors ?? {});
-  const script: DecisionScript = { ...row, side: row.side, ids: map.ids, state: [...row.state], reads: row.reads.filter((name): name is ScriptReadName => Object.hasOwn(SCRIPT_READS, name)),
-    lists: row.reads.filter((name): name is ScriptListName => Object.hasOwn(SCRIPT_LISTS, name)) };
+  const script: DecisionScript = { ...row, side: row.side, ids: map.ids, state: [...row.state],
+    commands: row.commands.filter((name): name is EngineCommand => Object.hasOwn(SCRIPT_COMMANDS, name)), reads: row.reads.filter((name): name is EngineRead => Object.hasOwn(SCRIPT_READS, name)),
+    lists: row.reads.filter((name): name is EngineList => Object.hasOwn(SCRIPT_LISTS, name)) };
   const file = index.files.find(value => value.kind === 'wasm' && value.path === row.module);
   if (file?.name === undefined) throw new Error('Scenario module requires an admitted logical blob name');
   const bytes = await product.file(file.name);
