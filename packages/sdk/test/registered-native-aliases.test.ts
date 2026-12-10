@@ -88,8 +88,5 @@ test('alias registration does not capture private names or the other withdrawn w
     expect(registeredJsonContract(name)).toBeUndefined();
 });
 
-// HOST-AUDIT HA22: a scene under any id is a world scene (format's `scenes/<id>` pattern), the withdrawn weld name too
-test('scenes under any id are world scenes, the withdrawn weld name included',()=>{
-  for(const name of ['scenes/new-private.json','scenes/cabins-phone-shadow-false.json'])
-    expect(registeredJsonContract(name)?.schema).toBe(WorldSceneSchema);
-});
+// HOST-AUDIT HA22: `scenes/new-private.json` and the withdrawn weld `scenes/cabins-phone-shadow-false.json` left this
+// list: from format 0.110 a scene under any id is a world scene (`scenes/<id>`, format's own test), never a weld

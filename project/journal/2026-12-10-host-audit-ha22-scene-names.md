@@ -12,3 +12,9 @@ say so, and still hold the nested living envelopes unregistered.
 Proved with the format branch linked: the three files, 66 tests, and
 dev's platform-file-families test (5). On the 0.109 pin the new
 assertions fail, as they should: the pin bump to 0.110 brings them.
+
+The first cut asserted the world-scene contract and the push gate,
+on the 0.109 pin, refused it. The sdk tests now only drop the two
+names from their "unregistered" lists (format's own test asserts the
+pattern), so the branch passes on the pin and on the format branch
+alike (65 tests each way) and can land before 0.110.

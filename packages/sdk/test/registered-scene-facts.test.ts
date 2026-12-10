@@ -34,7 +34,7 @@ for(const root of roots){
  });
 }
 test('the withheld living envelopes remain unregistered',()=>{
- // HOST-AUDIT HA22: the withdrawn 62 weld name (`scenes/cabins-phone-shadow-false.json`) is a world scene now, by pattern
+ // HOST-AUDIT HA22: the withdrawn 62 weld name (`scenes/cabins-phone-shadow-false.json`) left: from format 0.110 it is a world scene
  for(const name of ['scenes/cabins/living/phone-false-false.json','scenes/cabins/specimens/log-cabin-east-phone-false.json'])
   expect(registeredJsonContract(name)).toBeUndefined();
 });
