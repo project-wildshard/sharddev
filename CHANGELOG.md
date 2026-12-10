@@ -23,6 +23,10 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.6 (2026-12-10)
+
+- A hand-written shard file's hero lives in its pack: `hero` and upload's `hero-unchanged` now say so, not "run wildshard hero".
+
 ## v0.10.5 (2026-12-09)
 
 - Pins engine 0.1.134 and shard-format 0.101.0: camps with points, ranks and scales, limbPoses, field cover, items.arms.
