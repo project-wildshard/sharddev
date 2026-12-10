@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { basename, dirname, join, resolve } from 'node:path';
 import { heroSlotFiles, writeHeroStamp } from '@wildshard/upload/cli/hero/stamp.ts';
 import { stampExistingHero } from '../src/cli/hero/adopt.ts';
-import { CARD_FILES, findShardSource, shardCardFile, shardFolderName, shardRepoRoot } from '@wildshard/upload/sharddev/shardSource.ts';
+import { CARD_FILES, findShardSource, isHandwrittenSource, shardCardFile, shardFolderName, shardRepoRoot } from '@wildshard/upload/sharddev/shardSource.ts';
 
 const SCALE = 2;
 const VIEWS = { portrait: { width: 402, height: 813 }, landscape: { width: 800, height: 450 }, thumb: { width: 320, height: 180 } };
@@ -229,6 +229,8 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import
     // SA16 (J317): a repo path names its shard source at src/ or its one src/shards/<slug>/, as the other verbs do.
     let shard;
     try { shard = findShardSource(dir); } catch (error) { throw new HeroRefusal('no-source', error instanceof Error ? error.message : String(error)); }
+    // A hand-written shard file (shard-stranger) keeps its hero as pack files, which no capture or stamp writes.
+    if (isHandwrittenSource(shard)) throw new HeroRefusal('no-source', `${shard} is a hand-written shard file: its hero is in the pack (ui/images/hero-thumb, -portrait, -landscape and the card naming them), so hero can't capture or stamp it; write new hero images with whatever writes the pack, then wildshard check`);
     // F28: a shard source is a card (a reference shard, OF6a) or a shard.config.ts (a scene shard, generated card)
     if (shardCardFile(shard) === undefined && !existsSync(join(shard, 'shard.config.ts'))) throw new HeroRefusal('no-source', `${shard} has neither a card (data/card.json) nor a shard.config.ts; run it from the shard project root`);
     if (adopt) console.warn('hero: --stamp-existing: NO capture. Stamping the images already there as showing this content. Only right if they do.');

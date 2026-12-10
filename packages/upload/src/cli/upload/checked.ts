@@ -1,7 +1,10 @@
 import path from 'node:path'
 
 import { draftMessage } from '../../sharddev/draft.ts'
-import { findShardSource } from '../../sharddev/shardSource.ts'
+import {
+  findShardSource,
+  isHandwrittenSource,
+} from '../../sharddev/shardSource.ts'
 import { assertAudio } from '../audio/audio.ts'
 import { STAMP, field, readJson } from '../hero/stamp.ts'
 import { readCatalogue } from './api.ts'
@@ -77,6 +80,27 @@ async function validated(
   return { slug, hero: heroHash, curated }
 }
 
+/** Whether the project's shard source is a hand-written shard file; false when it names none. */
+function handwritten(project: string): boolean {
+  try {
+    return isHandwrittenSource(findShardSource(project))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * What makes a new hero: `wildshard hero`, or for a hand-written shard file
+ * (no `shard.config.ts`) whatever writes its pack, since the hero images are
+ * pack files there and `dev` and `hero` refuse that source (shard-stranger
+ * 0.0.3, HOST-AUDIT 2026-12-10).
+ */
+function heroFix(project: string | undefined): string {
+  return project !== undefined && handwritten(project)
+    ? 'a hand-written shard file carries its hero in the pack (ui/images/hero-thumb, -portrait, -landscape and the card naming them); write new hero images there with whatever writes the pack'
+    : 'run wildshard hero'
+}
+
 /**
  * UP3's hero pre-check (J306): a hero digest equal to the slug's newest
  * catalogued one refuses here, before any byte moves. A first version, a
@@ -100,7 +124,7 @@ async function checkHero(
     newest.shardVersion !== options.shardVersion
   ) {
     throw new Error(
-      `the hero is unchanged since ${[shard.slug, newest.shardVersion].filter(Boolean).join(' ')}: run wildshard hero, then build and upload again`,
+      `the hero is unchanged since ${[shard.slug, newest.shardVersion].filter(Boolean).join(' ')}: ${heroFix(options.heroSource)}, then build and upload again`,
     )
   }
 }

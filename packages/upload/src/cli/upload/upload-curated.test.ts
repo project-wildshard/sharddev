@@ -89,3 +89,28 @@ test('a stamp without "curated" still refuses an unchanged hero', async (context
   )
   assert.equal(run.server.state.commits.length, 0)
 })
+
+test('a hand-written shard file is told its hero is in the pack, not to run wildshard hero', async (context: TestContext): Promise<void> => {
+  const run = await open(context)
+  run.server.state.catalogue.push({
+    slug: 'upload-test',
+    shardVersion: '0.0.2',
+    heroHash: await heroDigest(),
+  })
+  const root = await mkdtemp(path.join(tmpdir(), 'handwritten-hero-'))
+  context.after(async (): Promise<void> => {
+    await rm(root, { recursive: true, force: true })
+  })
+  await mkdir(path.join(root, 'src'))
+  await writeFile(
+    path.join(root, 'package.json'),
+    JSON.stringify({ version: VERSION }),
+  )
+  await writeFile(path.join(root, 'src', 'shard.json'), '{}')
+
+  await assert.rejects(
+    uploadWith(run, { heroSource: root }),
+    /the hero is unchanged since upload-test 0\.0\.2: a hand-written shard file carries its hero in the pack/u,
+  )
+  assert.equal(run.server.state.commits.length, 0)
+})
