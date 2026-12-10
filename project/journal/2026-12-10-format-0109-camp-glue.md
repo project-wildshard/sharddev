@@ -38,3 +38,10 @@ and 2, the camp 3, where the old sdk gave the camp 1).
 - `@wildshard/sdk/campDecisionRegistries` is a new public name (exports lock), for dev's disk scenario.
 - Fix forward (main ci on 578b07ff): the new export needed its tier row (scripts) and the EXPORT-TIERS page, and
   pastel-plain's map lists the sdk files its generators reach, now campDecisionRegistries.ts too.
+
+## Released
+
+sdk 0.10.7 (tag 9440c27e, merged back as 3f3d0bf9) pins engine 0.1.137 and shard-format 0.109.0. It carries the camp
+and weather glue and `campDecisionRegistries` (the room's camp handle numbering). The landing went red on main
+(578b07ff: an export's tier row and pastel-plain's map), and d0aa572e fixed it forward, green. All six packages are on npm
+latest at 0.10.7. `wildshard check` sends a walk tape to `proveWalkSimulation`, so a native shard's walk proof plays.
