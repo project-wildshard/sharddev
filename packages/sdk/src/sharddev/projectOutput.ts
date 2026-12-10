@@ -88,9 +88,12 @@ export function prepareProjectOutputInput(input: unknown): PreparedOutputInput {
 }
 
 /** Verify the declared native namespace before parsing item targets. */
-export function projectOutputContext(_input: PreparedOutputInput): ReadonlyMap<string, unknown> {
+export function projectOutputContext(_input: PreparedOutputInput): ReadonlyMap<string, unknown> | undefined {
   // FORMAT-PRUNE FP20: the native species programs were the only context section; ordinary declarations name every species.
-  return new Map();
+  // HOST-AUDIT HA17: no context, not an empty one. The declaration is read before the output emits a section, and the
+  // format reads an empty map as a product with none (a mount's roads tag, a camp's volume then refuse); the product's
+  // admission reads every emitted section.
+  return undefined;
 }
 
 
