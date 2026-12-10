@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.4 (2026-12-09)
+
+- Pins engine 0.1.133 and shard-format 0.96.0: boss-fight fields, the quest table, senses with shot and landing noise, camps' shelter.
+- A spawn that stands clear settles where it stood again; decision rows read world light, water level, weather and night.
+- Decision rows hear senses.noticed, seen and lost: `onSensesNoticed` and the rest get the player; the actor stays the subject.
+
 ## v0.10.3 (2026-12-09)
 
 - Pins engine 0.1.131, the first engine that reads camps and population in `actors/creatures`; shard-format stays 0.95.0.
