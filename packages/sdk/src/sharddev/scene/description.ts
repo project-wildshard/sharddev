@@ -7,7 +7,7 @@ import type { SceneLanding } from './landing';
 import type { PlaceTags } from '@wildshard/format/placeTags';
 import type { WaypointPost } from '@wildshard/format/waypoints';
 import type { WaterDriver, WaterFall, WaterSwell } from '@wildshard/format/waterMotion';
-import type { AuthorCamp, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
+import type { AuthorCamp, AuthorLimbPose, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
 import type { NamedBlob } from '../blobs';
 /**
  * AUTHORING-PARITY AP1: the scene description. An author writes an ordinary three.js scene inside `defineShard`; the
@@ -292,6 +292,8 @@ export interface SceneHostRows {
   /** HA15: `world.camp`'s camps and `world.population`'s rules */
   readonly camps?: readonly AuthorCamp[];
   readonly population?: AuthorPopulation;
+  /** HA15: `world.limbPoses`' rows */
+  readonly limbPoses?: readonly AuthorLimbPose[];
   /** HA12/13: `world.pages`' section */
   readonly pages?: AuthorScenePages;
   /** HA30: `world.levels`' section */

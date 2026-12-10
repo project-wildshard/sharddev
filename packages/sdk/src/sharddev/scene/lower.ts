@@ -10,7 +10,7 @@ import { hungOf, isSolid, motionOf, paintedPixels, Water, type HangOptions, type
 import type { PlaceLink, PlacePoint, PlaceTags, PlaceVolume } from '@wildshard/format/placeTags';
 import type { WaypointPost } from '@wildshard/format/waypoints';
 import type { WaterFall } from '@wildshard/format/waterMotion';
-import { heldDocument, modelFile, type AuthorCamp, type AuthorModelRow, type AuthorPlayerLevels, type AuthorPopulation, type AuthorScenePages, type AuthorSenses, type AuthorWeatherRow, type AuthorWidget } from '../hostRows';
+import { heldDocument, modelFile, type AuthorCamp, type AuthorLimbPose, type AuthorModelRow, type AuthorPlayerLevels, type AuthorPopulation, type AuthorScenePages, type AuthorSenses, type AuthorWeatherRow, type AuthorWidget } from '../hostRows';
 import type { NamedBlob } from '../blobs';
 import { dockOf, dockRefusals, sceneVehicles, vehicleKindOf, type DockOptions, type VehicleKindOptions } from './vehicle';
 import type { VehicleDock, VehicleKind, VehicleSurfaceGrip } from '@wildshard/format/vehicles';
@@ -471,7 +471,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   // HOST-AUDIT HA7, HA9, HA11, HA14, HA28: the newer rows, each the format's own, kept as declared
   const weather: AuthorWeatherRow[] = [], widgets: AuthorWidget[] = [], models: AuthorModelRow[] = [], held: NamedBlob[] = [];
   let styled: SceneHostRows['style'];
-  const camps: AuthorCamp[] = [];
+  const camps: AuthorCamp[] = [], limbPoses: AuthorLimbPose[] = [];
   let population: AuthorPopulation | undefined, pages: AuthorScenePages | undefined, levels: AuthorPlayerLevels | undefined, senses: AuthorSenses | undefined;
   const once = <T>(name: string, seen: T | undefined, value: T): T => {
     if (seen !== undefined) throw new SceneRefusalError(name, `world.${name} is called twice`, `Declare the shard's ${name} once`);
@@ -654,6 +654,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
     widget: (row) => { widgets.push(structuredClone(row)); },
     camp: (row) => { camps.push(structuredClone(row)); },
     population: (row) => { population = once('population', population, row); },
+    limbPoses: (row) => { limbPoses.push(structuredClone(row)); },
     pages: (section) => { pages = once('pages', pages, section); },
     levels: (section) => { levels = once('levels', levels, section); },
     senses: (section) => { senses = once('senses', senses, section); },
@@ -794,7 +795,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
     identity, parts: lowered, materials: Object.fromEntries(tables.materials), textures: Object.fromEntries(tables.textures),
     geometries: Object.fromEntries(tables.geometries), look: { fog, background, post, sky }, ground, spawn, anchored,
     ...(days === undefined ? {} : { days }),
-    ...hostOf(hostRows(weather, styled, widgets, models, held), { camps, population, pages, levels, senses }),
+    ...hostOf(hostRows(weather, styled, widgets, models, held), { camps, limbPoses, population, pages, levels, senses }),
     ...(details.length === 0 ? {} : { details }),
     ...(creatures.length === 0 ? {} : { creatures }),
     ...(music === null && ambience === null ? {} : { sound: { music, ambience } }),
@@ -872,9 +873,10 @@ function hostRows(weather: readonly AuthorWeatherRow[], styled: SceneHostRows['s
 }
 
 /** HA12/13, HA15, HA20, HA30: the scene's host rows with its camps, population, pages and levels, or nothing when it declared none. */
-function hostOf(rows: SceneHostRows, more: { camps: readonly AuthorCamp[]; population: AuthorPopulation | undefined; pages: AuthorScenePages | undefined; levels: AuthorPlayerLevels | undefined; senses: AuthorSenses | undefined }): { host?: SceneHostRows } {
+function hostOf(rows: SceneHostRows, more: { camps: readonly AuthorCamp[]; limbPoses: readonly AuthorLimbPose[]; population: AuthorPopulation | undefined; pages: AuthorScenePages | undefined; levels: AuthorPlayerLevels | undefined; senses: AuthorSenses | undefined }): { host?: SceneHostRows } {
   const host: { -readonly [K in keyof SceneHostRows]: SceneHostRows[K] } = { ...rows };
   if (more.camps.length > 0) host.camps = more.camps;
+  if (more.limbPoses.length > 0) host.limbPoses = more.limbPoses;
   if (more.population !== undefined) host.population = more.population;
   if (more.pages !== undefined) host.pages = more.pages;
   if (more.levels !== undefined) host.levels = more.levels;

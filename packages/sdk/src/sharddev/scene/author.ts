@@ -11,7 +11,7 @@ import type { LandingOptions, PayoffOptions } from './landing';
 import type { ShardRows } from '@wildshard/format/rows';
 import type { PostUnlock } from '@wildshard/format/waypoints';
 import type { WaterDriver, WaterSwell } from '@wildshard/format/waterMotion';
-import type { AuthorCamp, AuthorHeldClass, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
+import type { AuthorCamp, AuthorHeldClass, AuthorLimbPose, AuthorLookStyle, AuthorModelRow, AuthorPlayerLevels, AuthorPopulation, AuthorScenePages, AuthorSenses, AuthorWeatherRow, AuthorWidget, AuthorWorldField } from '../hostRows';
 
 /**
  * AUTHORING-PARITY AP1: what an author's scene module calls besides three.js itself. Everything here runs at compile time
@@ -301,6 +301,9 @@ export interface ShardWorld {
   /** HA15: the population over every camp (`actors/creatures` `population`): the seed, the slots, the default leash, the
    *  attack budget and the minimum wind-up. Once. */
   population: (row: AuthorPopulation) => void;
+  /** HA15: a species' standing limb pose (`actors/creatures` `limbPoses`): which species it poses and how. In the order
+   *  declared; a species is posed by one row. */
+  limbPoses: (row: AuthorLimbPose) => void;
   /** HOST-AUDIT HA12/13: the shard's pages (`world/pages`): stacked layers and the forest, meadow, cave, interior and
    *  mover pages. Once. */
   pages: (section: AuthorScenePages) => void;

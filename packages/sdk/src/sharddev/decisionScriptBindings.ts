@@ -73,6 +73,9 @@ export const DECISION_HANDLERS: Record<ScriptEventName, { name: string; args: st
   // HOST-AUDIT HA20 (format 0.96): [actor, player seat]; the actor is the subject
   'senses.noticed':{name:'onSensesNoticed',args:'i32(__ws.value(2))'},'senses.seen':{name:'onSensesSeen',args:'i32(__ws.value(2))'},
   'senses.lost':{name:'onSensesLost',args:'i32(__ws.value(2))'},
+  // HOST-AUDIT HA9 (format 0.99): [weather row, state, cell or 0] and [weather row, strike, x, z]
+  'weather:state':{name:'onWeatherState',args:'i32(__ws.value(1)),i32(__ws.value(2)),i32(__ws.value(3))'},
+  'weather:strike':{name:'onWeatherStrike',args:'i32(__ws.value(1)),i32(__ws.value(2)),__ws.value(3),__ws.value(4)'},
 };
 const namespaces = {actors:'Actor',moves:'Move',strikes:'Strike',cues:'Cue',fields:'Field',flags:'Flag',zones:'Zone',spots:'Spot',targets:'Target',spawns:'Spawn',signals:'Signal',facts:'Fact',rewards:'Reward',channels:'Channel',impulses:'Impulse',weather:'Weather',bodies:'Body',colliders:'Collider'} as const;
 /** Safe generated filename shared by the compiler and author imports. */

@@ -1026,7 +1026,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
   const spawnY = Math.max(sy, (ground?.heightAt(sx, sz) ?? 0) + 1);
   // HOST-AUDIT HA7, HA9, HA28: the scene's look style, weather rows and widgets
   const weather = scene.host?.weather ?? [], widgets = scene.host?.widgets ?? [], styled = scene.host?.style;
-  const camps = scene.host?.camps ?? [], population = scene.host?.population;
+  const camps = scene.host?.camps ?? [], population = scene.host?.population, limbPoses = scene.host?.limbPoses ?? [];
   const lookStyle = styled === undefined ? {} : { style: styled.style, ...(styled.fields === undefined ? {} : { fields: [...styled.fields] }) };
   const product = {
     ...base, budgets: { ...base.budgets, library: libraryCost(files, library), sim: { resident: SIM_CEILING, compressed: libraryCost(files, terrain.critical).compressed } },
@@ -1050,8 +1050,9 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
       ...(weather.length === 0 ? {} : { weather: [...base.rows.weather, ...weather] }) } }),
     // HOST-AUDIT HA28: world.widget
     ...(widgets.length === 0 ? {} : { widgets: [...widgets] }),
-    // HOST-AUDIT HA15: world.camp and world.population on actors/creatures
-    ...(camps.length === 0 && population === undefined ? {} : { creatures: { ...base.creatures, ...(camps.length === 0 ? {} : { camps: [...camps] }), ...(population === undefined ? {} : { population }) } }),
+    // HOST-AUDIT HA15: world.camp, world.population and world.limbPoses on actors/creatures
+    ...(camps.length === 0 && population === undefined && limbPoses.length === 0 ? {} : { creatures: { ...base.creatures, ...(camps.length === 0 ? {} : { camps: [...camps] }),
+      ...(population === undefined ? {} : { population }), ...(limbPoses.length === 0 ? {} : { limbPoses: [...limbPoses] }) } }),
     // HOST-AUDIT HA10: world.falls
     ...(scene.anchored.falls === undefined ? {} : { falls: [...scene.anchored.falls] }),
   };

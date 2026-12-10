@@ -70,6 +70,9 @@ test('world.levels writes player/levels; world.camp, population, pages and level
   });
   expect(camps.host?.camps?.map((row) => row.id)).toEqual(['ridge-wolves', 'den-wolves']);
   expect(camps.host?.population).toEqual({ seed: 3, slots: 12 });
+  // HA15 (format 0.100): limbPoses rows, in the order declared
+  const posed = lowerShard({ slug: 'posed', name: 'Posed' }, (world) => { world.limbPoses({ id: 'a' } as never); world.limbPoses({ id: 'b' } as never); });
+  expect(posed.host?.limbPoses?.map((row) => row.id)).toEqual(['a', 'b']);
   for (const name of ['population', 'pages', 'levels', 'senses'] as const) {
     expect(() => lowerShard({ slug: 's', name: 's' }, (world) => { world[name]({} as never); world[name]({} as never); })).toThrow(new RegExp(`world.${name} is called twice`, 'u'));
   }

@@ -21,6 +21,9 @@ test('withHostRows adds models/library beside the sections a project writes, and
 
 test('every file a library row names is held under that exact name, or the build refuses as engine 0.1.130 does', () => {
   expect(modelLibraryFiles(LIBRARY as never)).toEqual([{ file: 'ui/poster.png', at: 'models/library poster card image' }]);
+  // HA11 (format 0.101): a variant's own far image is a file the row names too
+  const far = { models: [{ id: 'pine', file: 'm/pine.glb', far: { kind: 'card', file: 'm/pine-far.png' }, variants: [{ id: 'snow', far: { file: 'm/pine-snow-far.png' } }] }] };
+  expect(modelLibraryFiles(far as never).map((row) => row.at)).toEqual(['models/library pine file', 'models/library pine far', 'models/library pine variant snow far']);
   expect(() => withHostRows({}, { models: LIBRARY as never })).toThrow(/models\/library poster card image names ui\/poster.png, which the build does not hold/u);
   expect(() => modelFile('ui/poster.txt', new Uint8Array([1]))).toThrow(/a .glb, .ktx2 or image/u);
 });
