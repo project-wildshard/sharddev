@@ -50,26 +50,27 @@ test('the report line names the tier and each creature', () => {
 
 /** A chain of `bones` named bones (`body`, `head`, then `b2`…); one mesh on `body`, a box or a sphere of `detail` segments
  *  (a skin draws one skinned mesh). */
-function rig(bones: number, detail = 0) {
+function rig(bones: number, detail = 0, names: readonly string[] = []) {
   const root = new THREE.Group(), material = new THREE.MeshStandardMaterial();
   root.name = 'fixture';
   let parent: THREE.Object3D = root;
   for (let index = 0; index < bones; index++) {
-    const bone = new THREE.Group(); bone.name = ['body', 'head'][index] ?? `b${index}`; bone.position.y = index === 0 ? 0.5 : 0.05;
+    const bone = new THREE.Group(); bone.name = names[index] ?? ['body', 'head'][index] ?? `b${index}`; bone.position.y = index === 0 ? 0.5 : 0.05;
     parent.add(bone); parent = bone;
   }
   root.children[0]?.add(new THREE.Mesh(detail > 0 ? new THREE.SphereGeometry(0.4, detail, detail) : new THREE.BoxGeometry(0.4, 0.3, 0.6), material));
   return creatureGlb(root, { clips: [new THREE.AnimationClip('idle', 1, [new THREE.VectorKeyframeTrack('body.position', [0, 1], [0, 0.5, 0, 0, 0.5, 0])])] });
 }
 
-interface FixtureOptions { readonly bones: number; readonly size?: CreatureSize; readonly volumes?: number; readonly detail?: number }
+interface FixtureOptions { readonly bones: number; readonly size?: CreatureSize; readonly volumes?: number; readonly detail?: number; readonly skeleton?: 'quadruped'; readonly joints?: readonly string[] }
 async function project(options: FixtureOptions): Promise<string> {
   await prepareAssetDecoders();
-  const input = rig(options.bones, options.detail), root = fixtureRoot('creature-caps-');
+  const input = rig(options.bones, options.detail, options.joints), root = fixtureRoot('creature-caps-');
   const content = commonCreature('boar', { id: 'author.caps', look: 'author.caps.look' }), source = emptyShardfile({ slug: 'creature-caps', name: 'Creature caps', author: 'Test', revision: 1, seed: 23 });
   content.species.body = { size: options.size ?? 'small', scale: 1, look: 'author.caps.look' };
   // Every bone of a three.js rig is a socket, and a skin names at most 32: name one, so the rig's own bones are what counts.
   const skin = creatureSkin(input, { id: 'author.caps', binding: { loops: ['idle'], material: { family: 'pbr', vertexColours: true } } });
+  if (options.skeleton !== undefined) content.species.body = { ...content.species.body, skeleton: options.skeleton };
   (skin.row['rig'] as { sockets: string[] }).sockets = ['body', 'head'];
   const glb = input.glb, file = hashImmutableBytes(glb), cost = parseGlb(glb), metadata = new TextEncoder().encode(JSON.stringify(skin)), hash = hashImmutableBytes(metadata);
   source.rows = parseRows({ ...source.rows, species: [content.species], strikes: content.strikes,
@@ -122,4 +123,17 @@ test('a giant over its class\'s triangle mark warns and still passes', async () 
   const giant = await check({ bones: 2, size: 'giant', detail: 128 });
   expect(giant.refusals).toEqual([]); expect(giant.verdict).toBe('pass');
   expect(giant.warnings.filter(row => row.rule.startsWith('creature-'))).toEqual([expect.objectContaining({ rule: 'creature-triangles', message: expect.stringMatching(/^creature author\.caps draws \d+ triangles, over the giant mark of 24000$/u) })]);
+}, 120_000);
+
+// HOST-AUDIT prepare-checks: Pine's hare named `quadruped` over a rig with no neck1 and passed check, then failed prepare.
+const QUADRUPED_RIG = ['body', 'neck1', 'neck2', 'head', 'tail',
+  'FL_shoulder', 'FL_carpus', 'FL_fetlock', 'FR_shoulder', 'FR_carpus', 'FR_fetlock',
+  'BL_hip', 'BL_stifle', 'BL_hock', 'BR_hip', 'BR_stifle', 'BR_hock'];
+test('check refuses a quadruped body whose rig lacks the pose joints, and passes a full one', async () => {
+  const bare = await check({ bones: 2, skeleton: 'quadruped' });
+  expect(bare.verdict).toBe('fail');
+  expect(bare.refusals.map(row => row.rule)).toEqual(['creature-rig-joints']);
+  expect(checkLines(bare).join('\n')).toMatch(/lacks neck1, neck2, tail, FL_shoulder/u);
+  const full = await check({ bones: QUADRUPED_RIG.length, skeleton: 'quadruped', joints: QUADRUPED_RIG });
+  expect(full.refusals).toEqual([]); expect(full.verdict).toBe('pass');
 }, 120_000);

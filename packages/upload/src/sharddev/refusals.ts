@@ -100,6 +100,11 @@ export const REFUSAL_RULES: readonly RefusalRule[] = [
   { id: 'creature-volumes', anchor: 'creature-volumes', steps: 'any', codes: ['creature-volume-cap'],
     match: /Too many resolved creature volumes|body\.volumes: Invalid length/u,
     fix: 'Give the creature at most 16 hit volumes, its skeleton\'s defaults included: one per part a hit should tell apart.' },
+  // HOST-AUDIT prepare-checks (sdk prepareChecks.ts): what the client's prepare refuses, caught at check.
+  { id: 'creature-rig-joints', anchor: 'creature-rig-joints', steps: 'any', codes: ['creature-rig-joints'],
+    fix: 'Give the rig every joint the named skeleton\'s pose needs, or name no skeleton in the body so the rig\'s own clips play.' },
+  { id: 'undeclared-fixed-draw', anchor: 'undeclared-fixed-draw', steps: 'any', codes: ['undeclared-fixed-draw'],
+    fix: 'Name a stage\'s draw by a slot the shard declares in its fixed draws (a `models/*` draws row), not by a geometry\'s build name.' },
   { id: 'creature-triangles', anchor: 'creature-triangles', steps: 'any', codes: ['creature-triangles'],
     fix: 'Lower the creature\'s triangles to its size class\'s mark (a phone LOD), or give it a larger size class.' },
   { id: 'creature-textures', anchor: 'creature-textures', steps: 'any', codes: ['creature-textures'],

@@ -1,5 +1,6 @@
 import { spawnWarnings } from '@wildshard/sdk/internal/spawnWarnings';
 import { creatureCapRefusals, creatureCapWarnings, creatureNumbers, creatureReportLine } from '@wildshard/sdk/internal/creatureCaps';
+import { creatureRigRefusals, stageSlotRefusals } from '@wildshard/sdk/internal/prepareChecks';
 import { primitiveReportLine } from '@wildshard/sdk/internal/primitivesReport';
 import { shardGeometry, vertexLayoutLine, vertexLayoutRefusals } from '@wildshard/sdk/internal/vertexLayout';
 import { triangleBudgetLine, triangleBudgetWarnings } from '@wildshard/sdk/internal/triangleBudget';
@@ -143,7 +144,7 @@ export async function checkProject(projectPath: string, outputPath: string | und
       budgetLine = triangleBudgetLine(geometry);
       // FORMAT-PRUNE FP56: a catalogue reward the platform's /api/items.json refuses would refuse the whole shard at load.
       const rewards = await rewardCheck(checked.shard.ledger, options.api);
-      const refusals = [...creatureCapRefusals(creatures), ...vertexLayoutRefusals(geometry.copied), ...rewards.refusals.map(message => ({ message }))];
+      const refusals = [...creatureCapRefusals(creatures), ...creatureRigRefusals(checked.shard, checked.assets), ...stageSlotRefusals(checked.sections, checked.shard.files, checked.assets), ...vertexLayoutRefusals(geometry.copied), ...rewards.refusals.map(message => ({ message }))];
       return { status: refusals.length === 0 ? 'pass' : 'fail', note, refusals,
         warnings: [...spawnWarnings(checked.shard), ...creatureCapWarnings(creatures), ...triangleBudgetWarnings(geometry), ...rewards.warnings.map(message => ({ message }))] };
     },

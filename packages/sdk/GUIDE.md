@@ -1286,6 +1286,18 @@ The report card prints each creature's bones, hit volumes and triangles beside t
 A creature has at most 16 hit volumes: its skeleton's default volumes plus its own `body.volumes`, counted by part.
 Keep one volume per part a hit should tell apart (head, body, a shield); merge the rest.
 
+#### creature-rig-joints
+
+A body that names `skeleton: 'quadruped'` is posed by the client's quadruped kit, which reads body, neck1, neck2, head,
+tail and the twelve leg joints (FL/FR_shoulder, carpus, fetlock; BL/BR_hip, stifle, hock); ears and belly are optional. A rig that lacks one fails the client's prepare ("Missing quadruped pose joint").
+Give the rig those joints, or name no skeleton in the body: the rig's own clips then play.
+
+#### undeclared-fixed-draw
+
+A world stage (an ambient flock, drawn models, a rope deck, a cover) draws a fixed draw by its slot. The slot must be a
+`slot` in the shard's fixed draws (a `models/*` section's `draws` rows, or a JSON file of fixed-draw rows); a geometry's build name is not a slot. The
+client's prepare refuses an undeclared one ("Undeclared fixed draw").
+
 #### creature-triangles
 
 Each size class has a triangle mark per creature: tiny 1,500, small 3,000, medium 6,000, large 12,000, giant 24,000.
