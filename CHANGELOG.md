@@ -23,6 +23,14 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.8 (2026-12-10)
+
+- Engine 0.1.138 and shard format 0.110.0: HOST-AUDIT Wave 2, one release for the sdk, engine and format.
+- A shard can carry scenes/<id>.json and directors/<id>.json, so a zone names a scene or director by any id.
+- A world/tags section emitted by an output (a mount's roads tag) now builds; admission still checks it.
+- New @wildshard/sdk/bake/glyphAtlas bakes glyph SVGs into one atlas PNG with its size and cells.
+- check refuses what the client's prepare refuses: a quadruped rig missing joints, and an undeclared fixed draw.
+
 ## v0.10.7 (2026-12-10)
 
 - Engine 0.1.137 and shard format 0.109.0.
