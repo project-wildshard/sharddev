@@ -129,6 +129,7 @@
     "./bake/glb": "./src/sharddev/bake/glb.ts",
     "./bake/lightSources": "./src/sharddev/bake/lightSources.ts",
     "./bake/canvasAtlas": "./src/sharddev/bake/canvasAtlas.ts",
+    "./bake/glyphAtlas": "./src/sharddev/bake/glyphAtlas.ts",
     "./bake/keyedSky": "./src/sharddev/bake/keyedSky.ts",
     "./bake/coarseCopy": "./src/sharddev/bake/coarseCopy.ts",
     "./bake/glbCompression": "./src/sharddev/bake/glbCompression.ts",
