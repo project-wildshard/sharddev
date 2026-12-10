@@ -20,8 +20,9 @@ contract.
 The other new rows (keepAway, harvestTime, view sounds, draws and attributes, flock tints, day-row sky fields) are plain
 data that ports author as rows; the schema admits them and no sdk writer reshapes them, so nothing else changes.
 
-Still to do for the release: move the engine pins (sdk and dev) from 0.1.134 to 0.1.136 once that is cut. Until then
-this worktree tests against engine's plan/w1-engine worktree, symlinked into its node_modules.
+The engine pins (sdk and dev) move from 0.1.134 to 0.1.137, the release that carries engine's 0.109 pin and its camp
+handle numbering (v0.1.136 was a fix-only cut). It is the final version, not its prerelease, as dev fetches engine's client
+from the GitHub release at the pin.
 
 ## Camp bodies keep their handles
 
