@@ -86,7 +86,9 @@ describe('the refusal table (SA21)', () => {
       // ONE-FORMAT CC47: the creature caps (sdk creatureCaps.ts).
       'creature-bone-cap', 'creature-volume-cap', 'creature-triangles', 'creature-textures',
       // MEMORY-STRUCTURE STR13 and STR17: the triangle budget and the vertex layout ratchet.
-      'triangle-budget', 'vertex-layout-copy'];
+      'triangle-budget', 'vertex-layout-copy',
+      // The prepare checks (sdk prepareChecks.ts): what the client's prepare refuses.
+      'creature-rig-joints', 'undeclared-fixed-draw'];
     expect(codes.length).toBeGreaterThanOrEqual(53);
     expect(codes).toContain('audio-container');
     const named = REFUSAL_RULES.flatMap(row => (row.codes ?? []).map(code => [code, row.id] as const));
