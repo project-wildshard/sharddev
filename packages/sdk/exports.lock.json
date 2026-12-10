@@ -429,6 +429,7 @@
   "@wildshard/sdk/internal/migrations",
   "@wildshard/sdk/internal/newProject",
   "@wildshard/sdk/internal/performancePolicy",
+  "@wildshard/sdk/internal/prepareChecks",
   "@wildshard/sdk/internal/primitivesReport",
   "@wildshard/sdk/internal/projectPolicy",
   "@wildshard/sdk/internal/projectSections",
