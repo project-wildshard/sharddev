@@ -1,6 +1,7 @@
 // HOST-AUDIT HA15: an old zone's spawn groups move onto camps, a point per body, and the format admits the result.
 import { expect, test } from 'vitest';
-import { parse } from 'valibot';
+import * as v from 'valibot';
+import { CampSchema } from '@wildshard/format/population';
 import { CreaturesSchema } from '@wildshard/format/creatures';
 import { spawnGroupCamps } from './hostRows';
 
@@ -28,9 +29,11 @@ test('a group of one kind becomes one camp with a point per body, keeping place,
   expect(left.map((spawn) => spawn.id)).toEqual(['lone', 'monkey']);
 });
 
-test('a row\'s return fade goes onto its camp\'s respawn', () => {
+test('a row\'s return fade goes onto its camp\'s respawn when the format admits it, and never past what it admits', () => {
   const { camps } = spawnGroupCamps([row('crab', 0, { respawn: 45, respawnWhen: { away: 30, fade: 1.5 } })] as never);
-  expect(camps[0]?.respawn).toEqual({ after: 45, scope: 'body', away: 30, fade: 1.5 });
+  const admits = v.safeParse(CampSchema, { ...camps[0], species: 'crab', respawn: { after: 45, scope: 'body', fade: 1.5 } }).success;
+  expect(camps[0]?.respawn).toEqual({ after: 45, scope: 'body', away: 30, ...(admits ? { fade: 1.5 } : {}) });
+  expect(v.safeParse(CampSchema, camps[0]).success).toBe(true);
 });
 
 test('a group whose rows disagree, or that a fight owns, stays rows', () => {
@@ -48,6 +51,6 @@ test('a spawn script\'s other bodies of the main\'s kind join its camp as points
 
 test('the format admits the camps and the rows left beside them', () => {
   const { camps, spawns } = spawnGroupCamps([row('a', 0), row('b', 4), row('lone', 9, { group: undefined })] as never);
-  const creatures = parse(CreaturesSchema, { brains: [], spawns, camps, population: { seed: 0, windup: { min: 0.05 } } });
+  const creatures = v.parse(CreaturesSchema, { brains: [], spawns, camps, population: { seed: 0, windup: { min: 0.05 } } });
   expect(creatures.camps?.[0]?.points).toHaveLength(2);
 });

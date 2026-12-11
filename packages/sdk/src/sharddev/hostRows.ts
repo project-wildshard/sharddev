@@ -6,7 +6,8 @@ import type { UiWidget, UiWidgetInput } from '@wildshard/format/uiWidgets';
 import type { WeatherClimate } from '@wildshard/format/weatherClimate';
 import type { ShardCreatures } from '@wildshard/format/creatures';
 import { ENCODING_BYTES, worldFieldByteLength, type FieldBytes, type WorldFieldEncoding } from '@wildshard/format/worldFieldBytes';
-import type { Camp, Population } from '@wildshard/format/population';
+import { CampSchema, type Camp, type Population } from '@wildshard/format/population';
+import * as v from 'valibot';
 import type { PlayerLevels } from '@wildshard/format/playerLevels';
 import type { ScenePage, ScenePages } from '@wildshard/format/scenePages';
 import type { Senses } from '@wildshard/format/senses';
@@ -215,6 +216,15 @@ const PICKS: readonly ((row: SpawnRow) => unknown)[] = [
 const unsayable = (row: SpawnRow): boolean => row.when !== undefined || row.count !== undefined || row.home !== undefined
   || row.perchBody !== undefined || row.hold !== undefined || row.place !== undefined || row.phaseOffset !== undefined;
 
+// format `camps[].respawn.fade` (shard-format 7690984f, past 0.110): only a format that admits it gets it. 0.110's strict
+// respawn refuses the key, so on it a row's fade stays behind, as before, and the shard still builds
+const PROBE = { id: 'probe', species: 'probe', count: { min: 1, max: 1 }, area: { kind: 'disc', at: [0, 0], radius: 1 }, brain: null, strike: null };
+let fadeAdmitted: boolean | undefined;
+function campFades(): boolean {
+  fadeAdmitted ??= v.safeParse(CampSchema, { ...PROBE, respawn: { after: 1, scope: 'body', fade: 1 } }).success;
+  return fadeAdmitted;
+}
+
 function campOf(id: string, rows: readonly SpawnRow[], group: NonNullable<Camp['group']>): Camp {
   const first = rows[0]; if (first === undefined) throw new Error(`Empty spawn group ${id}`);
   const cx = rows.reduce((sum, row) => sum + row.at[0], 0) / rows.length, cz = rows.reduce((sum, row) => sum + row.at[2], 0) / rows.length;
@@ -228,8 +238,8 @@ function campOf(id: string, rows: readonly SpawnRow[], group: NonNullable<Camp['
     ...(first.tags === undefined ? {} : { tags: first.tags }),
     ...(after === undefined ? {} : { respawn: { after, scope: 'body' as const,
       ...(when?.spread === undefined ? {} : { spread: when.spread }), ...(when?.away === undefined ? {} : { away: when.away }),
-      // format `camps[].respawn.fade` (unreleased past 0.110): the row's fade comes along, so its body stands as late
-      ...(when?.fade === undefined ? {} : { fade: when.fade }) } }),
+      // format `camps[].respawn.fade` (past 0.110): the row's fade comes along, so its body stands as late
+      ...(when?.fade === undefined || !campFades() ? {} : { fade: when.fade }) } }),
     points: rows.map((row) => ({ at: [...row.at], yaw: row.yaw, variant: row.variant, scale: row.scale, seed: row.seed, id: row.id })),
   } as Camp;
 }
