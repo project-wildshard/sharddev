@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.9 (2026-12-10)
+
+- A shard whose camps reach a disk scenario (a King or Captain case) no longer throws "Missing scenario group member".
+- spawnGroupCamps carries a spawn row's return fade onto its camp once the shard format admits camps[].respawn.fade.
+
 ## v0.10.8 (2026-12-10)
 
 - Engine 0.1.138 and shard format 0.110.0: HOST-AUDIT Wave 2, one release for the sdk, engine and format.
