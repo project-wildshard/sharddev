@@ -227,7 +227,9 @@ function campOf(id: string, rows: readonly SpawnRow[], group: NonNullable<Camp['
     ...(first.leash === undefined ? {} : { leash: first.leash }),
     ...(first.tags === undefined ? {} : { tags: first.tags }),
     ...(after === undefined ? {} : { respawn: { after, scope: 'body' as const,
-      ...(when?.spread === undefined ? {} : { spread: when.spread }), ...(when?.away === undefined ? {} : { away: when.away }) } }),
+      ...(when?.spread === undefined ? {} : { spread: when.spread }), ...(when?.away === undefined ? {} : { away: when.away }),
+      // format `camps[].respawn.fade` (unreleased past 0.110): the row's fade comes along, so its body stands as late
+      ...(when?.fade === undefined ? {} : { fade: when.fade }) } }),
     points: rows.map((row) => ({ at: [...row.at], yaw: row.yaw, variant: row.variant, scale: row.scale, seed: row.seed, id: row.id })),
   } as Camp;
 }

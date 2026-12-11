@@ -28,6 +28,11 @@ test('a group of one kind becomes one camp with a point per body, keeping place,
   expect(left.map((spawn) => spawn.id)).toEqual(['lone', 'monkey']);
 });
 
+test('a row\'s return fade goes onto its camp\'s respawn', () => {
+  const { camps } = spawnGroupCamps([row('crab', 0, { respawn: 45, respawnWhen: { away: 30, fade: 1.5 } })] as never);
+  expect(camps[0]?.respawn).toEqual({ after: 45, scope: 'body', away: 30, fade: 1.5 });
+});
+
 test('a group whose rows disagree, or that a fight owns, stays rows', () => {
   const mixed = [row('a', 0), row('b', 4, { species: 'bear' })];
   expect(spawnGroupCamps(mixed as never).camps).toEqual([]);
