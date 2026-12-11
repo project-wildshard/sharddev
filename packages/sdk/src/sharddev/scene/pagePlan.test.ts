@@ -45,7 +45,7 @@ test('the page plan carries both rows; without a field the format admits it toda
 test('an emitter must follow a declared field, and a field keeps every value in its range', () => {
   expect(() => lowerShard({ slug: 'fen', name: 'Fen' }, (world) => {
     const light = new THREE.PointLight(); world.scene.add(light); world.emitter('fen.lamp', light, { field: 'fen.none' });
-  })).toThrow(/no world.field declares/u);
+  })).toThrow(/no world.field or world.weather climate channel declares/u);
   expect(() => lowerShard({ slug: 'fen', name: 'Fen' }, (world) => {
     world.field('fen.glow', { quest: 'q', else: 2, rate: 1, steps: [] });
   })).toThrow(/outside 0 to 1/u);
@@ -62,4 +62,35 @@ test('the fields and the emitter clock are host f64 state past the scene lane id
   const none = { state: { shared: [], player: [] } };
   expect(withPageFields(none, { triggers: [], interactions: [] })).toBe(none);
   expect(() => withPageFields({ state: { shared: [{ id: 1, name: 'fen.glow' }], player: [] } }, scene.anchored)).toThrow(/declared twice/u);
+});
+
+// HA9: a field a world.weather climate channel writes is a field an emitter follows, lowering to the same emitter row
+test('an emitter may follow the field a weather climate channel writes, as it follows a world.field', () => {
+  const calm = { overcast: 0, rain: 0, wet: 0, wind: 0, fog: 0 };
+  const climate = (field: string) => (world: Parameters<Parameters<typeof lowerShard>[1]>[0]): void => {
+    world.weather({ id: 'sky', states: [{ id: 'calm', next: 'calm', length: [60, 60], numbers: calm }], initial: calm, soak: 0, dry: 0, modes: [],
+      climate: { channels: [{ id: 'fen-glow', rest: 0.25, range: [0, 1], ease: 0.2, easing: 'linear', field }],
+        holds: [{ id: 'fen-glow.lit', while: { all: ['fen.lit'] }, quest: 'fen.lit', values: { 'fen-glow': 1 }, priority: 1 }] } });
+    world.part('shrine', (part) => {
+      const light = new THREE.PointLight(new THREE.Color('#7fe8ff'), 18, 22, 2); light.position.set(0, 4.6, -70);
+      part.add(animate(light, flicker({ rate: 0.4, amount: 0.15 })));
+      world.emitter('fen.shrine', light, { field: 'fen.glow' });
+    });
+  };
+  const weathered = lowerShard({ slug: 'fen', name: 'Fen' }, climate('fen.glow')), fielded = lowerShard({ slug: 'fen', name: 'Fen' }, build('fen.glow'));
+  expect(weathered.anchored.fields).toBeUndefined();
+  expect(weathered.anchored.emitters).toEqual(fielded.anchored.emitters);
+  const plan = scenePagePlan(weathered.anchored) as { features: { kind: string }[] }, full = scenePagePlan(fielded.anchored) as { features: { kind: string }[] };
+  expect(plan.features).toEqual(full.features.filter((feature) => feature.kind === 'light.emitters'));
+  // the channel's host field takes the first scene id (declared here, or by the shard itself), the emitter clock the next
+  const rows = { weather: [{ climate: { channels: [{ id: 'fen-glow', rest: 0.25, field: 'fen.glow' }] } }] };
+  const declared = withPageFields({ state: { shared: [], player: [] }, rows }, weathered.anchored);
+  expect(declared.state.shared).toEqual([{ id: 6501, name: 'fen.glow', type: 'f64', privacy: 'host', default: 0.25, min: 0, max: 1 },
+    { id: 6502, name: EMITTER_CLOCK, type: 'f64', privacy: 'host', default: 0, min: 0 }]);
+  const own = withPageFields({ state: { shared: [{ id: SCENE_FIELD_BASE, name: 'fen.glow' }], player: [] }, rows }, weathered.anchored);
+  expect(own.state.shared.map((f) => [f.id, f.name])).toEqual([[6501, 'fen.glow'], [6502, EMITTER_CLOCK]]);
+  // an extend that drops the channel leaves the emitter following nothing
+  expect(() => withPageFields({ state: { shared: [], player: [] }, rows: { weather: [] } }, weathered.anchored)).toThrow(/which the built shard does not declare/u);
+  // a channel that writes another field does not declare this one
+  expect(() => lowerShard({ slug: 'fen', name: 'Fen' }, climate('fen.other'))).toThrow(/follows field fen.glow, which no world.field or world.weather climate channel declares/u);
 });
