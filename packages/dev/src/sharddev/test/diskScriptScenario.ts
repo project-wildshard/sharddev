@@ -22,6 +22,19 @@ type EngineRead = DecisionScript['reads'][number];
 type EngineList = DecisionScript['lists'][number];
 type EngineCommand = DecisionScript['commands'][number];
 
+/** The spawn groups a scenario lends its guest, members as actor handles. HOST-AUDIT HA15: a camp is a spawn handle
+ *  (format `campsAfter`) but no group: the room counts a spawn handle's bodies by name (engine decisions.ts op 18,
+ *  `spawnGroups.get(name) ?? [name]`), and no body is named for a camp, so a camp lends no member here either. Any
+ *  other unknown member still refuses. */
+export function scenarioSpawnGroups(shard: Pick<ReturnType<typeof parseShardfile>, 'creatures'>, rows: Parameters<typeof decisionSpawnGroups>[1],
+  registries: Pick<ReturnType<typeof campDecisionRegistries>, 'spawns' | 'actors'>): { id: number; members: number[] }[] {
+  const groups = decisionSpawnGroups(shard, rows), camps = new Set((shard.creatures.camps ?? []).map(camp => camp.id));
+  return [...registries.spawns ?? []].map(([name, groupId]) => {
+    const members = groups.get(name) ?? (camps.has(name) ? [] : [name]);
+    return { id: groupId, members: members.map(member => { const actor = registries.actors?.get(member); if (actor === undefined) throw new Error('Missing scenario group member'); return actor; }) };
+  });
+}
+
 /** Disk admission and the game use the same defining catalogue; the fixture never allocates actor ids. */
 export async function readDiskScriptScenario(slug: string, id: string, options: DiskScenarioOptions): Promise<DiskScriptScenario> {
   if (!/^_?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(slug)) throw new Error('Invalid scenario output folder');
@@ -85,11 +98,7 @@ export async function readDiskScriptScenario(slug: string, id: string, options: 
     actors.push({ ...override, id: handle, at, yaw: override?.yaw ?? authored?.yaw ?? retained?.yaw ?? 0,
       fields: { ...fieldValues, ...override?.fields }, fieldBounds: bounds });
   }
-  const groups = decisionSpawnGroups(shard, rows);
-  const spawnGroups = [...registries.spawns ?? []].map(([name, groupId]) => {
-    const members = groups.get(name) ?? [name];
-    return { id: groupId, members: members.map(member => { const actor = registries.actors?.get(member); if (actor === undefined) throw new Error('Missing scenario group member'); return actor; }) };
-  });
+  const spawnGroups = scenarioSpawnGroups(shard, rows, registries);
   const bindings = 'spawnGroup' in binding ? handles.map((actor, ordinalIndex) => ({ id: ordinalIndex + 1, script: row.id, self: actor, actors: [actor], instance: 0 }))
     : [{ id: ordinal + 1, script: row.id, self, actors: handles, instance: 0 }];
   const primary = bindings[0]; if (primary === undefined) throw new Error('Empty scenario binding');
