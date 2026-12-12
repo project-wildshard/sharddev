@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.11 (2026-12-12)
+
+- Builds on format 0.112.0 and engine 0.1.144 (HOST-AUDIT second round): baked floors and solids, packed day skies.
+- A new project (`wildshard new`) writes each fight's respawn post again, so its first build passes the respawn rule.
+
 ## v0.10.10 (2026-12-12)
 
 - Builds on format 0.111.0 and engine 0.1.143 (HOST-AUDIT Wave 3).
