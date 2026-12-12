@@ -1,7 +1,10 @@
 // TEMPLATE-E2E TR-12b (J434): the rows behind the Hollow's creatures (creatures.ts places their bodies): their brains, the
 // mossling pack, Greyback's and the Barrow Warden's encounters, the Warden's boss panel, the two shared fields its decision
 // script writes (the ground ring's tell and the open core), and that script's row (`behaviour/warden.as`). The Template's
-// `data/creatures.json`, `encounters.json` and `bossDecision.json`, ported.
+// `data/creatures.json`, `encounters.json` and `bossDecision.json`, ported. HOST-AUDIT HA29: where a fallen fighter stands
+// up is each fight's `world/waypoints` respawn post (fightPosts), not the encounter's `respawn`.
+import * as THREE from 'three';
+import type { ShardWorld } from '@wildshard/sdk/scene/author';
 import type { Shardfile } from '@wildshard/format/shardSchema';
 import type { DecisionScripts } from '@wildshard/format/decisionScripts';
 import { BODIES, HAUNTS, PACKS, STRIKES } from './creatures';
@@ -46,21 +49,21 @@ const PACK = {
 };
 /** MZ12: the second pack, at the Standing Stones: the same pack, its own home and bodies. */
 const STONES_PACK = { ...PACK, id: PACKS.stones, members: [...BODIES.stonesPack], home: [HAUNTS.STONES.x, HAUNTS.STONES.z] };
-const RESPAWN = { at: [LAYOUT.SPAWN.x, 0, LAYOUT.SPAWN.z], yaw: 0 };
+/** HA29: every fight's respawn post stands at the spawn, on the ground plane, facing +z (0.1.28's encounter `respawn`). */
+const RESPAWN = { x: LAYOUT.SPAWN.x, y: 0, z: LAYOUT.SPAWN.z, yaw: 0 };
 const WARDEN_PANEL = 'mossgate.warden-panel';
 /** Greyback, an elite boar in its clearing; the Barrow Warden, the boss of the barrow ring, with three phases (MZ20): the
  *  slam and the sweep; then faster, with the thrown stone; then faster still, with its four crawlers out. */
 const ENCOUNTER_ROWS = [
   { id: ENCOUNTERS.greyback, entity: BODIES.greyback, kind: 'elite', panel: null, name: 'Greyback', title: 'Greyback', retry: 'Try Greyback again',
-    arena: { at: [HAUNTS.GREYBACK.x, 0, HAUNTS.GREYBACK.z], radius: HAUNTS.GREYBACK.r }, intro: 0, introShort: 0, respawn: RESPAWN,
+    arena: { at: [HAUNTS.GREYBACK.x, 0, HAUNTS.GREYBACK.z], radius: HAUNTS.GREYBACK.r }, intro: 0, introShort: 0,
     phases: [{ at: 1, name: 'First phase', caption: 'First phase', speed: 2, stopDistance: 2, turnRate: 3 }] },
   // MZ15: Gritmaw, the quarry's elite on the pit's floor; its decision script strikes and raises its tell
   { id: ENCOUNTERS.gritmaw, entity: BODIES.gritmaw, kind: 'elite', panel: null, name: 'Gritmaw', title: 'Gritmaw', retry: 'Try Gritmaw again',
-    arena: { at: [HAUNTS.GRITMAW.x, 0, HAUNTS.GRITMAW.z], radius: HAUNTS.GRITMAW.r }, intro: 0, introShort: 0, respawn: RESPAWN,
+    arena: { at: [HAUNTS.GRITMAW.x, 0, HAUNTS.GRITMAW.z], radius: HAUNTS.GRITMAW.r }, intro: 0, introShort: 0,
     phases: [{ at: 1, name: 'First phase', caption: 'First phase', speed: 1, stopDistance: 0, turnRate: 3 }] },
   { id: ENCOUNTERS.warden, entity: BODIES.warden, kind: 'boss', panel: WARDEN_PANEL, name: 'Barrow Warden', title: 'Keeper of the hollow',
     retry: 'Try the Barrow Warden again', arena: { at: [HAUNTS.WARDEN.x, 0, HAUNTS.WARDEN.z], radius: HAUNTS.WARDEN.r }, intro: 1, introShort: 0.2,
-    respawn: RESPAWN,
     phases: [
       { at: 1, name: 'First phase', caption: 'First phase', speed: 1, stopDistance: 0, turnRate: 4 },
       // 0.6 and 0.3: behaviour/warden.as reads the same shares
@@ -68,6 +71,15 @@ const ENCOUNTER_ROWS = [
       { at: 0.3, name: 'Third phase', caption: 'The crawlers wake', speed: 2.5, stopDistance: 0, turnRate: 4, adds: [...BODIES.crawlers] },
     ] },
 ];
+
+/** HA29: a fallen fighter stands up at its fight's respawn post (`<fight>.respawn`, after the spawn's start post), in the
+ *  fights' order. `shard.ts` calls this in the scene. */
+export function fightPosts(world: ShardWorld): void {
+  for (const row of ENCOUNTER_ROWS) {
+    const at = new THREE.Object3D(); at.position.set(RESPAWN.x, RESPAWN.y, RESPAWN.z); at.rotation.y = RESPAWN.yaw; world.scene.add(at);
+    world.waypoint(`${row.id}.respawn`, at, { kind: 'respawn', encounter: row.id });
+  }
+}
 
 /** The Warden's decision script: a beat per strike, each told by its own field, then the core opens (`behaviour/warden.as`). */
 export const WARDEN_DECISION = {

@@ -6,16 +6,23 @@ import { lowerMaterialGraphs } from '../../src/sharddev/materialGraphFiles';
 import { gameplay } from '../../src/shards/mossgate/generators/gameplay';
 import { mossgate } from '../../src/shards/mossgate/generators/shard';
 import { sceneStateModuleRow } from '../../src/sharddev/scene/state';
-import { emitPlatformSections } from '../../src/sharddev/platformSections';
+import { emitPlatformSections, type PlatformSectionName } from '../../src/sharddev/platformSections';
+import { startPosts } from '../../src/sharddev/places';
 
-const scene = await builtSceneShardfile(mossgate.describe(), compileNumericScriptV2, { extend: gameplay });
+const described = mossgate.describe();
+const scene = await builtSceneShardfile(described, compileNumericScriptV2, { extend: gameplay });
 // D74, as the build does: inline material graphs (MZ7's fire) become graph files before any admission reads them
 const lowered = lowerMaterialGraphs(scene.shard);
 const built = { shard: lowered.declaration as typeof scene.shard, assets: new Map([...scene.assets, ...lowered.assets]) };
 /** Native tests consume the same rows and bytes as the executable build entry. */
 export const MOSSGATE_SOURCE = built.shard;
-/** The build's platform sections for that module: the state module's ABI v2 contract (WASM-HOST H13). */
-export const MOSSGATE_PLATFORM = scene.stateModule === undefined ? undefined : emitPlatformSections(new Map([['sim/modules', [sceneStateModuleRow(scene.stateModule)]]]));
+const sections = new Map<PlatformSectionName, unknown>();
+if (scene.stateModule !== undefined) sections.set('sim/modules', [sceneStateModuleRow(scene.stateModule)]);
+// HOST-AUDIT HA29, as the build does: the fights' respawn posts after the spawn's start post
+const posts = described.anchored.posts ?? [];
+if (posts.length > 0) sections.set('world/waypoints', { posts: [...startPosts(built.shard)?.posts ?? [], ...posts] });
+/** The build's platform sections: the state module's ABI v2 contract (WASM-HOST H13) and the posts (`world/waypoints`). */
+export const MOSSGATE_PLATFORM = sections.size === 0 ? undefined : emitPlatformSections(sections);
 /** Preserve independently owned input bytes for each admission. */
 export function mossgateAssets(hashes?: ReadonlySet<string>): Map<string, Uint8Array> {
   const selected = hashes === undefined ? [...built.assets.keys()] : [...hashes];
