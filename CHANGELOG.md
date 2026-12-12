@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.10 (2026-12-12)
+
+- Builds on format 0.111.0 and engine 0.1.143 (HOST-AUDIT Wave 3).
+- A world emitter follows the field that a world.weather climate channel writes, so rain and snow follow the weather.
+- The platform file check no longer expects engine readers that Wave 3 deleted (the herd shelter host).
+
 ## v0.10.9 (2026-12-10)
 
 - A shard whose camps reach a disk scenario (a King or Captain case) no longer throws "Missing scenario group member".
