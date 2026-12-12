@@ -252,7 +252,8 @@ export interface ShardWorld {
   field: (id: string, options: FieldOptions) => void;
   /**
    * FP49: `light`, a `PointLight` in the scene, as a light the page owns (format `light.emitters`) instead of a look lamp:
-   * its colour, intensity, reach, decay and `flicker` as it stands, its gain scaled by `field` (a `world.field`, 0 to 1).
+   * its colour, intensity, reach, decay and `flicker` as it stands, its gain scaled by `field` (a `world.field`, or
+   * the host field a `world.weather` climate channel writes, HA9; 0 to 1).
    */
   emitter: (id: string, light: PointLight, options?: EmitterOptions) => void;
   /**

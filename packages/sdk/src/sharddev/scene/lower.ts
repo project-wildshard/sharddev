@@ -717,7 +717,10 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
   }
   // FP49: each emitter's light where it stands, its look lamp flicker as the emitter's two waves (the same curve:
   // intensity x (1 - a/2 + a/2 (0.6 sin(2.1 r t + p) + 0.4 sin(5.3 r t + 1.7 p))), engine lookLight.ts)
-  for (const e of emitters) if (e.field !== undefined && !fields.some((f) => f.id === e.field)) throw new SceneRefusalError(e.id, `emitter ${e.id} follows field ${e.field}, which no world.field declares`, 'Declare the field with world.field, or drop `field`');
+  // HA9: an emitter follows a field a world.field eases, or one a world.weather climate channel writes (`field`): both are
+  // the same host f64 by name, so the emitter row is the same either way
+  const written = weather.flatMap((row) => 'climate' in row ? (row.climate?.channels ?? []).flatMap((c) => c.field ?? []) : []), followable = new Set([...fields.map((f) => f.id), ...written]);
+  for (const e of emitters) if (e.field !== undefined && !followable.has(e.field)) throw new SceneRefusalError(e.id, `emitter ${e.id} follows field ${e.field}, which no world.field or world.weather climate channel declares`, 'Declare the field with world.field (or a world.weather climate channel\'s `field`), or drop `field`');
   const emitterRows: SceneEmitter[] = emitters.map((e, i): SceneEmitter => {
     const p = placed(e.id, e.light), motion = fitMotion(e.light, scene, e.id, LIGHT_MOTIONS, 'light');
     const amount = motion?.kind === 'flicker' ? Math.min(1, Math.max(0, motion.amount)) : 0, rate = motion?.kind === 'flicker' ? Math.min(30, motion.rate) : 0, phase = i * 2.399;

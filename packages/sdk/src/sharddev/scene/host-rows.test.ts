@@ -77,3 +77,18 @@ test('world.levels writes player/levels; world.camp, population, pages and level
     expect(() => lowerShard({ slug: 's', name: 's' }, (world) => { world[name]({} as never); world[name]({} as never); })).toThrow(new RegExp(`world.${name} is called twice`, 'u'));
   }
 });
+
+// HA9: a climate channel's `field` is a host f64 field; a scene shard gets it declared (as world.field's are) unless its
+// extend declares it, and the build parses the climate before extend runs
+test('a climate channel\'s field is declared for the scene, or taken from extend', async () => {
+  const fielded = { ...WEATHER, climate: { channels: [{ id: 'glow', rest: 0.25, range: [0, 1] as [number, number], ease: 0.2, easing: 'linear' as const, field: 'host.glow' }] } };
+  const scene = lowerShard({ slug: 'host', name: 'Host' }, (world) => { world.spawn(0, 0, 0); world.weather(fielded); });
+  const host = (shard: { state: { shared: readonly { id: number; name: string }[] } }): unknown[] => shard.state.shared.filter((f) => f.id >= 6501);
+  expect(host((await compileShardfile(scene, ctx)).shard)).toEqual([{ id: 6501, name: 'host.glow', type: 'f64', privacy: 'host', default: 0.25, min: 0, max: 1 }]);
+  const own = { id: 6501, name: 'host.glow', type: 'f64', privacy: 'host', default: 0.25, min: 0, max: 1 } as const;
+  const { shard } = await compileShardfile(scene, ctx, { extend: (data) => {
+    expect(data.state.shared.some((f) => f.name === 'host.glow')).toBe(false);
+    return { ...data, state: { ...data.state, shared: [own, ...data.state.shared] } };
+  } });
+  expect(shard.state.shared.filter((f) => f.name === 'host.glow')).toEqual([own]);
+});

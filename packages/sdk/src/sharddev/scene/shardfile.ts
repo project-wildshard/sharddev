@@ -1056,8 +1056,12 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     // HOST-AUDIT HA10: world.falls
     ...(scene.anchored.falls === undefined ? {} : { falls: [...scene.anchored.falls] }),
   };
+  // HA9: a climate channel's `field` names a declared host f64 field, which a scene shard declares only past this parse
+  // (`extend`, else withPageFields): the parse reads it as declared, and extend gets the shard without it
+  const pending = hostFields(product.state, climateFields(product.rows.weather));
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON wire normalization (signed zero), as product.ts does
-  let shard = parseShardfile(JSON.parse(JSON.stringify(product)), sceneSections(scene));
+  let shard = parseShardfile(JSON.parse(JSON.stringify(pending.length === 0 ? product : { ...product, state: { ...product.state, shared: [...product.state.shared, ...pending] } })), sceneSections(scene));
+  if (pending.length > 0) shard = { ...shard, state: { ...shard.state, shared: shard.state.shared.filter((f) => !pending.some((p) => p.name === f.name)) } };
   if (options.extend !== undefined) shard = options.extend(shard);
   shard = withPageFields(withAnchored(shard, scene.anchored), scene.anchored);
   return { shard, assets, report: { cards, lampsDropped: Math.max(0, lights.filter((l) => l.kind === 'point').length - 16), tiles: tileReport } };
@@ -1153,22 +1157,48 @@ export function scenePagePlan(anchored: ShardScene['anchored']): { version: 1; f
   return { version: 1, features };
 }
 
-/** FP49: the host f64 fields the page plan reads (each `world.field`, and the emitters' clock), past every id declared. */
-export function withPageFields<T extends { state?: unknown }>(shard: T, anchored: ShardScene['anchored']): T {
-  const fields = anchored.fields ?? [], emitters = anchored.emitters ?? [];
-  if (fields.length === 0 && emitters.length === 0) return shard;
-  const state = shard.state as { shared: readonly { id: number; name: string }[]; player: readonly { id: number; name: string }[] };
+interface StateBook { shared: readonly { id: number; name: string }[]; player: readonly { id: number; name: string }[] }
+interface HostField { id: number; name: string; type: 'f64'; privacy: 'host'; default: number; min: number; max?: number }
+type ClimateRows = readonly ({ climate?: { channels?: readonly { rest: number; range?: readonly [number, number]; field?: string }[] } } | { program: string })[];
+
+/** FP49: the scene's host f64 fields, from the first scene field id on, skipping every id and name `state` declares. */
+function hostFields(state: StateBook, rows: readonly { name: string; value: number; min: number; max?: number; twice?: boolean }[]): HostField[] {
   const declared = [...state.shared, ...state.player], taken = new Set(declared.map((f) => f.id)), names = new Set(declared.map((f) => f.name));
+  const shared = new Set(state.shared.map((f) => f.name));
   let next = SCENE_FIELD_BASE;
-  const added: { id: number; name: string; type: 'f64'; privacy: 'host'; default: number; min: number; max?: number }[] = [];
-  const add = (name: string, value: number, min: number, max?: number): void => {
-    if (names.has(name)) throw new SceneRefusalError(name, `state field ${name} is declared twice`, 'Rename the world.field, or drop the field from extend');
+  const added: HostField[] = [];
+  for (const { name, value, min, max, twice } of rows) {
+    // a climate field is the shared one of its name, so a player field of that name is another field
+    if (twice === true && shared.has(name)) continue;
+    if (twice !== true && names.has(name)) throw new SceneRefusalError(name, `state field ${name} is declared twice`, 'Rename the world.field, or drop the field from extend');
     while (taken.has(next)) next++;
-    taken.add(next); names.add(name);
+    taken.add(next); names.add(name); shared.add(name);
     added.push({ id: next, name, type: 'f64', privacy: 'host', default: value, min, ...(max === undefined ? {} : { max }) });
-  };
-  for (const f of fields) add(f.id, f.else, f.min, f.max);
-  if (emitters.length > 0) add(EMITTER_CLOCK, 0, 0);
+  }
+  return added;
+}
+
+/** HA9: each field a weather climate channel writes, declared as its channel rests and ranges (0 to 1 when unset); a name
+ *  already declared (by `extend`) is that field. */
+function climateFields(weather: ClimateRows | undefined): { name: string; value: number; min: number; max: number; twice: true }[] {
+  return (weather ?? []).flatMap((row) => 'climate' in row ? (row.climate?.channels ?? []).flatMap((c) => c.field === undefined ? []
+    : [{ name: c.field, value: c.rest, min: c.range?.[0] ?? 0, max: c.range?.[1] ?? 1, twice: true as const }]) : []);
+}
+
+/**
+ * FP49: the host f64 fields the page plan reads (each `world.field`, each field a weather climate channel writes that
+ * `extend` did not declare (HA9), and the emitters' clock), past every id declared.
+ */
+export function withPageFields<T extends { state?: unknown; rows?: unknown }>(shard: T, anchored: ShardScene['anchored']): T {
+  const fields = anchored.fields ?? [], emitters = anchored.emitters ?? [];
+  const climate = climateFields((shard.rows as { weather?: ClimateRows } | undefined)?.weather);
+  if (fields.length === 0 && emitters.length === 0 && climate.length === 0) return shard;
+  const state = shard.state as StateBook;
+  const added = hostFields(state, [...fields.map((f) => ({ name: f.id, value: f.else, min: f.min, max: f.max })), ...climate,
+    ...(emitters.length === 0 ? [] : [{ name: EMITTER_CLOCK, value: 0, min: 0 }])]);
+  // an `extend` that drops or renames a climate channel's field leaves an emitter following nothing
+  const book = new Set([...state.shared, ...added].map((f) => f.name)), lost = emitters.find((e) => e.field !== undefined && !book.has(e.field));
+  if (lost?.field !== undefined) throw new SceneRefusalError(lost.id, `emitter ${lost.id} follows field ${lost.field}, which the built shard does not declare`, 'Keep the world.field or weather climate channel it follows, or drop the emitter\'s `field`');
   return { ...shard, state: { ...state, shared: [...state.shared, ...added] } };
 }
 
