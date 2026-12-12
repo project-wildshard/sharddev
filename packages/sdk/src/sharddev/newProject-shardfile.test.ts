@@ -20,3 +20,18 @@ test('a new reference project points at its own shard file, never the template',
     for (const built of ['src/public', 'src/out']) expect(existsSync(resolve(project, built)), built).toBe(false);
   } finally { rmSync(parent, { recursive: true, force: true }); }
 });
+
+// HOST-AUDIT HA29 (64ea1d76): Mossgate's scene gained `fightPosts(world)`, the fights' respawn posts, while the encounters
+// dropped `respawn`; the new project's own shard.ts kept the old scene, so its build broke the shardfile's respawn rule
+// ("encounter … names no respawn"). Its scene calls every builder Mossgate's scene calls.
+test("a new reference project's scene calls every builder Mossgate's scene calls", () => {
+  const builders = (text: string): string[] => [...(/\(world\) => \{([^}]*)\}/u.exec(text)?.[1] ?? '').matchAll(/(\w+)\(world\)/gu)].map((call) => call[1] ?? '');
+  const mossgate = builders(readFileSync(resolve(import.meta.dirname, '../shards/mossgate/generators/shard.ts'), 'utf8'));
+  expect(mossgate).toContain('fightPosts');
+  const scratch = resolve(import.meta.dirname, '../../tmp');
+  const parent = mkdtempSync(resolve(scratch, 'new-project-scene-')), project = resolve(parent, 'my-shard');
+  try {
+    writeReferenceProject(project, 'my-shard');
+    expect(builders(readFileSync(resolve(project, 'src/generators/shard.ts'), 'utf8'))).toEqual(mossgate);
+  } finally { rmSync(parent, { recursive: true, force: true }); }
+});
