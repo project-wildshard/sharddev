@@ -18,14 +18,6 @@
       },
       "intro": 0,
       "introShort": 0,
-      "respawn": {
-        "at": [
-          0,
-          0,
-          0
-        ],
-        "yaw": 0
-      },
       "phases": [
         {
           "at": 1,
@@ -55,14 +47,6 @@
       },
       "intro": 1,
       "introShort": 0.2,
-      "respawn": {
-        "at": [
-          0,
-          0,
-          0
-        ],
-        "yaw": 0
-      },
       "phases": [
         {
           "at": 1,
