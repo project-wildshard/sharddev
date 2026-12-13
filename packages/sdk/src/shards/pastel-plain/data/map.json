@@ -114,6 +114,7 @@
     "../../sharddev/numericScriptV2.ts",
     "../../sharddev/outputProduct.ts",
     "../../sharddev/physics.ts",
+    "../../sharddev/places.ts",
     "../../sharddev/platformSections.ts",
     "../../sharddev/plumbing.ts",
     "../../sharddev/productOutput.ts",
