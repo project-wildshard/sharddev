@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.12 (2026-12-13)
+
+- Builds on format 0.113.0 and engine 0.1.146: the King's fight rows and winch doors.
+- A fight's respawn place is a world/waypoints post, no longer an encounter key; old uploads are lifted by the format's own repair.
+- A hand-written project (`wildshard new`) starts from a seed on format 0.113, its fight's respawn a post.
+
 ## v0.10.11 (2026-12-12)
 
 - Builds on format 0.112.0 and engine 0.1.144 (HOST-AUDIT second round): baked floors and solids, packed day skies.
