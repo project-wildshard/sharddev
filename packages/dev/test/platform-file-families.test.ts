@@ -50,7 +50,10 @@ test('shared names require the defining type and keep private neighbours custom'
   // FORMAT-PRUNE FP20 (engine 5dac625fc): looks/speciesBook.ts went too; the packed-looks families stay for kept originals.
   // HOST-AUDIT HA9 (engine 0.1.141): population/shelter.ts went with the herd shelter host; format keeps the
   // actors/shelter.json family so kept originals still admit, and no engine reads it.
-  const gone = new Set(['src/game/population/productCreatures.ts', 'src/game/looks/speciesBook.ts', 'src/game/population/shelter.ts']);
+  // HOST-AUDIT HA12 (engine 0.1.146, 2c2ebcf71): looks/forestGroundInputs.ts went with the forest floor field; format
+  // keeps the forest-page ground family so kept originals still admit.
+  const gone = new Set(['src/game/population/productCreatures.ts', 'src/game/looks/speciesBook.ts', 'src/game/population/shelter.ts',
+    'src/game/looks/forestGroundInputs.ts']);
   for (const family of PLATFORM_FILE_FAMILIES) {
     if (gone.has(family.reader)) continue;
     const reader = retired.get(family.reader) ?? family.reader;

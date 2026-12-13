@@ -61,7 +61,7 @@ test('expansion preserves exact explicit spawn policies, authored senses and pre
   const spawn = source.creatures.spawns[0]; if (spawn === undefined) throw new Error('Missing fixture body');
   spawn.brain = null;
   source.encounters = [{ id: 'fixture.encounter', entity: spawn.id, kind: 'elite', panel: null, name: 'Fixture', title: 'Fixture', retry: 'Retry',
-    arena: { at: [0, 0, 0], radius: 10 }, intro: 0, introShort: 0, respawn: { at: [1, 0, 1], yaw: 0 },
+    arena: { at: [0, 0, 0], radius: 10 }, intro: 0, introShort: 0,
     phases: [{ at: 1, name: 'Phase', caption: 'Phase', speed: 0, stopDistance: 1, turnRate: 1 }] }];
   expect(expandCreatureLayers(source, () => undefined).rows.species[0]?.temperament?.brain).toBe('none');
   source.creatures.spawns.push({ ...spawn, id: 'fixture.other', brain: 'my-pursuit' });
