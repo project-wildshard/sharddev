@@ -19,7 +19,7 @@
     "bin"
   ],
   "scripts": {
-    "test": "node --test 'test/*.test.mjs'"
+    "test": "node --test --test-concurrency=${TEST_CONCURRENCY:-4} 'test/*.test.mjs'"
   },
   "dependencies": {
     "@wildshard/build": "workspace:*",

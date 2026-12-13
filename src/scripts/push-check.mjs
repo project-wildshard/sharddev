@@ -93,7 +93,7 @@ function relatedTests() {
   // node tests: a package's own suite when the change is in it, else the test files that name the changed file.
   if (code.some((path) => ownerOf(path) === 'kit')) add('test:content', 'pnpm', ['run', '--silent', 'test:content']);
   if (code.some((path) => ownerOf(path) === 'cli')) add('cli tests', 'pnpm', ['--filter', '@wildshard/cli', 'test']);
-  if (code.some((path) => ownerOf(path) === 'upload')) add('upload tests', 'node', ['--test', 'packages/upload/src/**/*.test.ts']);
+  if (code.some((path) => ownerOf(path) === 'upload')) add('upload tests', 'node', ['--test', '--test-concurrency=2', 'packages/upload/src/**/*.test.ts']);
   const devNode = nodeTests(code.filter((path) => /^packages\/dev\/src\/(?:cli|server|test)\//u.test(path)), ['packages/dev/src/cli', 'packages/dev/src/server', 'packages/dev/src/test']);
   if (devNode.length > 0) add('dev node tests', 'node', ['--test', '--test-concurrency=2', ...devNode.map((path) => relative('packages/dev', path))], join(ROOT, 'packages/dev'));
   const rootNode = nodeTests(code.filter((path) => !path.startsWith('packages/')), NODE_TESTS);

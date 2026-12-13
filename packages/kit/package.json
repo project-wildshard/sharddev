@@ -48,7 +48,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "build:skeletons": "node --import ./test-hook.mjs scripts/build-skeletons.ts",
     "build:wildlife": "node --import ./test-hook.mjs scripts/build-wildlife.ts",
-    "test": "node --import ./test-hook.mjs --test 'src/**/*.test.ts'"
+    "test": "node --import ./test-hook.mjs --test --test-concurrency=${TEST_CONCURRENCY:-4} 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@types/three": "0.186.0",
