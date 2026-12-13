@@ -8,9 +8,10 @@ import type { EmittedSections } from './sections';
 
 /**
  * HOST-AUDIT HA29 (G26 with G21), the sdk's writer: where a player comes back is `world/waypoints`' posts. Every build
- * writes the start post from the shard's spawn, unless the shard writes its own posts; a fight's respawn post is the
- * shard's own (`world.waypoint(..., { kind: 'respawn', encounter })`). Format 0.113 deleted the encounter `respawn`
- * (HA29 D), so the sdk no longer reads one; the format's `ha29-spawn-posts` repair lifts an old upload's into a post.
+ * writes the start post from the shard's spawn (and a respawn post for each encounter that says where its fighter
+ * stands up), unless the shard writes its own posts. These are the places the format's `ha29-spawn-posts` repair
+ * writes, so a rebuilt shard and a repaired upload carry the same posts. `world/spawn` and the encounter `respawn` stay
+ * until HA29's delete step, so an engine that still reads them puts players where it did.
  */
 
 /** The `world/waypoints` section. */
@@ -39,11 +40,19 @@ export function startPost(spawn: Readonly<{ x: number; y: number; z: number; yaw
   return { id: START_POST, kind: 'respawn', at: [spawn.x, spawn.y, spawn.z], yaw: turned(spawn.yaw), start: true };
 }
 
-type Placed = Pick<Shardfile, 'spawn'>;
+type Placed = Pick<Shardfile, 'spawn'> & { readonly encounters?: readonly { readonly id: string; readonly respawn?: { readonly at: readonly number[]; readonly yaw: number } }[] };
 
-/** The posts a shard's spawn stands for: the start post alone (the format repair writes the same one). */
+/** The posts a shard's spawn and encounter respawns stand for: the start, then one respawn post per encounter that the
+ *  format admits beside it (an encounter whose post it refuses stays behind alone, as in the repair). */
 export function startPosts(shard: Readonly<Placed>): AuthorWaypoints | undefined {
-  const section = { posts: [startPost(shard.spawn)] };
+  const start = [startPost(shard.spawn)];
+  const fits = (post: WaypointPost): boolean => v.safeParse(WaypointsSchema, { posts: [...start, post] }).success;
+  const encounters = (shard.encounters ?? []).flatMap((row): WaypointPost[] => {
+    if (row.respawn === undefined) return [];
+    const [x = 0, y = 0, z = 0] = row.respawn.at;
+    return [{ id: `${row.id}.respawn`, kind: 'respawn', at: [x, y, z], yaw: turned(row.respawn.yaw), encounter: row.id }];
+  }).filter(fits);
+  const section = { posts: [...start, ...encounters] };
   return v.safeParse(WaypointsSchema, section).success ? section : undefined;
 }
 
