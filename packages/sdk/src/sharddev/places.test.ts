@@ -1,5 +1,5 @@
-// HOST-AUDIT HA29: every build writes the start post from the spawn (and each encounter's respawn post), the same posts
-// the format's `ha29-spawn-posts` repair writes, unless the shard writes its own `world/waypoints`.
+// HOST-AUDIT HA29: every build writes the start post from the spawn, the same post the format's `ha29-spawn-posts`
+// repair writes, unless the shard writes its own `world/waypoints`. Format 0.113 deleted the encounter `respawn`.
 import { expect, test } from 'vitest';
 import { FORMAT_MIGRATIONS } from '@wildshard/format/formatMigrations';
 import { emitPlatformSections } from './platformSections';
@@ -16,12 +16,12 @@ function repaired(spawn: object, encounters: readonly object[]): unknown {
 }
 
 const SPAWN = { x: 4, y: 2.5, z: -12, yaw: 7 };
-const ENCOUNTERS = [{ id: 'arena.king', respawn: { at: [1, 2, 3], yaw: -0.5 } }, { id: 'arena.quiet' }, { id: `long.${'x'.repeat(140)}`, respawn: { at: [0, 0, 0], yaw: 0 } }];
+const ENCOUNTERS = [{ id: 'arena.king' }, { id: 'arena.quiet' }];
 
-test('the start post and encounter posts are the ones the format repair writes', () => {
-  const posts = startPosts({ spawn: SPAWN, encounters: ENCOUNTERS });
+test('the start post is the one the format repair writes', () => {
+  const posts = startPosts({ spawn: SPAWN });
   expect(posts).toEqual(repaired(SPAWN, ENCOUNTERS));
-  expect(posts?.posts.map((row) => row.id)).toEqual(['start', 'arena.king.respawn']);
+  expect(posts?.posts.map((row) => row.id)).toEqual(['start']);
   expect(posts?.posts[0]?.yaw).toBeCloseTo(7 - 2 * Math.PI, 12);
 });
 
