@@ -310,7 +310,6 @@
     "./internal/engine/game/boss/headlessArenaViews": "internal",
     "./internal/engine/game/boss/headlessCloudBody": "internal",
     "./internal/engine/game/boss/native": "internal",
-    "./internal/engine/game/boss/nativeArenaSand": "internal",
     "./internal/engine/game/boss/openArenaFight": "internal",
     "./internal/engine/game/boss/openArenaNative": "internal",
     "./internal/engine/game/boss/patrolNative": "internal",

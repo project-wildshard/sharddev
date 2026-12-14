@@ -259,7 +259,6 @@
   "@wildshard/sdk/internal/engine/game/boss/headlessArenaViews",
   "@wildshard/sdk/internal/engine/game/boss/headlessCloudBody",
   "@wildshard/sdk/internal/engine/game/boss/native",
-  "@wildshard/sdk/internal/engine/game/boss/nativeArenaSand",
   "@wildshard/sdk/internal/engine/game/boss/openArenaFight",
   "@wildshard/sdk/internal/engine/game/boss/openArenaNative",
   "@wildshard/sdk/internal/engine/game/boss/patrolNative",
