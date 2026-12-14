@@ -36,9 +36,13 @@ test('the SDK bake codec types equal the engine codec types', () => {
 });
 
 test('the SDK boss rows equal the engine boss rows', () => {
-  // engine v0.1.147 deleted the King's fixed arena law and its rows (ship-146); the sdk keeps its own row types for
-  // shard repos that still name them, and only the rows the engine still has are compared
+  expectTypeOf<PhasedBoss.BossViewCall>().toEqualTypeOf<Boss.BossViewCall>();
   expectTypeOf<PhasedBoss.BossViewBinding>().toEqualTypeOf<Boss.BossViewBinding>();
+  expectTypeOf<PhasedBoss.BossEffect>().toEqualTypeOf<Boss.BossEffect>();
+  expectTypeOf<PhasedBoss.BossModeRow>().toEqualTypeOf<Boss.BossModeRow>();
+  expectTypeOf<PhasedBoss.BossAttackRows>().toEqualTypeOf<Boss.BossAttackRows>();
+  expectTypeOf<PhasedBoss.BossPhaseRow>().toEqualTypeOf<Boss.BossPhaseRow>();
+  expectTypeOf<PhasedBoss.PhasedBossRow>().toEqualTypeOf<Boss.PhasedBossRow>();
   expectTypeOf<PhasedBoss.RoamingBossPhase>().toEqualTypeOf<Boss.RoamingBossPhase>();
   expectTypeOf<PhasedBoss.RoamingBossMode>().toEqualTypeOf<Boss.RoamingBossMode>();
   expectTypeOf<PhasedBoss.RoamingBossRow<'add', 'swing', 'roar'>>().toEqualTypeOf<Boss.RoamingBossRow<'add', 'swing', 'roar'>>();
