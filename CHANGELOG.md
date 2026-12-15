@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.14 (2026-12-15)
+
+- Builds and runs shards on shard-format 0.115.0 and engine 0.1.148.
+- Ground fights can run on an encounter brain, with timed and elite fights.
+- Internal: the open arena's brain owner is exported for a shard's tests (openArenaBrain).
+
 ## v0.10.13 (2026-12-13)
 
 - Builds and runs shards on shard-format 0.114.0 and engine 0.1.147.
