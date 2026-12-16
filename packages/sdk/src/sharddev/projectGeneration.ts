@@ -136,6 +136,15 @@ function detached(files: ReadonlyMap<string, Uint8Array>): Map<string, Uint8Arra
     return [file, copyAssetBytes(bytes)];
   }));
 }
+/** The environment generators may read: every name here is part of each generation step's cache key, so two builds that
+ * differ only in one of them never share entries (ha17-7: an off build after an on build reused the on build's files).
+ * A generator that reads another variable must be named here. */
+export const GENERATION_ENVIRONMENT: readonly string[] = Object.freeze(['WS_HA_PORTS']);
+
+function generationEnvironment(): [string, string | null][] {
+  return GENERATION_ENVIRONMENT.map((variable): [string, string | null] => [variable, process.env[variable] ?? null]);
+}
+
 /** Bundled steps carry their own lexical recipe identity. Direct callers retain
  * the conservative program identity unless they supply an exact recipe.
  * Explicit input bytes are read on hits too, preserving the product receipt. */
@@ -190,7 +199,7 @@ export function createProjectGeneration(project: string, programHash: string, as
         inputs.set(file, readBoundedFile(path, 256_000_000));
       }
       let diagnosticId='';
-      const key = hashImmutableBytes(text.encode(encodeCanonicalJson({ version: 3, recipe: recipe ?? programHash, compiler: await projectCompilerIdentity(), math: DETERMINISTIC_MATH, id: diagnosticId=step.id, node: process.version,
+      const key = hashImmutableBytes(text.encode(encodeCanonicalJson({ version: 3, recipe: recipe ?? programHash, compiler: await projectCompilerIdentity(), math: DETERMINISTIC_MATH, id: diagnosticId=step.id, node: process.version, env: generationEnvironment(),
         native: step.native === true ? [process.platform, process.arch] : null,
         inputs: [...inputs].map(([file, bytes]) => [file, hashImmutableBytes(bytes)]).sort(([a], [b]) => String(a).localeCompare(String(b))) })));
       keys.publish({ key });
