@@ -26,3 +26,13 @@ test('a declaration without inline graphs is returned as it is', () => {
   expect(lowerMaterialGraphs(declaration).declaration).toBe(declaration);
   expect(lowerMaterialGraphs(undefined).assets.size).toBe(0);
 });
+
+test('a lowered graph entry (format 0.118 `lowering`, HA7) stays inline beside a graph that is filed', () => {
+  const lowered = { family: 'graph', graph: graph(3), lowering: { kind: 'colour', function: 'terrain' } };
+  const declaration = { look: { materials: { terrain: lowered, a: { family: 'graph', graph: graph(1) } } }, files: [], library: [] };
+  const out = lowerMaterialGraphs(declaration), first = hashImmutableBytes(new TextEncoder().encode(encodeCanonicalJson(graph(1))));
+  expect(out.declaration).toMatchObject({ look: { materials: { terrain: lowered, a: { family: 'graph', file: first } } }, library: [first] });
+  expect([...out.assets.keys()]).toEqual([first]);
+  const only = { look: { materials: { terrain: lowered } }, files: [], library: [] };
+  expect(lowerMaterialGraphs(only).declaration).toBe(only);
+});

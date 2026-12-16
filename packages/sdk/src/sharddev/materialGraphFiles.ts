@@ -8,7 +8,8 @@ import { hashAssetBytes } from './assetHandle';
  * (Nalati's 28 held 38,093 of the 100,000), and a file is charged by its bytes, not its nodes. One path for every shard:
  * the file's row names the graph's texture params as its dependencies (so they stay in the closure, as the inline graph's
  * did), identical graphs share one file, and the files' bytes join the build's owned assets. A declaration without a
- * look catalogue is returned as it is.
+ * look catalogue is returned as it is. An entry with `lowering` (format 0.118, HA7: a colour function lowered inline)
+ * stays inline: filing it would drop its `lowering`.
  */
 export function lowerMaterialGraphs(declaration: unknown): { readonly declaration: unknown; readonly assets: ReadonlyMap<string, Uint8Array> } {
   const assets = new Map<string, Uint8Array>();
@@ -20,7 +21,7 @@ export function lowerMaterialGraphs(declaration: unknown): { readonly declaratio
   const known = new Set(files.flatMap(row => isRecord(row) && typeof row['hash'] === 'string' ? [row['hash']] : []));
   let lowered = false, compressed = 0, resident = 0;
   for (const [id, entry] of Object.entries(materials)) {
-    if (!isRecord(entry) || entry['family'] !== 'graph' || !('graph' in entry)) continue;
+    if (!isRecord(entry) || entry['family'] !== 'graph' || !('graph' in entry) || 'lowering' in entry) continue;
     const graph = entry['graph'], bytes = new TextEncoder().encode(encodeCanonicalJson(graph)), hash = hashAssetBytes(bytes);
     materials[id] = { family: 'graph', file: hash }; lowered = true;
     if (known.has(hash)) continue;
