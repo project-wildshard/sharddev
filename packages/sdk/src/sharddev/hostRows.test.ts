@@ -29,7 +29,7 @@ test('every file a library row names is held under that exact name, or the build
 });
 
 test('a held document is named by its class and checked by that class\'s contract', () => {
-  expect(HELD_DOCUMENT_CLASSES).toEqual(['bow', 'firearm', 'blade', 'polearm', 'grapple']);
+  expect(HELD_DOCUMENT_CLASSES).toEqual(['bow', 'firearm', 'launcher', 'blade', 'polearm', 'grapple']); // format 0.118 adds the launcher
   expect(heldDocumentName('bow', 'longbow')).toBe('items/held/bow/longbow.json');
   expect(() => heldDocumentName('crossbow' as never, 'x')).toThrow(/Unknown held class/u);
   expect(() => heldDocument('bow', 'longbow', { nope: true })).toThrow();

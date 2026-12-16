@@ -5,7 +5,7 @@ import type * as Animation from '@wildshard/engine/game/animation/creaturePoses'
 import type * as Baked from '@wildshard/engine/game/models/bakedGeometry';
 import type * as Boss from '@wildshard/engine/game/boss/bossPhase';
 import type * as Brain from '@wildshard/engine/game/ai/brain';
-import type * as Bow from '@wildshard/engine/combat/view/bowProfile';
+import type * as Bow from '@wildshard/engine/game/weapons/bow/bowProfile';
 import type * as Melee from '@wildshard/engine/combat/meleeProfile';
 import type * as Clips from '@wildshard/sdk/species/clips';
 import type * as Kit from '@wildshard/sdk/kit/bakedGeometry';

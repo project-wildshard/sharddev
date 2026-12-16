@@ -6,7 +6,8 @@ import { nameBlob } from '@wildshard/sdk/blobs';
 import { emptyShardfile } from '@wildshard/engine/host/author';
 import { createShardFolder } from '@wildshard/engine/game/shardfile/shardFolder';
 
-const names: readonly RegisteredPlacementJsonName[] = ['world/placements/arch.rim.json', 'scenes/placements/roof.one.json', 'world/foliage/reeds-phone.json', 'world/piers/deck-2.json'];
+// HOST-AUDIT HA22 (format 0.117) dropped the world/foliage and world/piers prefixes; the first test proves them gone
+const names: readonly RegisteredPlacementJsonName[] = ['world/placements/arch.rim.json', 'scenes/placements/roof.one.json'];
 const row = { id: 'arch', model: 'arch', draw: 'instanced', poses: [{ x: 1, y: 2, z: 3, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 1], color: [0.3, 0.6, 0.9] }],
   cull: { bounds: 'box', frustum: true }, drawnInto: { part: 'arch', boxes: [0, 0, 0, 1, 1, 1] } };
 const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
@@ -18,10 +19,11 @@ test('all placement namespaces bind the same original format object and provenan
     expect(registeredJsonSchema(name)).toEqual({ ...namedJsonSchema(WorldScenePlacementSchema),
       $comment: '@wildshard/format/worldScenePlacement#WorldScenePlacementSchema' });
   }
-  for (const name of ['world/placements/.json', 'world/piers/a/b.json', 'world/foliage/../bad.json', `scenes/placements/${'a'.repeat(181)}.json`])
+  for (const name of ['world/placements/.json', 'world/placements/a/b.json', 'scenes/placements/../bad.json', `scenes/placements/${'a'.repeat(181)}.json`])
     expect(() => registeredJsonContract(name)).toThrow('bounded platform id');
   expect(registeredJsonContract('world/placements/arch.bin')).toBeUndefined();
   expect(registeredJsonContract('private/placements/arch.json')).toBeUndefined();
+  for (const name of ['world/foliage/reeds-phone.json', 'world/piers/deck-2.json']) expect(registeredJsonContract(name)).toBeUndefined();
 });
 
 test('registered author admission preserves every payload byte, draw and cull value', () => {

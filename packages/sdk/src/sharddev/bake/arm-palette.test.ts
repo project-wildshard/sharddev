@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { armPalette } from '@wildshard/engine/player/firstPersonArms';
+import { armPalette } from '@wildshard/engine/game/weapons/bow/firstPersonArms';
 import { lin } from '@wildshard/engine/math/color';
 import { bakeArmColour, bakeArmPalette, type bakeGloveFist } from '@wildshard/kit/bake/riderArms';
 

@@ -67,7 +67,8 @@ test('`@wildshard/sdk/headless` names the engine the shard pins: its folder, ver
 // SI6: the engine internals a shard's tests read sit behind `@wildshard/sdk/internal/engine/<path>`, each with its removal note (SI8).
 const internal = Object.entries(pkg.exports).filter(([key]) => key.startsWith('./internal/engine/'));
 /** HOST-AUDIT HA5 (engine 0.1.130) dissolved `game/plugin/`: these sdk paths keep their names, which shard tests import,
- *  and re-export the engine module from where it moved. */
+ *  and re-export the engine module from where it moved. HA14 (engine 0.1.151) moved the bow out of the engine layer
+ *  the same way (Pine and Nalati tests import these three). */
 const HA5_MOVED: ReadonlyMap<string, string> = new Map([
   ['game/plugin/animation', 'game/animation/creaturePoses'],
   ['game/plugin/bakedGeometry', 'game/models/bakedGeometry'],
@@ -85,6 +86,9 @@ const HA5_MOVED: ReadonlyMap<string, string> = new Map([
   ['game/plugin/simulation', 'game/shard/simulation'],
   ['game/plugin/ui', 'game/ui/scriptViews'],
   ['world/steppeWind', 'world/worldWind'],
+  ['combat/bowDraw', 'game/weapons/bowDraw'],
+  ['combat/bowLaw', 'game/weapons/bowLaw'],
+  ['player/firstPersonArms', 'game/weapons/bow/firstPersonArms'],
 ]);
 test('every internal engine row re-exports exactly its engine path, resolves, and names SI8 as its removal', () => {
   expect(internal.length).toBeGreaterThan(200);

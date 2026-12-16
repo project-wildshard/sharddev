@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Vector3, type BufferGeometry } from 'three';
-import { forearm, gloveFist, riderArm } from '@wildshard/engine/player/firstPersonArms';
+import { forearm, gloveFist, riderArm } from '@wildshard/engine/game/weapons/bow/firstPersonArms';
 import { SWORD_WOOD } from '@wildshard/engine/game/weapons/starterMeleeProfile';
 import STARTER_BOW from '@wildshard/engine/game/weapons/starterBow.json' with { type: 'json' };
 import PICKUPS from '@wildshard/engine/game/data/pickupCatalogue' with { type: 'json' };

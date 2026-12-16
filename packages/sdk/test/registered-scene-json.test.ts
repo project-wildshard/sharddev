@@ -28,7 +28,7 @@ test('scene names refuse nested, empty and oversized ids without capturing other
   expect(registeredJsonContract('world/scenes.json')).toBeUndefined();
   expect(registeredJsonContract('world/sources/bakes.json').schema).toBe(SceneBakeSourceSchema);
   expect(registeredJsonContract('world/sources/bakes.json').source).toBe('@wildshard/format/sceneSources#SceneBakeSourceSchema');
-  expect(registeredJsonContract('world/sources/private.json')).toBeUndefined();
+  // HOST-AUDIT HA22 (format 0.117): world sources live in a named folder family, so world/sources/private.json is admitted
   // HOST-AUDIT HA22: from format 0.110 `scenes/<id>.json` is a world scene under any id (format's own test)
 });
 

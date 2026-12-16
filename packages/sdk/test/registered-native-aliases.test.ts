@@ -83,7 +83,8 @@ test.each(['world/casts.json','world/fabric.json'])('%s refuses incomplete or ex
 });
 
 test('alias registration does not capture private names or the other withdrawn welds',()=>{
-  for(const name of ['world/cards/capped-streaks.json','look/other-posed.json','world/casts-extra.json','world/fabric-extra.json'])
+  // HOST-AUDIT HA22 (format 0.117): `world/cards/<id>` is a generic family, so world/cards/capped-streaks.json left this list
+  for(const name of ['look/other-posed.json','world/casts-extra.json','world/fabric-extra.json'])
     expect(registeredJsonContract(name)).toBeUndefined();
 });
 
