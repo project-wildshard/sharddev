@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.15 (2026-12-15)
+
+- Builds and runs shards on shard-format 0.116.0 and engine 0.1.149.
+- A rider who falls in an open arena fight stands again mounted, with a full quiver.
+- Elite fights (the herd stallion, the wind elite) can run on an encounter brain.
+- The engine's old ground boss host is gone; the sdk keeps its roaming boss row types for shards that name them.
+
 ## v0.10.14 (2026-12-15)
 
 - Builds and runs shards on shard-format 0.115.0 and engine 0.1.148.
