@@ -37,12 +37,9 @@ test('the SDK bake codec types equal the engine codec types', () => {
 
 test('the SDK boss rows equal the engine boss rows', () => {
   // engine v0.1.147 deleted the King's fixed arena law and its rows (ship-146); the sdk keeps its own row types for
-  // shard repos that still name them, and only the rows the engine still has are compared
+  // shard repos that still name them, and only the rows the engine still has are compared. v0.1.149 deleted the old
+  // ground host (HA18, pine-ship) and with it the roaming boss's phase, mode and row types
   expectTypeOf<PhasedBoss.BossViewBinding>().toEqualTypeOf<Boss.BossViewBinding>();
-  expectTypeOf<PhasedBoss.RoamingBossPhase>().toEqualTypeOf<Boss.RoamingBossPhase>();
-  expectTypeOf<PhasedBoss.RoamingBossMode>().toEqualTypeOf<Boss.RoamingBossMode>();
-  expectTypeOf<PhasedBoss.RoamingBossRow<'add', 'swing', 'roar'>>().toEqualTypeOf<Boss.RoamingBossRow<'add', 'swing', 'roar'>>();
-  expectTypeOf<PhasedBoss.RoamingBossRow<string, string, string>>().toEqualTypeOf<Boss.RoamingBossRow<string, string, string>>();
 });
 
 test('the SDK species row and brain equal the engine brain types', () => {
