@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.16 (2026-12-16)
+
+- Builds and runs shards on shard-format 0.119.1 and engine 0.1.151.
+- Builds after a `WS_HA_PORTS` change no longer reuse another switch's generated files.
+- A material graph with a colour-function `lowering` stays inline in the built shard.
+- Shard tests can read held slots (`readHeldSlots`) and a room's senses (`hostWorldSenses`) through the sdk.
+
 ## v0.10.15 (2026-12-15)
 
 - Builds and runs shards on shard-format 0.116.0 and engine 0.1.149.
