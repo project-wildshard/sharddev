@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.10.17 (2026-12-17)
+
+- Format 0.120.0: encounter rows can stand their fight host (`encounters`), quest page entries stand their rows (`entries`).
+- Engine 0.1.152.
+
 ## v0.10.16 (2026-12-16)
 
 - Builds and runs shards on shard-format 0.119.1 and engine 0.1.151.
