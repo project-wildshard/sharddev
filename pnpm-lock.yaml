@@ -106,9 +106,6 @@ importers:
       '@wildshard/dev':
         specifier: workspace:*
         version: link:../dev
-      '@wildshard/upload':
-        specifier: workspace:*
-        version: link:../upload
     devDependencies:
       '@wildshard/sdk':
         specifier: workspace:*

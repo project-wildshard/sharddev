@@ -23,8 +23,7 @@
   },
   "dependencies": {
     "@wildshard/build": "workspace:*",
-    "@wildshard/dev": "workspace:*",
-    "@wildshard/upload": "workspace:*"
+    "@wildshard/dev": "workspace:*"
   },
   "devDependencies": {
     "@wildshard/sdk": "workspace:*"
