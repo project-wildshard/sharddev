@@ -53,7 +53,7 @@ export function createBearLook(compiler: SpeciesGeometryCompiler): CommonLook {
     eye: [number, number, number]
     pad: [number, number, number]
   } = {
-    // exported: pineCoats.ts recolours the rigged hull per variant from it
+    // exported: a shard's coat book recolours the rigged hull per variant from it
     // black bear: near-black coat with a warm brown cast in the light, tan muzzle
     base: [0.075, 0.062, 0.055],
     tip: [0.2, 0.16, 0.13],

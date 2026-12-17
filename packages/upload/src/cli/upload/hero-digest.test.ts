@@ -32,7 +32,7 @@ import { validateShardfile } from './validate.ts'
 // export carried to the current format (FORMAT-PRUNE FP61).
 
 const SEED = fileURLToPath(
-  new URL('../../../../sdk/seed/brasscap-mesa', import.meta.url),
+  new URL('../../../../sdk/seed/handwritten', import.meta.url),
 )
 const API_DIGEST = {
   brasscapMesa:

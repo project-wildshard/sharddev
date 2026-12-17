@@ -1,0 +1,8 @@
+{
+  "note": "CI21's recorded owners: the shard repos and owner components whose original engine tests the ci21 lints hold to their manifests (scripts/ci21-source-lint.mjs, scripts/ci21-sdk-tail-lint.mjs).",
+  "sourceOwners": ["brasscap-mesa", "driftwood-isle", "far-reach", "nalati-grasslands", "nine-dragon-stack", "open-plots", "pine-hollow", "sunscar-dunes"],
+  "retiredOwner": "brasscap-mesa",
+  "extraRootsOwner": "nine-dragon-stack",
+  "companionRepositories": ["project-wildshard/engine", "project-wildshard/shard-nalati"],
+  "wireRepositories": ["project-wildshard/shard-nalati", "project-wildshard/shard-driftwood", "project-wildshard/shard-dunes"]
+}

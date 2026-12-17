@@ -91,7 +91,7 @@ export function devMountFile(product: string): (path: string) => ReturnType<type
 }
 
 /** SDK-SPLIT SP13f: a file under one of the manifest's image roots (`/assets/` is the source's `static/assets/`), which a
- *  release serves beside the shard and the page asks for at run time (Signal Dunes' painted skies). */
+ *  release serves beside the shard and the page asks for at run time (a desert shard's painted skies). */
 export function imageRootFile(manifest: ProjectManifestSource | undefined, path: string): { dir: string; file: string } | undefined {
   const root = manifest?.imageRoots.find(each => path.startsWith(each.prefix));
   return root === undefined || !existsSync(root.directory) ? undefined : devFile([realpathSync(root.directory)], '', `/${path.slice(root.prefix.length)}`);

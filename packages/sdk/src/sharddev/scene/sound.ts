@@ -1,5 +1,5 @@
 /**
- * Meta MOSSGATE-ZONE MZ23: a scene shard's sound, written as the format `audio` rows the engine already reads, with no
+ * Meta template-zone plan MZ23: a scene shard's sound, written as the format `audio` rows the engine already reads, with no
  * recordings of the shard's own (J304: one music style, the engine's piano, so the audio budget holds no shard bytes).
  *
  * - `world.music`: a score of the engine's piano slots, its scene `day` while it is light, `night` once it is dark and
@@ -12,16 +12,16 @@
 import type { Shardfile } from '@wildshard/format/shardSchema';
 import { SceneRefusalError } from './refusal';
 
-/** A slot of the engine's piano style (format `engine-music.ts`): the title theme, the island theme or the pine theme. */
+/** A slot of the engine's piano style (format `engine-music.ts`): the title theme or one of the two zone themes. */
 export type EngineSlot = 'title' | 'island' | 'pine';
 const SLOTS: readonly EngineSlot[] = ['title', 'island', 'pine'];
 
 /** What `world.music` plays: an engine slot by day, and optionally another by night and while a boss fights. */
 export interface MusicOptions {
   readonly day: EngineSlot; readonly night?: EngineSlot; readonly boss?: EngineSlot;
-  /** Meta SF23: the shard carries its own copy of its pine and island slots, `static/assets/<slug>/music/<slug>-piano/`
+  /** Meta SF23: the shard carries its own copy of its two zone slots, `static/assets/<slug>/music/<slug>-piano/`
    *  (a `music.json` and its recordings, listed in `mounts.json`), so each slot but `title` plays from it: its set is the
-   *  slug, and the format counts only a slot set `base` as engine music. The engine retires its island and pine slots. */
+   *  slug, and the format counts only a slot set `base` as engine music. The engine retires its two zone slots. */
   readonly own?: boolean;
 }
 
@@ -38,8 +38,8 @@ type MusicRows = NonNullable<AudioRows['music']>;
 export function musicRows(slug: string, options: MusicOptions): MusicRows {
   const { day, night, boss, own = false } = options;
   for (const slot of [day, night, boss]) if (slot !== undefined && !SLOTS.includes(slot)) throw new SceneRefusalError('music', `music slot ${String(slot)} is not one of the engine's piano slots`, `Name one of ${SLOTS.join(', ')} (the engine plays one style)`);
-  // SF23 (format 0.82.10): the engine style plays its title alone; a pine or island slot plays the shard's own copy
-  if (!own) for (const slot of [day, night, boss]) if (slot !== undefined && slot !== 'title') throw new SceneRefusalError('music', `music slot ${slot} plays from the engine, which keeps only its title`, 'Carry the shard\'s own pine and island set (`own: true`, under static/assets/<slug>/music/<slug>-piano/), or name title');
+  // SF23 (format 0.82.10): the engine style plays its title alone; any other slot plays the shard's own copy
+  if (!own) for (const slot of [day, night, boss]) if (slot !== undefined && slot !== 'title') throw new SceneRefusalError('music', `music slot ${slot} plays from the engine, which keeps only its title`, 'Carry the shard\'s own piano set (`own: true`, under static/assets/<slug>/music/<slug>-piano/), or name title');
   const when = (scene: string): MusicRows['selection'][number]['when'] => [{ field: 'scene', op: 'equals', value: scene }];
   const selection: MusicRows['selection'] = [
     ...(boss === undefined ? [] : [{ slots: [boss], when: when('boss') }]),

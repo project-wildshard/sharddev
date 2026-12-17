@@ -3,7 +3,7 @@
  * With `groups`, the same programme also serves group steps (ReturnProgram.prepareGroup): the selected project entry
  * exports groupStep() beside onSignal, and a call that lends group state runs it.
  * `binary` is the exact selected module for file producers; `witness` retains the original ABI1 bytes for binary sidecars.
- * WASM-HOST H13: a `view` row (a page-only programme, Pine's ambient rules) projects as a `sim` one does; the format admits
+ * WASM-HOST H13: a `view` row (a page-only programme, a shard's ambient rules) projects as a `sim` one does; the format admits
  * it as a `view` project row, which the server never installs. */
 import { parseDecisionScripts,scriptIdentifier } from '@wildshard/format/decisionScripts';
 import { parseReturnProjectionV2,returnProjectionV2Layout,type ReturnProjectionV2Batch,type ReturnProjectionV2Rows } from '@wildshard/format/returnProjectionV2';

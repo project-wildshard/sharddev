@@ -13,7 +13,7 @@ const TMP = resolve(import.meta.dirname, '../tmp');
 const DEV_BIN = inPackage('@wildshard/dev', 'bin/wildshard.mjs');
 const BUILD_BIN = inPackage('@wildshard/build', 'scripts/run-source.mjs');
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, replaced the retired Template.
-const TEMPLATE = inPackage('@wildshard/sdk', 'src/shards/mossgate');
+const TEMPLATE = inPackage('@wildshard/sdk', 'src/shards/starter');
 const run = (args, options = {}) => spawnSync(process.execPath, [...(options.node ?? []), BIN, ...args], { encoding: 'utf8', cwd: options.cwd, timeout: 120_000 });
 
 test('every verb in help.ts prints its help through the cli bin', async () => {

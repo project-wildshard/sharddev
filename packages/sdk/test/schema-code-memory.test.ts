@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import conditionalSchema from './fixtures/ci21sdk-tail/schema-conditionals.json' with { type: 'json' };
 import { fixtureNativeJson } from './fixtures/productFile';
-import originalDressing from './fixtures/ci21sdk-tail/nalati-dressing-phone.json' with { type: 'json' };
+import originalDressing from './fixtures/ci21sdk-tail/grass-dressing-phone.json' with { type: 'json' };
 import { verifyCi21Fixture } from './fixtures/ci21sdk-tail/frozen';
 
 import { validateDefinedJson } from '../src/sharddev/sections';
@@ -10,7 +10,7 @@ import { namedJsonSchema as nativeNamedJsonSchema } from '@wildshard/engine/host
 import { encodeCanonicalJson } from '@wildshard/engine/host/immutable';
 import { SceneDressingSchema } from '@wildshard/format/sceneDressing';
 
-verifyCi21Fixture('nalati-dressing-phone.json', originalDressing);
+verifyCi21Fixture('grass-dressing-phone.json', originalDressing);
 verifyCi21Fixture('schema-conditionals.json', conditionalSchema);
 
 const encode = (value: unknown): Uint8Array => new TextEncoder().encode(encodeCanonicalJson(value));

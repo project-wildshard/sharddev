@@ -120,7 +120,7 @@ export function repackPng(input: Uint8Array): Uint8Array | undefined {
   if (source === undefined) return undefined;
   const oldBytes = idats.reduce((sum, row) => sum + row.raw.length, 0);
   // each filter choice ranked by a quick deflate, the best two packed at level 9 (all seven at level 9 took twice the time
-  // on Pine's 79 PNGs and saved 28 bytes more)
+  // on one shard's 79 PNGs and saved 28 bytes more)
   const trials = ([0, 1, 2, 3, 4, 'adaptive', source.filters] as const).map(choose => {
     const rows = filtered(source.rows, height, stride, bpp, choose);
     return { rows, quick: zlibSync(rows, { level: 2 }).length };

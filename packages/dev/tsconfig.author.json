@@ -18,7 +18,7 @@
     "src/sharddev/test"
   ],
   "files": [
-    "test/scripts/mossgate-warden.test.ts",
+    "test/scripts/template-warden.test.ts",
     "src/sharddev/test/scriptScenario.ts",
     "src/sharddev/test/diskScriptScenario.ts"
   ]

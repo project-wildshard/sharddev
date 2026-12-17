@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { writeReferenceProject } from './newProject';
 
-// The starter's card is Mossgate's own hero (src/shards/mossgate/card/): a new project never inherits another shard's art.
+// The starter's card is Mossgate's own hero (src/shards/starter/card/): a new project never inherits another shard's art.
 test('a new reference project wears a generated card, not the template hero', () => {
   const scratch = resolve(import.meta.dirname, '../../tmp');
   const parent = mkdtempSync(resolve(scratch, 'new-project-card-')), project = resolve(parent, 'my-shard');

@@ -244,7 +244,7 @@ export function updateShardRepo(project: string, root: string = SDK_ROOT, option
   return lines;
 }
 
-/** sdk-migrate F1 (t16, Driftwood): a repo with its own `agents:sync` script gets it run, so its check passes straight
+/** sdk-migrate F1 (t16, one of our shards): a repo with its own `agents:sync` script gets it run, so its check passes straight
  * after update, upgrade or migrate (`.claude/settings.json is out of date` otherwise). The line to print, or undefined
  * when the repo has no such script or it failed (then update prints the hint to run it). */
 function runAgentSync(project: string): string | undefined {

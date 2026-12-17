@@ -238,7 +238,7 @@ function fixRowTables(lines, set, plan, nextId) {
           doneWhen = '';
         } else state = stateCell(parsed.state, parsed.state === 'open' ? '' : parsed.detail);
       }
-      // A bold note far away (`**CM2 Nalati: done** ...`) wins over an open reading: the parse already applied it.
+      // A bold note far away (`**CM2 Zone: done** ...`) wins over an open reading: the parse already applied it.
       if (parsed.state !== 'open' && /^open\b/u.test(state)) state = stateCell(parsed.state, parsed.detail);
       set(at, `| ${[id, work, doneWhen, ...extras.map(({ at: col }) => row[col] ?? ''), state].join(' | ')} |`);
     }

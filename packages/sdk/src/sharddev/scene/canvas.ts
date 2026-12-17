@@ -29,7 +29,7 @@ function parseColour(text: string): Colour {
   throw new Error(`paintCanvas: colour ${text} is not #hex, rgb() or rgba()`);
 }
 
-/** 5x7 capitals, digits, `x`, `-`, `.` and an apostrophe (MOSSGATE-ZONE MZ16's place names), one string of 7 rows per glyph. */
+/** 5x7 capitals, digits, `x`, `-`, `.` and an apostrophe (template-zone plan MZ16's place names), one string of 7 rows per glyph. */
 const GLYPHS: Readonly<Record<string, string>> = {
   A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', C: '01110100011000010000100001000101110',
   D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', F: '11111100001000011110100001000010000',
@@ -138,7 +138,7 @@ export class PaintContext {
     }
   }
   /** 5x7 bitmap capitals; the font's pixel size sets the cap height. A `maxWidth` the text overruns squeezes it
-   *  horizontally to fit, as a canvas does (Mirror Salt's boards). */
+   *  horizontally to fit, as a canvas does (a salt flat's boards). */
   fillText(text: string, x: number, y: number, maxWidth?: number): void {
     const size = Number.parseFloat(/(\d+(?:\.\d+)?)px/u.exec(this.state.font)?.[1] ?? '10'), cell = size * 0.7 / 7, full = text.length * cell * 6 - cell;
     const squeeze = maxWidth !== undefined && maxWidth > 0 && full > maxWidth ? maxWidth / full : 1;

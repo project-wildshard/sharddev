@@ -68,7 +68,7 @@ function simplify(mesh: { positions: Float32Array; index: Uint32Array }, triangl
 }
 
 /**
- * Near round 6 (Nalati's crags read spiky against the sky from the road): a prototype simplified to a world-space
+ * Near round 6 (one shard's crags read spiky against the sky from the road): a prototype simplified to a world-space
  * geometric error instead of a share of its own triangles. One error for the whole cell is one screen error at one
  * distance, so a 100 m ridge of rock fins keeps the vertices its skyline needs while a 1 m chest, sub-pixel from a
  * neighbour's road, gives its triangles up; a common ratio cut both by the same 90 % and collapsed every fin to a sliver.
@@ -96,7 +96,7 @@ export interface NearGroundWeights { readonly colour: number; readonly normal: n
 export const NEAR_GROUND_WEIGHTS: NearGroundWeights = { colour: 1, normal: 0.5 };
 
 /**
- * G342 round 3 (Jake: "the whole terrain and mountains of Nalati looks super low poly"): the near ground is sampled at
+ * G342 round 3 (Jake: "the whole terrain and mountains of [that shard] looks super low poly"): the near ground is sampled at
  * the shard's own height-field density and reduced per region by geometric error, so a mountain keeps its ridges and a
  * flat meadow or sea floor spends almost nothing. The region's border stays whole (its skirts hang from it). Pass the
  * result to `buildFarProxy` as its `reduce`.

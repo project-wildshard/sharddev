@@ -29,19 +29,15 @@ const jointName = v.pipe(
 const vector = v.tuple([finite, finite, finite])
 const ClipPackSchema = v.strictObject({
   version: v.literal(1),
-  source: v.union([
+  // Where a pack was cut from; a hand-authored pose pack (biped) carries none.
+  source: v.optional(
     v.strictObject({
       repo: v.string(),
       revision: v.string(),
       glb: v.string(),
       skin: v.string(),
     }),
-    v.strictObject({
-      repo: v.string(),
-      revision: v.string(),
-      pose: v.string(),
-    }),
-  ]),
+  ),
   bones: v.pipe(
     v.array(
       v.strictObject({

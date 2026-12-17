@@ -266,7 +266,7 @@ export function setShag(amp: number): void {
 /**
  * An optional surface-shape function for the lofts that follow: (x, y, z, part) → metres to push the vertex out along
  * its normal (the sheep's wool lumps, a wolf's fur clumps). The Paint callback sees the displaced position, so it can
- * shade the troughs. Set per species in build(), reset to null after (Pine Hollow / Driftwood never set it).
+ * shade the troughs. Set per species in build(), reset to null after (the forest and island shards never set it).
  */
 let shapeFn:
   | ((x: number, y: number, z: number, part: string) => number)
@@ -278,7 +278,7 @@ export function setShapeFn(
 }
 
 /**
- * Low-poly mode (Driftwood Isle, `ShardManifest.style === 'toon'`; set by AnimalFactory around `build()`):
+ * Low-poly mode (a toon shard, `ShardManifest.style === 'toon'`; set by AnimalFactory around `build()`):
  * every loft gets `lowPolySides()` sides instead of what it asks for and no shag noise; the factory then
  * de-indexes the merged model for flat facets (see `src/client/engine/entities/lowpoly.ts`). Species files may branch on
  * `isLowPoly()` for a different palette or part (the boar's crest becomes a row of spikes).

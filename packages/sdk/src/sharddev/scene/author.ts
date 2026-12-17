@@ -21,13 +21,13 @@ import type { AuthorCamp, AuthorHeldClass, AuthorLimbPose, AuthorLookStyle, Auth
 /** The world a `defineShard` build function receives. `scene` is a plain three.js `Scene`: add to it as in a cleanroom. */
 /** AP16: what a part is besides its content. */
 export interface PartOptions {
-  /** a panel id (`brasscap.gate`): the part's meshes are one hideable GLB and its solids one collider, both of this id */
+  /** a panel id (`yard.gate`): the part's meshes are one hideable GLB and its solids one collider, both of this id */
   readonly panel?: string;
   /** SHARD-SOURCE SS9d: a panel players push (a crate, a barrel): one dynamic body the server keeps, drawn where it is */
   readonly touchable?: TouchableOptions;
   /** SHARD-SOURCE SS-GF2a: a panel that rides a track (a raft, a ferry): the server moves its solids, every page its GLB */
   readonly mover?: MoverOptions;
-  /** MIRROR-SALT-ZONE MSZ3: gone. A vehicle is `world.vehicle(kind, build, options)`, placed by `world.dock`; a part with
+  /** vehicle-zone plan MSZ3: gone. A vehicle is `world.vehicle(kind, build, options)`, placed by `world.dock`; a part with
    *  `vehicle` is refused with that hint. */
   readonly vehicle?: never;
   /**
@@ -133,7 +133,7 @@ export interface ShardWorld {
    * `options.panel` makes the part a panel (SHARD-SOURCE AP16): its meshes ship as one GLB the shard's `targets.panels`
    * rows show and hide by state (a gate that opens, a rifle taken off a rack), and its solids as one collider of that id.
    * `options.mover` (with a panel) makes it ride a track: a raft a player stands on and rides (SHARD-SOURCE SS-GF2a).
-   * A vehicle is no part: see `vehicle` and `dock` (MIRROR-SALT-ZONE MSZ3).
+   * A vehicle is no part: see `vehicle` and `dock` (vehicle-zone plan MSZ3).
    */
   part: (name: string, build: (part: Group) => void, options?: PartOptions) => Group;
   /**
@@ -204,7 +204,7 @@ export interface ShardWorld {
    */
   detail: (id: string, mesh: InstancedMesh, options: { cell: number; radius: number; sway?: { amount: number; rate: number }; shadow?: boolean }) => void;
   /**
-   * MIRROR-SALT-ZONE MSZ3: a vehicle kind (format `world/vehicles`): players get in, sit, drive and get out. Build it about
+   * vehicle-zone plan MSZ3: a vehicle kind (format `world/vehicles`): players get in, sit, drive and get out. Build it about
    * the part's origin, its base at y 0, facing -z: empties named `seat.driver` (one) and `seat.passenger` (or
    * `seat.passenger.2`, up to four seats) say where riders sit, `leave.driver` and `leave.passenger` where getting out sets
    * them down (default a step past the side they sit on), and its `solid()` meshes are its hull (at most 16 boxes, each at
@@ -213,7 +213,7 @@ export interface ShardWorld {
    */
   vehicle: (kind: string, build: (part: Group) => void, options: VehicleKindOptions) => Group;
   /**
-   * MIRROR-SALT-ZONE MSZ3: where a `world.vehicle` kind stands, at `at`'s world position and heading (its +z is the
+   * vehicle-zone plan MSZ3: where a `world.vehicle` kind stands, at `at`'s world position and heading (its +z is the
    * vehicle's back: it faces the node's -z), read once the build has run. `per: 'player'` (the default) hands each
    * player their own; `shared` parks one for everyone. It comes back `respawn` seconds (default 60) after it goes.
    */
@@ -221,9 +221,9 @@ export interface ShardWorld {
   /** Multiply vehicle tyre grip at the cell's x/z. Later patches cover earlier ones. */
   vehicleSurface: (surface: VehicleSurfaceGrip) => void;
   /**
-   * MOSSGATE-ZONE MZ23: the shard's music, from the engine's own piano (J304: no recordings of the shard's, no audio bytes):
+   * template-zone plan MZ23: the shard's music, from the engine's own piano (J304: no recordings of the shard's, no audio bytes):
    * `day` while it is light, `night` once it is dark, `boss` while one of the shard's bosses fights, each a slot of the
-   * engine's style (`title`, `island` or `pine`). Once. Needs an engine whose grid cells play a score (engine `30c22f00`).
+   * engine's style (`MusicOptions`' slot type). Once. Needs an engine whose grid cells play a score (engine `30c22f00`).
    */
   music: (options: MusicOptions) => void;
   /**
@@ -232,7 +232,7 @@ export interface ShardWorld {
    */
   ambience: (options: AmbienceOptions) => void;
   /**
-   * MOSSGATE-ZONE MZ31: where quest `quest`'s step `step` lands, at `at`'s world position: the moment the step is done the
+   * template-zone plan MZ31: where quest `quest`'s step `step` lands, at `at`'s world position: the moment the step is done the
    * engine flares the spot, spreads its light over the ground (`radius` m, default 6) in `colour`, pops a small reward and
    * sounds one of its synth voices (`sound`, default `chime`). Written into the step `extend` declares (format `feedback`).
    */

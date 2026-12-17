@@ -49,7 +49,7 @@ function overridden(key: string): string {
 
 /** The format under either name: the `@wildshard/format` alias a repo pins, or `@wildshard/shard-format`, the name
  * kit depends on it by. An override of either at another version links a second format beside the SDK's
- * (shard-nalati on 0.4.33: named-JSON provenance refused the build). */
+ * (one of our shards on 0.4.33: named-JSON provenance refused the build). */
 const FORMAT_NAMES: ReadonlySet<string> = new Set(['@wildshard/format', '@wildshard/shard-format']);
 
 /** The SDK's own pins: format from its dependencies, engine from its devDependencies (the engine its dev runs). */

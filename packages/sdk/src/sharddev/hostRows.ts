@@ -171,7 +171,7 @@ export function withHostRows<Output extends Pick<ProjectOutput, 'platform' | 'na
 /**
  * HOST-AUDIT HA15 (G8), the port writer: an old zone's spawn groups moved onto `actors/creatures` camps, one camp per
  * group with a point per body (its place, yaw, variant, scale, seed and id), so no body moves or is renamed and a save
- * keyed on a body's id still finds it. Engine's camp-port tests (`camp-port-pine`, `camp-port-driftwood`) prove this
+ * keyed on a body's id still finds it. Engine's camp-port tests (the `camp-port-*` tests) prove this
  * exact move plays as the rows played.
  *
  * A group moves only when every row in it agrees on species, brain, strike, returns, rank, leash and tags, and none

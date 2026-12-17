@@ -78,7 +78,7 @@ function temperamentOf(row: BrainedSpecies, brains: BrainRow[], decisions: Progr
   const brain = row.brain;
   if (brain === undefined) {
     if (row.tuning === undefined) return { ...base, brain: 'none' };
-    // OF23a: the numbers the species authors, any subset (Pine's deer and elk give walk and trample only); an absent one
+    // OF23a: the numbers the species authors, any subset (a forest's deer and elk give walk and trample only); an absent one
     // keeps the hunt's own default, which is not one number (a grazer walks 1.3, a provoked charger 1.1)
     const motion = Object.fromEntries(HUNT_MOTION.flatMap(key => row[key] === undefined ? [] : [[key, row[key]]]));
     return { ...base, brain: 'hunt', tuning: { ...row.tuning, ...(Object.keys(motion).length === 0 ? {} : { motion }) } as

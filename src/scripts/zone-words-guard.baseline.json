@@ -1,0 +1,8 @@
+{
+ "packages/sdk/docs/api/FORMAT.md": {"count": 16, "why": "generated from shard-format 0.121.0's JSDoc; 0.121.1 is clean, and the sdk moves to it once the API does (CP3 format-api gate)"},
+ "packages/sdk/seed/handwritten/blobs/json/": {"count": 6, "why": "two frozen skin blobs (Blender output, J88), content-addressed: an edit changes the hash, and format's pack will not re-settle a blob"},
+ "packages/sdk/src/sharddev/performancePolicy.ts": {"count": 6, "why": "the six legacy zones grandfathered to warn on offline performance (P4, Jake's policy); moving it into each repo waits on Nalati's open lane"},
+ "packages/sdk/src/sharddev/scene/sound.ts": {"count": 2, "why": "'pine' is a music slot id inside published score sets (the starter's and a shard's music.json); renaming it changes production data"},
+ "packages/sdk/src/sharddev/starter-proof.json": {"count": 2, "why": "the starter's proof tape files the starter's own quest ids"},
+ "packages/sdk/src/shards/starter/": {"count": 351, "why": "the starter template is the live Mossgate Hollow zone (its slot follows it, MZ3); a byte change forces a republish"}
+}

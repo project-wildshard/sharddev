@@ -1,0 +1,5 @@
+{
+  "about": "The hand-written seed `wildshard new` copies (meta FORMAT-PRUNE FP61): an export of one of our shards at format 0.1, carried to the current format by shard-format's migrateShardfile (its build receipt validation.json copied as it was). Do not edit it by hand: migrate it again when the format moves. WASM-HOST H13 (2026-12-06): its three script modules were rebuilt on ABI v2 by this sdk's own compilers, so no ABI 0 or ABI 1 module or witness ships (test/seed-abi.test.ts keeps it so). HOST-AUDIT HA29 D (2026-12-13): shard-format 0.113.0's `ha29-spawn-posts` repair moved its boss's respawn to a world/waypoints post. Its provenance (the shard repo and commit) is in git history.",
+  "migratedBy": "@wildshard/shard-format@0.113.0",
+  "files": 202
+}

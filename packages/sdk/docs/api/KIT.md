@@ -52,7 +52,7 @@
 | `KIT_ART_ROOT` | const | @wildshard/kit/art | The folder the kit's shared art lives in. |
 | `kitArtFile` | function | @wildshard/kit/art | The kit's file for a shard's mount URL (`/assets/<slug>/<path>`), or undefined when the kit holds none. |
 | `kitArtIndex` | function | @wildshard/kit/art | The kit's art index, checked. |
-| `KitArtIndex` | type | @wildshard/kit/art | `content/art/art.json`: each shared set and the zones that place it. |
+| `KitArtIndex` | type | @wildshard/kit/art | `content/art/art.json`: each shared set and how many zones place it. |
 | `kitArtSet` | function | @wildshard/kit/art | The set a path under `content/art/` belongs to: its folder for a texture set, its stem for a sky. |
 | `puzzleBarrelBody` | function | @wildshard/kit/bake/nativeInteractionFacts | The defining native puzzle barrel's complete physical declaration, without |
 | `bakeArmColour` | function | @wildshard/kit/bake/riderArms | Own a linear author colour: numeric hex retains the native sRGB conversion; triples are already linear. |

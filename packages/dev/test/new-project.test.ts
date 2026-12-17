@@ -51,7 +51,7 @@ test('wildshard new starts from Mossgate\'s sky dome, never the legacy Template'
   try {
     const repo = resolve(scratch, 'sky-world');
     await runCli(['new', repo, 'sky-world']);
-    const template = resolve(import.meta.dirname, '../../sdk/src/shards/mossgate/generators');
+    const template = resolve(import.meta.dirname, '../../sdk/src/shards/starter/generators');
     expect(readFileSync(resolve(repo, 'src/generators/sky.ts'), 'utf8')).toBe(readFileSync(resolve(template, 'sky.ts'), 'utf8'));
     expect(readFileSync(resolve(repo, 'src/generators/world.ts'), 'utf8')).toContain('world.sky(sunsetSky()');
     await expect(runCli(['new', resolve(scratch, 'legacy'), 'legacy', '--template', 'sdk'])).rejects.toThrow(/retired/u);

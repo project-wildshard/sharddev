@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import rows from './fixtures/nalati-weather-original.json' with { type: 'json' };
+import rows from './fixtures/weather-original.json' with { type: 'json' };
 import { originalScriptOrder } from './fixtures/original-script-order';
 import { parseDecisionScripts } from '../src/sharddev/decisionScripts';
 

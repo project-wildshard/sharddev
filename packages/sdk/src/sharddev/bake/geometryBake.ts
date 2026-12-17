@@ -5,7 +5,7 @@ import type { RngPort, RngState } from '@wildshard/format/seededRng';
  * Baked builder geometry (SF67 fix 3 part 4, E461): a code-built model's geometry, built once at `wildshard build` time and
  * read back at load instead of being built again on the main thread.
  *
- *   geometry: bakedGeometry('driftwood-isle/rock', [r, squash, moss], rng, () => rockGeometry(r, rng, { … })),
+ *   geometry: bakedGeometry('my-shard/rock', [r, squash, moss], rng, () => rockGeometry(r, rng, { … })),
  *
  * A builder whose output is a pure function of a few numbers and an rng stream wraps that work in `bakedGeometry`. The call
  * is keyed by a 64-bit hash of its id, its inputs (quantised to 2^-30, so a last-bit difference between Node's and a

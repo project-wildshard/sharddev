@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { meshoptNoLarger } from '../blobs';
 
 const sha = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-// CI6: the two level-9 gzips that choose a meshopt GLB (nameMeshoptBlob) are most of its cost (Driftwood's foliage batches:
+// CI6: the two level-9 gzips that choose a meshopt GLB (nameMeshoptBlob) are most of its cost (one shard's foliage batches:
 // ~0.5 s of its product worker) and their inputs rarely change. The answer depends only on the two byte arrays and the
 // gzip, so the key is both arrays' hashes, Node, zlib, platform and the comparison's own source; a damaged entry recomputes.
 const codec = sha(JSON.stringify({ schema: 'meshopt-choice/1', node: process.version, zlib: process.versions.zlib, platform: process.platform,

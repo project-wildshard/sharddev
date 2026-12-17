@@ -23,6 +23,6 @@
     "items": 24,
     "content": 12,
     "generic": 12,
-    "result": "threshold 0.5: 7/12 content caught, 0/12 false alarms; threshold 0.3: 9/12, 0/12; AUC ~0.93. Caught all three the word-list lint missed (Pine's NightBrain 0.59, Pine's tree set 0.82, the theme 0.72). Missed gen.ts, HurtArc and the pickup models (content past the 13k-character cut or explicit words the hard rule catches). ~1.6 s a file, lock free."
+    "result": "threshold 0.5: 7/12 content caught, 0/12 false alarms; threshold 0.3: 9/12, 0/12; AUC ~0.93. Caught all three the word-list lint missed (a NightBrain 0.59, a tree set 0.82, the theme 0.72). Missed gen.ts, HurtArc and the pickup models (content past the 13k-character cut or explicit words the hard rule catches). ~1.6 s a file, lock free."
   }
 }

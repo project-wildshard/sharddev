@@ -237,8 +237,8 @@ function lowerPart(root: Object3D, tables: Tables, panel?: string, touchable?: T
       const level = new Vector3().setFromMatrixPosition(object.matrixWorld).y;
       water.push({ path, outline: outline.map((p) => [p.x, p.z] as const), level, tint: rgb(object.material.color), reflect: object.reflect, triangles,
         ...(object.bodyId === undefined ? {} : { id: object.bodyId }), ...(object.swell === undefined ? {} : { swell: object.swell }), ...(object.driver === undefined ? {} : { driver: object.driver }) });
-      // MOSSGATE-ZONE MZ6 (QA 11-19 row 27, "the water is clear"): the water row is the swim body and, where the page draws
-      // it, the mirror; staging's phone and desktop pages drew no pool surface over Mossgate's pond (lily pads over a bare
+      // template-zone plan MZ6 (QA 11-19 row 27, "the water is clear"): the water row is the swim body and, where the page draws
+      // it, the mirror; staging's phone and desktop pages drew no pool surface over the starter's pond (lily pads over a bare
       // pit). The surface is also an ordinary draw in its tint, a little under the row's level, so every tier shows water
       // and a drawn mirror covers it.
       const sunk = new Matrix4().makeTranslation(0, -WATER_SURFACE_SINK, 0).multiply(object.matrixWorld);
@@ -490,7 +490,7 @@ export function lowerShard(identity: ShardIdentityInput, build: (world: ShardWor
       const { panel } = options;
       // AP16: the format's panel id (props `id`), one part each, at most 64 (props.panels)
       // a panel's collider takes its id, so it may not look like a part's collider (`scene.<part>`)
-      if (panel !== undefined && (!/^[a-z][a-z0-9.-]{0,127}$/u.test(panel) || panel.startsWith('scene.'))) throw new SceneRefusalError(name, `panel id ${panel} is not a shardfile id`, 'Name it like `brasscap.gate`: lower case, digits, dots and dashes');
+      if (panel !== undefined && (!/^[a-z][a-z0-9.-]{0,127}$/u.test(panel) || panel.startsWith('scene.'))) throw new SceneRefusalError(name, `panel id ${panel} is not a shardfile id`, 'Name it like `yard.gate`: lower case, digits, dots and dashes');
       if (panel !== undefined && [...panels.values()].includes(panel)) throw new SceneRefusalError(name, `two parts are panel ${panel}`, 'Give every panel part its own id');
       if (panel !== undefined && panels.size >= 64) throw new SceneRefusalError(name, 'a shard has at most 64 panels', 'Merge panels that hide together');
       const group = new Group(); group.name = name; parts.push(group); scene.add(group);
@@ -822,7 +822,7 @@ const whole = (n: unknown, low: number): n is number => typeof n === 'number' &&
 /** SS-GF0: one `sets` as the write it lowers to; a field keeps one scope and one kind (a flag or a count) across its uses. */
 function stateWrite(use: string, sets: SetsOptions, before: readonly SceneStateWrite[]): SceneStateWrite {
   const { field, scope } = sets;
-  if (typeof field !== 'string' || !FIELD_NAME.test(field)) throw new SceneRefusalError(use, `${String(field)} is not a state field name`, 'Name it like `glowfen.shrine.lit`: a lower-case letter, then lower case, digits, dots and dashes');
+  if (typeof field !== 'string' || !FIELD_NAME.test(field)) throw new SceneRefusalError(use, `${String(field)} is not a state field name`, 'Name it like `grove.shrine.lit`: a lower-case letter, then lower case, digits, dots and dashes');
   if (scope !== 'player' && scope !== 'shared') throw new SceneRefusalError(use, `a field's scope ${String(scope)} is not player or shared`, 'Give sets a scope: \'player\' (the user\'s own) or \'shared\' (every player\'s)');
   let write: SceneStateWrite;
   if ('add' in sets) {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { solid, type ShardWorld } from '@wildshard/sdk/scene/author';
 
-// MIRROR-SALT-ZONE MSZ5: the GUIDE's vehicles, built. A kind is built about its own origin, its base at y 0, facing -z;
+// Vehicle-zone plan MSZ5: the GUIDE's vehicles, built. A kind is built about its own origin, its base at y 0, facing -z;
 // `seat.*` empties are where riders sit, `leave.*` where they step off, and its `solid()` meshes are its hull.
 const salt = new THREE.MeshStandardMaterial({ color: '#e8e2d4', roughness: 0.95 });
 const red = new THREE.MeshStandardMaterial({ color: '#b5402a', roughness: 0.6 });

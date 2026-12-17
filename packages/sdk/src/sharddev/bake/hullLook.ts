@@ -7,10 +7,9 @@
  * OF27b, `look`: the look the hull book drew, as data. The hull's base and normal KTX2 maps become its skin material's
  * maps; each species variant gets its own skin file (its own hull where it has one, its baked coat as its colour map, its
  * fur's sheen, rim and glow) in the look's variant table; a generator flap is pressed into the hull at build. `pbr` is the
- * hull book's fur material (Pine: sheen, backlit rim, normal map), `painterly` the shard's painterly surface over the coat
- * (Nalati). The embedded images leave the rig: the maps are separate files the skin depends on.
+ * hull book's fur material (sheen, backlit rim, normal map), `painterly` the shard's painterly surface over the coat. The embedded images leave the rig: the maps are separate files the skin depends on.
  *
- * OF27c, `parts`: a variant's rigid parts (Pine's thrall extras, the hull book's `RiggedHullUrls.parts`) join its rig as
+ * OF27c, `parts`: a variant's rigid parts (a thrall's extras, the hull book's `RiggedHullUrls.parts`) join its rig as
  * two more primitives on the hull's bones, drawn in their own colour by the look materials `<id>.parts` and (glowing, as
  * the hull book's `aOvergrown` glow) `<id>.parts.glow` through the skin binding's `materials`. A variant table shares one
  * material contract, so every variant of a look with parts has its own.

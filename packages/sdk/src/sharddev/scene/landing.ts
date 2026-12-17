@@ -1,4 +1,4 @@
-// Meta MOSSGATE-ZONE MZ31 (QA 11-19 row 35, Jake in Glowfen: "I'm setting these lanterns and nothing happens. It's just so
+// Meta template-zone plan MZ31 (QA 11-19 row 35, Jake in one zone: "I'm setting these lanterns and nothing happens. It's just so
 // anticlimactic."): a quest beat lands where it happened. `world.questStep` places a step's landing at a scene node (format
 // 0.56 `quests[].steps[].feedback`): the engine flares the spot, spreads its light over the ground, pops a reward and sounds
 // one of its own synth voices. `world.questPayoff` places a quest's (`onComplete.payoff`): a bigger landing, the score's
@@ -48,7 +48,7 @@ function checked(id: string, options: PayoffOptions, payoff: boolean): PayoffOpt
   if (!payoff && (music !== undefined || next !== undefined || reveal !== undefined)) throw new SceneRefusalError(id, 'a step lands; only a quest\'s payoff has music, a next goal or a reveal', 'Move them to world.questPayoff');
   if (music !== undefined && music !== 'dawn' && music !== 'none') throw new SceneRefusalError(id, `a payoff's music ${String(music)} is not dawn or none`, 'Use dawn (the score\'s reward take) or none');
   if (next !== undefined && (next.length === 0 || next.length > 512)) throw new SceneRefusalError(id, 'a next goal is 1 to 512 characters', 'Shorten it');
-  if (reveal !== undefined && !/^[a-z][a-z0-9.-]{0,127}$/u.test(reveal)) throw new SceneRefusalError(id, `${reveal} is not a state field name`, 'Name it like `mossgate.hollow.lit`');
+  if (reveal !== undefined && !/^[a-z][a-z0-9.-]{0,127}$/u.test(reveal)) throw new SceneRefusalError(id, `${reveal} is not a state field name`, 'Name it like `yard.hollow.lit`');
   return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)) as PayoffOptions;
 }
 

@@ -97,7 +97,7 @@ async function record(browser,slug){
     }
     // FR-A13: the same 240 s at most, but an engine error card or a crash stops it at once, and a refusal names the wait.
     const entry=await waitForEntry(page,seen);
-    // FR-A18: where the entry's time went, in every prepare log (Nalati took 210 to 260 s on Linux runners, 40 on macOS).
+    // FR-A18: where the entry's time went, in every prepare log (one shard took 210 to 260 s on Linux runners, 40 on macOS).
     if(entry.steps.length>0)console.log(`${slug}: entered in ${entry.seconds} s at pixel density ${density}; slowest steps: ${slowestSteps(entry.steps)}`);
     if(entry.spans.length>0)console.log(`${slug}: longest boot operations: ${slowestSpans(entry.spans)}`);
     const version=await(await page.request.get(new URL('/version.json',base).href)).json();

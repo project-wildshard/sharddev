@@ -1,7 +1,7 @@
 /**
  * HOST-AUDIT prepare-checks: what the client's prepare step refuses, caught by `wildshard check` before an upload.
- * Two Wave 1 uploads passed every sim proof and then failed prepare on engine v0.1.137 (Pine "Missing quadruped pose
- * joint: neck1", Driftwood "Undeclared fixed draw: reef-fish"). Both are pure data checks over the built product, so
+ * Two Wave 1 uploads passed every sim proof and then failed prepare on engine v0.1.137 (one "Missing quadruped pose
+ * joint: neck1", another "Undeclared fixed draw: reef-fish"). Both are pure data checks over the built product, so
  * they run in the validate step with the engine's own rules written once here:
  *
  * - a creature whose body names a fixed skeleton the engine poses (`quadruped`) must have every joint that pose reads in

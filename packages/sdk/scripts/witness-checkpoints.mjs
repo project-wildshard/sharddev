@@ -49,9 +49,9 @@ export function cachedWitnessManifest(directory) {
   return `${JSON.stringify({ ...outcome, cache }, null, 2)}\n`;
 }
 
-/** Fields Linux records exactly as Darwin does, measured on CI run 42367941424: Pine's ticks and canonical hashes, and
- * Driftwood's ticks, effects and each checkpoint's name, tick and profile. Gzip payload hashes differ by host, and
- * Driftwood's `sha`, `digest`, `endDigest` and `tape` carry float state that differs on Linux.
+/** Fields Linux records exactly as Darwin does, measured on CI run 42367941424: one shard's ticks and canonical hashes, and
+ * another's ticks, effects and each checkpoint's name, tick and profile. Gzip payload hashes differ by host, and
+ * that second shard's `sha`, `digest`, `endDigest` and `tape` carry float state that differs on Linux.
  * @param {Record<string, unknown>} outcome */
 function portableOutcome({ ticks, hashes, effects, checkpoints }) {
   const rows = v.parse(v.optional(v.array(v.looseObject({ name: v.string(), tick: v.number(), profile: v.unknown() }))), checkpoints);

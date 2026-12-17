@@ -100,7 +100,7 @@
 | `FacetedAOOptions` | interface | @wildshard/sdk/bake/facetedGeometry | — |
 | `FacetedGeometryBuilder` | class | @wildshard/sdk/bake/facetedGeometry | — |
 | `FacetedGeometrySink` | type | @wildshard/sdk/bake/facetedGeometry | Structural paint sink accepted by higher-level author recipes; no private builder state is borrowed. |
-| `FacetedHiddenOptions` | interface | @wildshard/sdk/bake/facetedGeometry | Faces nobody can see, found at bake time (T8: Driftwood's over-cap tiles). A merged low-poly model is a heap of closed |
+| `FacetedHiddenOptions` | interface | @wildshard/sdk/bake/facetedGeometry | Faces nobody can see, found at bake time (T8: one shard's over-cap tiles). A merged low-poly model is a heap of closed |
 | `FacetedPartOptions` | interface | @wildshard/sdk/bake/facetedGeometry | — |
 | `withFacetedAO` | function | @wildshard/sdk/bake/facetedGeometry | Compile synchronously with a private copy of a committed native AO table. |
 | `bakeFarImpostor` | function | @wildshard/sdk/bake/farImpostor | Bake the impostor of a far proxy geometry (position, normal, color; indexed or not), in the cell's frame. |
@@ -163,7 +163,7 @@
 | `encodeGainKey` | function | @wildshard/sdk/bake/keyedSky | Keep the shipped gzip OS marker stable across Darwin and Linux producers: the level-9 gzip of a sky's planes, the same |
 | `packGainKey` | function | @wildshard/sdk/bake/keyedSky | Pack display colour/gain planes into owned RGB half texels with the original unrounded horizon means. |
 | `BakedKind` | interface | @wildshard/sdk/bake/kinds | One baked instanced kind: the GLB node's name, its instance count and the material the client draws it in. |
-| `bakeKinds` | function | @wildshard/sdk/bake/kinds | Bake named ordinary or instanced meshes into one GLB (`name` is its scene name, e.g. `sunscar.rocks`) and their kind rows. |
+| `bakeKinds` | function | @wildshard/sdk/bake/kinds | Bake named ordinary or instanced meshes into one GLB (`name` is its scene name, e.g. `dunes.rocks`) and their kind rows. |
 | `colliderRows` | const | @wildshard/sdk/bake/kinds | Colliders as the JSON rows keep them (a `-0` yaw is `0`). |
 | `foldKinds` | function | @wildshard/sdk/bake/kinds | A built group's meshes folded into instanced kinds, in first-seen order: every box of one look becomes an instance of |
 | `KindBakeOptions` | interface | @wildshard/sdk/bake/kinds | Optional immutable row metadata and custom vertex channels retained by the kind baker. |
@@ -206,7 +206,7 @@
 | `declareNavigation` | function | @wildshard/sdk/bake/navigationAsset | Declare original navigation bytes as platform content; no navcat compilation or byte transform. |
 | `navigationSourceRows` | function | @wildshard/sdk/bake/navigationAsset | Original navigation discovery transport. The platform owns its conventional public URL, under the zone's own slug (SF4). |
 | `NEAR_GROUND_WEIGHTS` | const | @wildshard/sdk/bake/nearPlaceholder | Round 4's weights: a 0.5 colour step or a 1.0 normal turn costs as much as 0.5 m of height. |
-| `nearGroundReducer` | function | @wildshard/sdk/bake/nearPlaceholder | G342 round 3 (Jake: "the whole terrain and mountains of Nalati looks super low poly"): the near ground is sampled at |
+| `nearGroundReducer` | function | @wildshard/sdk/bake/nearPlaceholder | G342 round 3 (Jake: "the whole terrain and mountains of [that shard] looks super low poly"): the near ground is sampled at |
 | `NearGroundWeights` | interface | @wildshard/sdk/bake/nearPlaceholder | How much a vertex's colour (linear RGB, 0–1) and normal deviation count in the ground's error, in metres a unit. |
 | `NearPart` | interface | @wildshard/sdk/bake/nearPlaceholder | One region's merged copies: cell-local metres, linear RGB, indexed (the far proxy's part shape). |
 | `NearPlaceholderOptions` | interface | @wildshard/sdk/bake/nearPlaceholder | How `nearPlaceholderParts` reduces a shard's harvested world: the cell-wide content triangle budget the prototypes |
@@ -955,7 +955,7 @@
 | `CookInput` | interface | @wildshard/sdk/internal/cookInput | C0 (J137): what a product carries so it stands alone. The list is the shard's `mounts.json`, per output |
 | `readCookInput` | function | @wildshard/sdk/internal/cookInput | Read a project's cook input for one output, or nothing for a project with none. D5: the fence and packs lists are |
 | `CREATURE_BONE_CAP` | const | @wildshard/sdk/internal/creatureCaps | Bones in one creature rig; past this the phone's pose and skinning cost refuses (AP34). |
-| `CREATURE_CLASS_MARKS` | const | @wildshard/sdk/internal/creatureCaps | Medium is the deer: Pine's phone deer is 3,000 triangles and the kit's PBR bear 5,672 (CC53). |
+| `CREATURE_CLASS_MARKS` | const | @wildshard/sdk/internal/creatureCaps | Medium is the deer: a forest's phone deer is 3,000 triangles and the kit's PBR bear 5,672 (CC53). |
 | `CREATURE_VOLUME_CAP` | const | @wildshard/sdk/internal/creatureCaps | Resolved hit volumes on one creature (format's CC6a cap, named here so check refuses with these words). |
 | `creatureCapRefusals` | function | @wildshard/sdk/internal/creatureCaps | The hard caps: each creature over one refuses, by name. |
 | `creatureCapWarnings` | function | @wildshard/sdk/internal/creatureCaps | The size-class marks: each creature over its class's triangles or texture bytes warns; upload still takes it. |
@@ -2627,7 +2627,7 @@
 | `pruneGenerationCache` | function | @wildshard/sdk/internal/generationCache | G430: retain the three most recently used keys per job, expire older history |
 | `generationRecipes` | function | @wildshard/sdk/internal/generationRecipe | Bind each cached callback to its lexical source dependencies after bundling. |
 | `handwrittenIdentity` | function | @wildshard/sdk/internal/handwritten | The identity in a hand-written source's `shard.json`. |
-| `handwrittenTemplate` | function | @wildshard/sdk/internal/handwritten | The shard file folder a hand-written source starts from: the seed the SDK ships, `seed/brasscap-mesa`. It is Brasscap |
+| `handwrittenTemplate` | function | @wildshard/sdk/internal/handwritten | The shard file folder a hand-written source starts from: the seed the SDK ships, `seed/handwritten`. It is a mesa shard's |
 | `settleHandwritten` | function | @wildshard/sdk/internal/handwritten | Settle the hand-written folder `source` into `into` (the same folder, or a built folder it replaces): format's |
 | `writeHandwrittenSource` | function | @wildshard/sdk/internal/handwritten | Copy the installed hand-written template into `source` as shard `slug`: its slug and name become the new shard's in |
 | `settleHandwrittenCreatureLayers` | function | @wildshard/sdk/internal/handwrittenCreatureLayers | Hand-held JSON enters the same source expansion, then format settles the changed section's real hashes again. |
@@ -2670,10 +2670,10 @@
 | `SHARD_SOURCE_FOLDER` | const | @wildshard/sdk/internal/newProject | J317: a repo with one shard keeps its shard source at `src/`. |
 | `TemplateName` | type | @wildshard/sdk/internal/newProject | — |
 | `templateNamed` | function | @wildshard/sdk/internal/newProject | The template named by `--template`, or a refusal, thrown before anything is written. |
-| `TEMPLATES` | const | @wildshard/sdk/internal/newProject | SA16 (J314, J317): `new --template <name>`. `scene` (AP37a) is Mossgate Hollow's three.js scene module |
+| `TEMPLATES` | const | @wildshard/sdk/internal/newProject | SA16 (J314, J317): `new --template <name>`. `scene` (AP37a) is the starter template's three.js scene module |
 | `writeEmptyShardSource` | function | @wildshard/sdk/internal/newProject | The bare shard file source (`emptyShardfile`) alone at `source`, with no repo around it (sdk API; tests build it in |
 | `writeNewProject` | function | @wildshard/sdk/internal/newProject | `new <dir> --empty`: the bare scene as a whole repo. |
-| `writeReferenceProject` | function | @wildshard/sdk/internal/newProject | `new <dir>`: the reference world (Mossgate Hollow, J434) as a whole repo. |
+| `writeReferenceProject` | function | @wildshard/sdk/internal/newProject | `new <dir>`: the reference world (the starter template, J434) as a whole repo. |
 | `writeShardRepo` | function | @wildshard/sdk/internal/newProject | `wildshard new <dir> [slug] [--template scene] [--empty]` (and the retired `blender` shape, for tests): a whole single-shard repo, its shard source at `src/`. |
 | `zoneName` | const | @wildshard/sdk/internal/newProject | OU9: a new zone's readable name, `my-zone` → `My Zone`. The grid shows a zone named only by its slug as a test placement |
 | `projectPerformancePolicy` | function | @wildshard/sdk/internal/performancePolicy | Offline policy is selected by host-owned checkout provenance, never by author slug or a product flag. |
@@ -2710,7 +2710,7 @@
 | `sdkReleaseOf` | function | @wildshard/sdk/internal/updatePins | One `pnpm view |
 | `updatePins` | function | @wildshard/sdk/internal/updatePins | `wildshard upgrade [version] [dir]` and its alias `update --pins[=<version>] [dir]`: move the repo at `project` to the |
 | `CopiedChannel` | interface | @wildshard/sdk/internal/vertexLayout | One vertex channel layout Metal cannot read in place, summed over the shard's GLBs. |
-| `EXISTING_COPIED_LAYOUTS` | const | @wildshard/sdk/internal/vertexLayout | The copied layouts the pins held when STR17 landed (engine `out/` pins, 2026-11-18: Nine's slabs and Driftwood, from |
+| `EXISTING_COPIED_LAYOUTS` | const | @wildshard/sdk/internal/vertexLayout | The copied layouts the pins held when STR17 landed (engine `out/` pins, 2026-11-18: a city's slabs and an island's, from |
 | `glbGeometry` | function | @wildshard/sdk/internal/vertexLayout | One GLB's triangles, vertices and copied channels; null when the bytes are not a GLB. |
 | `GlbGeometry` | interface | @wildshard/sdk/internal/vertexLayout | One GLB's static numbers: triangles and vertices, each geometry counted once, and its copied channels. |
 | `LayoutFinding` | interface | @wildshard/sdk/internal/vertexLayout | A finding in check's shape: a stable code (refusals.ts names its rule) and the words. |
@@ -3018,7 +3018,7 @@
 | `assertNoRenamedBlobNames` | function | @wildshard/sdk/sameBytes | TP13: the written product names no retired blob name, in any file (its sections, JSON, mounts, runtime code), so |
 | `SAME_BYTES_REVISION` | const | @wildshard/sdk/sameBytes | Bump when an encoder's output for the same input changes: the gen-cache memo keys on it. |
 | `sameBytesEncode` | function | @wildshard/sdk/sameBytes | The same content in fewer bytes, or undefined (not a PNG, JPEG or plain GLB, or nothing smaller). |
-| `sameBytesEncodeMemo` | function | @wildshard/sdk/sameBytes | `sameBytesEncode` with an exact memo in the gen cache (Pine's 167 images take ~40 s): an entry names its output's sha256, |
+| `sameBytesEncodeMemo` | function | @wildshard/sdk/sameBytes | `sameBytesEncode` with an exact memo in the gen cache (one shard's 167 images take ~40 s): an entry names its output's sha256, |
 | `sameBytesLine` | function | @wildshard/sdk/sameBytes | One plain line for the build log: how many files and bytes the pass took. |
 | `SameBytesOptions` | interface | @wildshard/sdk/sameBytes | — |
 | `SameBytesOutput` | interface | @wildshard/sdk/sameBytes | The build's product inputs this pass rewrites (`buildProject` passes them on to `writeOutputProduct`). |
@@ -3071,7 +3071,7 @@
 | `withPaintMemo` | function | @wildshard/sdk/scene/author | Run `build` with `next` as the paint memo (null: none, every call paints). |
 | `paintCanvas` | function | @wildshard/sdk/scene/canvas | `paintCanvas(w, h, (ctx) => ...)`: a cleanroom canvas painter, run at compile time, as a sampled texture. |
 | `PaintContext` | class | @wildshard/sdk/scene/canvas | A canvas-like 2D context over an RGBA buffer (rows top first). |
-| `CreatureBinding` | interface | @wildshard/sdk/scene/creature | The `platform.skin` look's binding beside a rig row (shard-brasscap `src/sources/bandit.skin.json` has the shape). |
+| `CreatureBinding` | interface | @wildshard/sdk/scene/creature | The `platform.skin` look's binding beside a rig row (a mesa shard's `src/sources/bandit.skin.json` has the shape). |
 | `creatureGlb` | function | @wildshard/sdk/scene/creature | Compile `root` (a `Group` of bone nodes and meshes) to a skinned GLB rig. |
 | `CreatureLamp` | interface | @wildshard/sdk/scene/creature | AP24c: a `PointLight` under a bone, as an offset in that bone's frame (bones rest unrotated, so the creature's axes). |
 | `creatureLampRows` | function | @wildshard/sdk/scene/creature | AP24c: the rig's lights as look lamps that ride `actor` (a creature spawn or boss id): the eyes and core of a boss light |
@@ -3122,7 +3122,7 @@
 | `ShardScene` | interface | @wildshard/sdk/scene/description | Everything the walker read from one run of the author's scene. |
 | `Vec3` | type | @wildshard/sdk/scene/description | — |
 | `fire` | function | @wildshard/sdk/scene/fire | One fire (see the module comment): put its origin on the coals. |
-| `FireOptions` | interface | @wildshard/sdk/scene/fire | MOSSGATE-ZONE MZ7 (QA 11-19 row 29, Jake: "Flame effect here is dog shit"): one fire for every shard, drawn as plain |
+| `FireOptions` | interface | @wildshard/sdk/scene/fire | template-zone plan MZ7 (QA 11-19 row 29, Jake: "Flame effect here is dog shit"): one fire for every shard, drawn as plain |
 | `countMax` | function | @wildshard/sdk/scene/lower | SS-GF0: the most a count field holds: the largest of its uses' `max` and set values. |
 | `lowerShard` | function | @wildshard/sdk/scene/lower | Run the author's build on a fresh scene and read it. Parts come in authored order; `scene` holds anything outside one. |
 | `sceneSummary` | function | @wildshard/sdk/scene/lower | One line per part and kind: what the walker read, for logs and tests. |
@@ -3154,7 +3154,7 @@
 | `shareTileTextures` | function | @wildshard/sdk/scene/shardfile | meta ZONE-SIZE-LIMITS ZL27 (J551, Jake 2026-11-30): a texture two or more tiles draw loads once, with the library (the |
 | `SIM_CEILING` | const | @wildshard/sdk/scene/shardfile | AP26: the two server figures a scene shard declares rather than sums. `SIM_CEILING` is the bytes the server reserves for |
 | `STARTER_ITEMS` | const | @wildshard/sdk/scene/shardfile | NEW-SHARD-E2E F23: a scene shard's `items` before `extend`: the starter sword in hand. |
-| `STARTER_SWORD` | const | @wildshard/sdk/scene/shardfile | The weapon row (not the row union), so a shard can spread it into its own weapon (Mossgate's moss blade). |
+| `STARTER_SWORD` | const | @wildshard/sdk/scene/shardfile | The weapon row (not the row union), so a shard can spread it into its own weapon (the starter's moss blade). |
 | `tileGlb` | const | @wildshard/sdk/scene/shardfile | Meta ZONE-SIZE-LIMITS ZL9: a scene tile ships meshopt-encoded (lossless: the engine's tile loader decodes the exact |
 | `waterRows` | function | @wildshard/sdk/scene/shardfile | A part's `Water` surfaces as the shardfile's water rows (AP4): the outline is the Water's own geometry. |
 | `weld` | function | @wildshard/sdk/scene/shardfile | Meta ZONE-SIZE-LIMITS ZL9: one vertex for each exactly equal set of channels (lossless: the same triangles over the |
@@ -3703,7 +3703,7 @@ that exact pattern. Script bosses wrap an admitted elite-script module, slots,
 contacts and action order. A held boss keeps its actual body identity; a spawned
 boss explicitly owns creation/checkpoint shares. Unsupported one-shard laws
 remain legacy tails: Sky's phased-raptor is not silently a phased-flyer, and
-Pine's animated hit timing/weather gaps are not closed by a schema parse.
+One shard's animated hit timing/weather gaps are not closed by a schema parse.
 
 ### Shared content from kit
 

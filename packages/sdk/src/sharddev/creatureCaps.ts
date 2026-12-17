@@ -22,7 +22,7 @@ export const CREATURE_VOLUME_CAP = 16;
 /** One size class's marks: triangles drawn and decoded bytes (its textures, mostly) per rig. Over a mark warns. */
 export interface CreatureClassMarks { readonly triangles: number; readonly decodedBytes: number }
 const MIB = 1_048_576;
-/** Medium is the deer: Pine's phone deer is 3,000 triangles and the kit's PBR bear 5,672 (CC53). */
+/** Medium is the deer: a forest's phone deer is 3,000 triangles and the kit's PBR bear 5,672 (CC53). */
 export const CREATURE_CLASS_MARKS: Readonly<Record<CreatureSize, CreatureClassMarks>> = {
   tiny: { triangles: 1_500, decodedBytes: MIB },
   small: { triangles: 3_000, decodedBytes: 2 * MIB },

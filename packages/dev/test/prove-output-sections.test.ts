@@ -14,5 +14,5 @@ it('a stand-still tape on Mossgate plays to its fact check', async () => {
   const tape = join(scratch, 'still.json');
   // Checkpoint on the last tick: the tape plays all 20 ticks, saves and restores, then reads the ledger.
   writeFileSync(tape, JSON.stringify({ version: 1, tape: Array.from({ length: 20 }, () => []), checkpointTick: 20, requiredFacts: ['mossgate.warden'] }));
-  await expect(runCli(['prove', resolve(import.meta.dirname, '../../sdk/src/shards/mossgate'), tape])).rejects.toThrow(/native fact missing: mossgate\.warden/u);
+  await expect(runCli(['prove', resolve(import.meta.dirname, '../../sdk/src/shards/starter'), tape])).rejects.toThrow(/native fact missing: mossgate\.warden/u);
 }, 120_000);

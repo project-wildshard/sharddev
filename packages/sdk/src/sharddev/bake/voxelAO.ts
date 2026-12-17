@@ -68,9 +68,9 @@ const _N = new THREE.Vector3(), _T = new THREE.Vector3(), _B = new THREE.Vector3
 //
 // The key is built to be the same in Node and in every browser, and cheap (SF67 part 3): the hemisphere directions enter
 // quantised to 1e-9 and the normals to 2^-16 (both come from Math.cos / Math.sin, whose last bit differs between Node's V8,
-// Chromium's and Safari's: one direction's last bit made every Driftwood kit miss in the page), and the ground enters as a coarse probe (at most
+// Chromium's and Safari's: one direction's last bit made every kit of one shard miss in the page), and the ground enters as a coarse probe (at most
 // 33 × 33 of the grid's columns, the same values the march reads there) instead of every column. The full column cache
-// (1.07 M terrain lookups for Driftwood's ground cover) is computed only when the call marches. A hit returns the Node
+// (1.07 M terrain lookups for one shard's ground cover) is computed only when the call marches. A hit returns the Node
 // bake's values: bit-identical to what Chromium marches with the same directions; on an engine whose Math differs in the
 // last bit, the bake's (Node's) values, which is the one answer every platform now shows.
 //
@@ -104,7 +104,7 @@ function hashVec3(h: InputHash, a: THREE.BufferAttribute | THREE.InterleavedBuff
 }
 
 /** the normals into the hash quantised to 2^-16: a normal built through Math.cos / Math.sin can carry a different trig
- *  residual (≈ 1e-16 in place of 0) in Node and in a browser (3 of Nalati's 61 geometries did), which moves no ray */
+ *  residual (≈ 1e-16 in place of 0) in Node and in a browser (3 of one shard's 61 geometries did), which moves no ray */
 function hashNormals(h: InputHash, a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): void {
   h.word(0x4e513136);
   if (a instanceof THREE.BufferAttribute && a.array instanceof Float32Array && a.itemSize === 3 && !a.normalized) {

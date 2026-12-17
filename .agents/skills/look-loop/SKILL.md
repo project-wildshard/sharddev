@@ -157,7 +157,7 @@ of an empty scene only enhances the gaps.
 
 - Form before colour. Four loops tuned colour while forms stayed
   primitive; a fitted LUT put every colour number on target in a
-  Driftwood frame that still looked empty. Mossgate's 2026-11-12 LUT
+  frame that still looked empty. Another zone's 2026-11-12 LUT
   cut its sky's error 26 → 6 and Jake still called the shard
   *"mostly graphical trash"* that night (J312). The gaps were stone,
   lamp light, trees, water and the boss.
@@ -168,7 +168,7 @@ of an empty scene only enhances the gaps.
   Nine cameras around the player never reach a far focal area; that
   is the look dome.
 - Cameras seen but never walked were "cardboard cutouts … a scam"
-  (Nalati). The first TOP-10 batch moved Sky Reach more than any
+  (one zone). The first TOP-10 batch moved another more than any
   detail round.
 - One style reference, not three: 3–5 min a target, not 30–45. Both
   frames from clean builds; a mid-round HEAD change once darkened a

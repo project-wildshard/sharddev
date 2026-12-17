@@ -50,7 +50,7 @@ export async function meshoptNoLarger(packed: Uint8Array, input: Uint8Array): Pr
   const compression = await import('node:zlib');
   return compression.gzipSync(packed, { level: 9 }).length <= compression.gzipSync(input, { level: 9 }).length;
 }
-// CI6: one answer per packed / source pair and comparison a process (Pine names some GLBs more than once); identical bytes
+// CI6: one answer per packed / source pair and comparison a process (a shard may name a GLB more than once); identical bytes
 // need no gzip
 const choices = new WeakMap<typeof meshoptNoLarger, Map<string, boolean>>();
 

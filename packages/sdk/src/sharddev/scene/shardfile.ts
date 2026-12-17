@@ -75,7 +75,7 @@ export interface ShardfileOptions {
   readonly moves?: readonly ActorMoveInput[];
   /** ONE-FORMAT CC26: the named spots a move lands on (`world/targets`' spots), on the same path */
   readonly spots?: WorldTargets['spots'];
-  /** meta MOSSGATE-ZONE MZ35: the shard's completion card (`ui/completion`), admitted as every card is */
+  /** meta template-zone plan MZ35: the shard's completion card (`ui/completion`), admitted as every card is */
   readonly completion?: CompletionRows;
   /** HOST-AUDIT: any other platform section the pinned format names, by name, written through its defining parser (a
    *  section the scene writes itself is refused, not replaced) */
@@ -99,7 +99,7 @@ function declaredPlatform({ decisions = [], moves = [], spots = [], completion, 
   if (posts.length > 0) sections.set('world/waypoints', { posts: [...startPosts(shard)?.posts ?? [], ...posts] });
   // WASM-HOST H13: the generated state module is an ABI v2 numeric script; its contract rides in `sim/modules`
   if (stateModule !== undefined) sections.set('sim/modules', [sceneStateModuleRow(stateModule)]);
-  // MIRROR-SALT-ZONE MSZ3: the scene's vehicle kinds and docks
+  // vehicle-zone plan MSZ3: the scene's vehicle kinds and docks
   if (scene.anchored.vehicles !== undefined) sections.set('world/vehicles', scene.anchored.vehicles);
   if (decisions.length > 0) sections.set('sim/scripts', decisions);
   if (moves.length > 0) sections.set('actors/moves', moves);
@@ -125,7 +125,7 @@ function declaredPlatform({ decisions = [], moves = [], spots = [], completion, 
  * section replaces this one). The Template's iron sword: the engine's kit melee swing (`kit.sword`), no script.
  */
 type StarterItems = NonNullable<Shardfile['items']>;
-/** The weapon row (not the row union), so a shard can spread it into its own weapon (Mossgate's moss blade). */
+/** The weapon row (not the row union), so a shard can spread it into its own weapon (the starter's moss blade). */
 export const STARTER_SWORD: Extract<StarterItems['rows'][number], { kind: 'weapon' }> = {
   id: 'weapon.sword-iron', kind: 'weapon', family: 'kit.melee', slot: 'declared.weapon.sword-iron', context: 'weapon.melee',
   ui: { name: 'Iron sword', icon: 'sword', swapIcon: '\u2694', blurb: 'The shared iron sword.' },
@@ -217,7 +217,7 @@ function mergeDraws(key: string, draws: readonly SceneDraw[], scene: ShardScene,
 /**
  * Meta ZONE-SIZE-LIMITS ZL30 (D3: the engine draws a material once): a plain lit material's colour rides the vertex
  * colours (a pbr look already multiplies them in), so materials that differ only in colour share one merge entry and
- * one engine merge. Mossgate's 130 materials are 68 such looks. The look's key, or null for a material that keeps its
+ * one engine merge. The starter's 130 materials are 68 such looks. The look's key, or null for a material that keeps its
  * own entry (an authored entry, see-through or alpha-cut, or not lit).
  */
 export function foldedLook(material: SceneMaterial): string | null {
@@ -437,7 +437,7 @@ function primitivesOf(merge: Merge, entry: Entry, name: string, castShadow: bool
 }
 
 /** Meta ZONE-SIZE-LIMITS ZL9: a scene tile ships meshopt-encoded (lossless: the engine's tile loader decodes the exact
- *  channels), whichever of the two is smaller. Raw float tiles filled every Mossgate tile-bytes line. */
+ *  channels), whichever of the two is smaller. Raw float tiles filled every starter tile-bytes line. */
 export const tileGlb = (bytes: Uint8Array): Uint8Array => { const packed = compressGlb(bytes); return packed.length < bytes.length ? packed : bytes; };
 
 /** A primitive's GLB bytes, near enough to batch by: 44 a vertex (position, normal, uv, colour, one more channel), 4 an index, 76 an instance. */
@@ -477,7 +477,7 @@ function libraryCost(files: Shardfile['files'], roots: readonly string[]): { res
 
 /**
  * meta ZONE-SIZE-LIMITS ZL27 (J551, Jake 2026-11-30): a texture two or more tiles draw loads once, with the library (the
- * engine builds every material's texture at entry), so each tile's totals leave it out: Mossgate's 17 shared textures
+ * engine builds every material's texture at entry), so each tile's totals leave it out: the starter's 17 shared textures
  * were counted up to 29 times, 1.21 MB on the wire and 17.4 MB resident once. A fine tile keeps naming it (format asset
  * admission leaves the library out of a tile's cost); a coarse tile reaches it only through its GLB, as J551 lets a coarse
  * tile depend on a library image. Returns the shared textures, sorted, for the library.
@@ -956,7 +956,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     }
     if (primitives.length === 0) throw new SceneRefusalError(id, 'a panel part draws nothing', 'Give the panel part a visible mesh, or drop its panel option');
     // a panel loads with the shard (the library) and a far (L1) tile may not depend on the library (format asset admission's
-    // `coarse dependency on library`): say which panel, not the format's bare line (SS9e: Mossgate's crate borrowed the yard's wood)
+    // `coarse dependency on library`): say which panel, not the format's bare line (SS9e: the starter's crate borrowed the yard's wood)
     if ([...dependencies].some((hash) => coarseFiles.has(hash))) throw new SceneRefusalError(id, 'a panel part shares a texture with the far (L1) tiles', 'Give the panel part its own textured material, or an untextured one');
     // a panel is one library file (format props `panels[].file`), and a GLB holds at most 25 MB: the tiles' 18 MB batch is
     // not open to it, so a panel past that is refused here, by name, not at admission
@@ -1039,7 +1039,7 @@ export function sceneShardfile(scene: ShardScene, options: ShardfileOptions = {}
     ...(movers.length === 0 ? {} : { movers }),
     // NEW-SHARD-E2E F23: a player starts with a weapon, so a scene shard's creatures can be fought; `extend` may replace it
     items: STARTER_ITEMS,
-    // MOSSGATE-ZONE MZ23: world.music and world.ambience, as the format's audio rows (no recordings: no audio bytes)
+    // template-zone plan MZ23: world.music and world.ambience, as the format's audio rows (no recordings: no audio bytes)
     ...(scene.sound === undefined ? {} : { audio: sceneAudioRows(base.audio, scene.sound.music, scene.sound.ambience) }),
     ...(creatures.length === 0 && scene.days === undefined && weather.length === 0 ? {} : { rows: { ...base.rows,
       ...(creatures.length === 0 ? {} : { species: [...base.rows.species, ...creatures.map((c) => c.species)], looks: [...base.rows.looks, ...creatures.map((c) => c.look)],

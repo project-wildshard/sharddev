@@ -77,7 +77,7 @@ function mb(bytes: number): string {
 }
 
 // A cook pack repeats files that ship at their own paths: format rebuilds and
-// checks it from them, so a shard file leaves it out (C0). 109 MB of Pine Hollow.
+// checks it from them, so a shard file leaves it out (C0). 109 MB of the largest shard.
 const PACKS = 'blobs/pack/'
 
 function productPath(root: string, entry: ProductEntry): string {

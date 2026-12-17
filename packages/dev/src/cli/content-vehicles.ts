@@ -1,4 +1,4 @@
-// Meta MIRROR-SALT-ZONE MSZ4: `wildshard content`'s vehicle counts: the kinds (`world/vehicles`), their seats, the docks.
+// Meta vehicle-zone plan MSZ4: `wildshard content`'s vehicle counts: the kinds (`world/vehicles`), their seats, the docks.
 
 interface VehicleCounts {
   readonly vehicleKinds: number

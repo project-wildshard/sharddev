@@ -1,4 +1,4 @@
-// MIRROR-SALT-ZONE MSZ5: two vehicle kinds (`world.vehicle`) and their docks (`world.dock`) on a salt flat.
+// Vehicle-zone plan MSZ5: two vehicle kinds (`world.vehicle`) and their docks (`world.dock`) on a salt flat.
 import { defineShard } from '@wildshard/sdk/scene/shard';
 import { buildVehicles } from './world';
 

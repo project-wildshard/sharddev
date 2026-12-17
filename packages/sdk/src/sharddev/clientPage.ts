@@ -17,7 +17,7 @@ function oneCellWorld(html: string, slug: string): string {
 }
 
 /** Meta QA 12-01 row 2 (t24's zone reviews, at Jake's request): engine's built bank names the platform's cooked spawn rows for every
- * live zone, Driftwood's and Pine Hollow's among them. A draft of one of those zones read them, then the packs book its client
+ * live zone, two of our shards' among them. A draft of one of those zones read them, then the packs book its client
  * never carries ("Packs book unavailable (404)"), and never started. A draft has no cooked rows: its slug leaves the bank's
  * `spawnManifests` (`client` and each `grid` mode), so the page boots it from its own descriptor as it does a new zone. */
 function withoutSpawnRows(bank: object, slug: string): { spawnManifests?: unknown } {

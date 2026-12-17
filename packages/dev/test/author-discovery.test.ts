@@ -40,7 +40,7 @@ test('a scene shard\'s captured hero replaces its generated card, slot by slot',
   try {
     newProject(project, 'trail-side');
     mkdirSync(join(project, 'card'));
-    copyFileSync(resolve('../sdk/art/targets/mossgate/t1-01-spawn-yard-fp-front.jpg'), join(project, 'card/thumb.jpg'));
+    copyFileSync(resolve('../sdk/art/targets/starter/t1-01-spawn-yard-fp-front.jpg'), join(project, 'card/thumb.jpg'));
     expect(sceneCardUrls(project, 'trail-side')).toEqual({thumb: '/src/shards/trail-side/card/thumb.jpg'});
     await buildProject(project, out, {outputFormat: 2, client: null});
     const manifest = shardFromDiscovery(JSON.parse(readFileSync(join(out, 'mounts/shardfiles/trail-side/discovery.json'), 'utf8')));

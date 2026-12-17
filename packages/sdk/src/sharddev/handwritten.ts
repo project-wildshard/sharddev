@@ -1,5 +1,5 @@
 // SA16 (J314): `new --template blender` (retired, J341; tests keep the shape) starts from a shard file folder format
-// ships (`corpus/handwritten` until J434, now Brasscap Mesa's export): held by hand, its sections JSON edited in place
+// ships (`corpus/handwritten` until J434, now a mesa shard's export): held by hand, its sections JSON edited in place
 // and its blobs frozen Blender output (J88), with no `shard.config.ts`, no sdk at runtime and no three.js. Format's own `shard-format pack`
 // settles what the sections measure (hashes, sizes, packs, the source hash), so `new` and `check` run it, never a copy
 // of its rules.
@@ -22,13 +22,13 @@ const SDK_ROOT = resolve(import.meta.dirname, '../..');
 function formatRoot(): string {
   return resolve(dirname(createRequire(resolve(SDK_ROOT, 'package.json')).resolve('@wildshard/format/outputIndex')), '../..');
 }
-/** The shard file folder a hand-written source starts from: the seed the SDK ships, `seed/brasscap-mesa`. It is Brasscap
+/** The shard file folder a hand-written source starts from: the seed the SDK ships, `seed/handwritten`. It is a mesa shard's
  *  Mesa's whole SS3 export (J434 retired the hand-written Template 2, meta TEMPLATE-E2E TR-10), carried to the current
  *  format by format's own migration chain. Format 0.74.0's export omits GLBs over its 1 MB corpus cap (J506), so it is no
  *  whole shard file, and format 0.79.0 deleted its legacy copy (ZONE-SNAPSHOTS ZS5); the SDK keeps the seed itself
  *  (meta FORMAT-PRUNE FP61). */
 export function handwrittenTemplate(): string {
-  return resolve(SDK_ROOT, 'seed/brasscap-mesa');
+  return resolve(SDK_ROOT, 'seed/handwritten');
 }
 
 interface Identity { readonly slug: string; readonly name: string }
@@ -102,7 +102,7 @@ function heldJson(folder: string, prefix = ''): string[] {
 }
 
 // The creature layer a hand-written author writes for themselves (meta ONE-FORMAT OF25d). Template 2 held one plain
-// creature and no fight; Brasscap's export holds the Dust Wyrm's, whose encounter names its spawn and whose decision
+// creature and no fight; the seed holds the Dust Wyrm's, whose encounter names its spawn and whose decision
 // guest names its actors, so an author who wrote creatures of their own could no longer pack.
 const SEED_CREATURES: Readonly<Record<string, unknown>> = {
   'actors/species': { rows: { species: [] } },

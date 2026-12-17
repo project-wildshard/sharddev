@@ -28,7 +28,7 @@ function lookWords(manifest: object): LevelManifest {
 }
 
 /**
- * FP36: a product with no level manifest (the open plots, Mirror Salt, Mossgate) keeps its page start in its sections, as
+ * FP36: a product with no level manifest (the open plots, a vehicle zone, the starter) keeps its page start in its sections, as
  * a product with one has since OF9b3: the discovery manifest's spawn goes to `world/spawn` when the shard never set one,
  * its loadout to `items.loadout.level` and its audio to `audio.level` (a section's own value wins; format `liftLevelStart`),
  * so the discovery document can carry none of them. FP47b: its sky, atmosphere, grade and horizon go to `look.level` the

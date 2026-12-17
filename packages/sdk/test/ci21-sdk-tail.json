@@ -367,7 +367,7 @@
     },
     {
       "sourcePath": "test/scripts/_template-boss.test.ts",
-      "targetPath": "test/scripts/mossgate-warden.test.ts",
+      "targetPath": "test/scripts/template-warden.test.ts",
       "sourceBlob": "0d2bc0982bc672b6579698e64310b6e2da70f55c",
       "originalTests": [
         "Template boss runs published Wasm decisions and resumes a logical save"

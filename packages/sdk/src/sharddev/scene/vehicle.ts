@@ -4,7 +4,7 @@ import type { SceneCollider } from './description';
 import { SceneRefusalError } from './refusal';
 
 /**
- * MIRROR-SALT-ZONE MSZ3: `world.vehicle(kind, build, options)` and `world.dock(id, at, { kind })`, lowered to format
+ * vehicle-zone plan MSZ3: `world.vehicle(kind, build, options)` and `world.dock(id, at, { kind })`, lowered to format
  * `world/vehicles` (MSZ1). A kind is built about its own origin, facing -z: the build's base at y 0, its seats where the
  * empties named `seat.driver` and `seat.passenger` (or `seat.passenger.2`, ...) stand, its leave points where `leave.driver`
  * and `leave.passenger` stand (or a step past the footprint's side by the seat), its hull its `solid()` meshes.
@@ -144,7 +144,7 @@ function atDock(dock: VehicleDock, point: readonly [number, number, number]): Ve
 }
 
 /**
- * MIRROR-SALT-ZONE MSZ4: what `wildshard check` (and every build) refuses of a dock: standing off the ground or inside a
+ * vehicle-zone plan MSZ4: what `wildshard check` (and every build) refuses of a dock: standing off the ground or inside a
  * static solid, a leave point off the ground or inside its own hull, or a hull under the ground at rest.
  */
 export function dockRefusals(vehicles: Vehicles, heightAt: (x: number, z: number) => number, solids: readonly SceneCollider[]): { id: string; why: string; fix: string }[] {

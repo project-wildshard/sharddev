@@ -21,7 +21,7 @@ import type { Rng } from '@wildshard/sdk/random'
  */
 
 export const BOAR_PALETTE: {
-  // exported: pineCoats.ts recolours the rigged hull per variant from it
+  // exported: a shard's coat book recolours the rigged hull per variant from it
   // dark grey-brown with grizzled pale bristle tips along the spine, pale tusks
   base: [number, number, number]
   grizzle: [number, number, number]
@@ -34,7 +34,7 @@ export const BOAR_PALETTE: {
   cheek: [number, number, number]
   scar: [number, number, number]
 } = {
-  // exported: pineCoats.ts recolours the rigged hull per variant from it
+  // exported: a shard's coat book recolours the rigged hull per variant from it
   // dark grey-brown with grizzled pale bristle tips along the spine, pale tusks
   base: [0.36, 0.29, 0.225],
   grizzle: [0.58, 0.5, 0.4],

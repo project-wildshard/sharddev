@@ -69,7 +69,7 @@ Done when every step's line holds and `pnpm test` is green.
 
 ## 3. Roll the org's shard repos
 
-1. **Canary**: one repo first (Driftwood for 0.5.0), by hand:
+1. **Canary**: one repo first (one shard for 0.5.0), by hand:
    `pnpm dlx @wildshard/cli upgrade X.Y.0`, do the manual steps, `check
    .`, commit, push, ci green. Done when its built shard file hash is
    unchanged (an sdk break moves source, never the product bytes).

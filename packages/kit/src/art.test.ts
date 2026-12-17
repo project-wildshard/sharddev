@@ -22,10 +22,10 @@ const files = (): string[] =>
           .replace(/([^/])$/u, '$1/')}${entry.name}`,
     )
 
-test('names two or more zones for every shared set', () => {
+test('counts two or more zones for every shared set', () => {
   for (const [set, { zones }] of Object.entries(kitArtIndex().sets)) {
     assert.ok(
-      new Set(zones).size >= 2,
+      zones >= 2,
       `${set}: fewer than two zones place it, so it belongs in its zone's repo`,
     )
   }

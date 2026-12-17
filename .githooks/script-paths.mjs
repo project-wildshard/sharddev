@@ -487,7 +487,7 @@ function hashless(text) {
  */
 export function movedFindings({ paths, read, exists }) {
   // Meta QA 11-25 row 119: the move counts wherever its new place exists. A file still tracked at the old place is a
-  // stray, flagged on its own; it used to turn the whole move off (nine-dragon's `node scripts/preview-server.mjs`).
+  // stray, flagged on its own; it used to turn the whole move off (one shard's `node scripts/preview-server.mjs`).
   const moves = LEAN_MOVES.filter(([, to]) => exists(to));
   /** @type {string[]} */
   const findings = [];

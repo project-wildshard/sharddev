@@ -56,7 +56,7 @@ function rawForms(folder) {
   return new Map([...rows(desktop)].flatMap(([url, cooked]) => onPhone.has(url) ? [[url, [onPhone.get(url), cooked]]] : []));
 }
 /** Every stand-in a product's texture table names, every group (shard, grid) and tier: the page reads the hashed target in
- *  place of the source URL, and no tier variant spells it (S12, GAME-89: Pine's `*.phone.rigged-<hash>.glb` rigs and birds). */
+ *  place of the source URL, and no tier variant spells it (S12, GAME-89: a forest's `*.phone.rigged-<hash>.glb` rigs and birds). */
 function tableTargets(slug) {
   const file = join(out, slug, 'mounts/shardfiles', slug, 'discovery.json');
   if (!existsSync(file)) return [];
@@ -98,7 +98,7 @@ for (const { slug } of products) {
   for (const url of named) pending.add(bare(url));
   // The boot tables name audio by slot, and a slot can load long after control: a folder named for the shard is its own.
   const names = new Set([slug, slug.replace(/^open-plot-/u, ''), slug.split('-')[0]]);
-  // A bake names its blobs inside its own files, so the folder is the unit (Nalati's held bow reads one that way).
+  // A bake names its blobs inside its own files, so the folder is the unit (one shard's held bow reads one that way).
   for (const name of names) if (isFolder(here, `/assets/${name}/baked`)) for (const file of filesUnder(here, `/assets/${name}/baked`)) pending.add(file);
   for (const kind of ['sfx', 'music']) for (const name of isFolder(here, `/assets/${kind}`) ? readdirSync(join(here, 'assets', kind)) : []) {
     if ((names.has(name) || name.startsWith(`${slug}-`)) && isFolder(here, `/assets/${kind}/${name}`)) for (const file of filesUnder(here, `/assets/${kind}/${name}`)) pending.add(file);

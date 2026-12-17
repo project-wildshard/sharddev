@@ -7,7 +7,7 @@ import { emptyShardfile } from '@wildshard/sdk/author';
 import { mergeProjectSections } from '@wildshard/sdk/internal/projectSections';
 import { readProjectAssets, buildProject } from '../src/sharddev/project';
 import { validateOutputProduct } from '@wildshard/sdk/outputProduct';
-import { originalDriftwoodMovers } from '../../sdk/test/fixtures/driftwood-movers';
+import { originalDriftwoodMovers } from '../../sdk/test/fixtures/island-movers';
 import { FIXTURE_RUNTIME_COST } from '../../sdk/test/fixtures/clientPlanRuntime';
 
 const movers = originalDriftwoodMovers();

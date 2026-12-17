@@ -1,9 +1,0 @@
-{
-  "mossgate": {
-    "version": "0.1.20",
-    "revision": 24,
-    "hash": "5b4f545a9c9449d339668ae617b77a2182372f7c0b9bbbdb302adaf024a24441",
-    "channel": "staging",
-    "commit": "496b9c0ac1918f58ac12a20b8e4d671dc6ca421b"
-  }
-}

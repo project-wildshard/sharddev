@@ -6,6 +6,8 @@ import {spawnSync} from 'node:child_process';
 import {titles} from './ci21-test-declarations.mjs';
 import {lintEnvironment} from '../../../src/scripts/.kit/bin-tools.mjs';
 const manifest=JSON.parse(readFileSync('test/ci21-source/manifest.json','utf8'));
+// The recorded owner components (shard slugs) are data beside the manifest.
+const recorded=JSON.parse(readFileSync('test/ci21-owners.json','utf8'));
 const files=manifest.files.map(row=>row.targetPath);
 assert.equal(new Set(files).size,files.length,'Every source port is recorded once');
 assert.deepEqual(readdirSync('test/ci21-source').filter(file=>file.endsWith('.source.ts')||file.endsWith('.draft.ts')).map(file=>`test/ci21-source/${file}`).sort(),[...files].sort(),'No unrecorded or missing source port');
@@ -21,19 +23,19 @@ for(const row of manifest.files){
     assert.equal(row.sourcePath,'test/map-source-inputs.test.ts','Only the complete recorded map split is admitted');
     assert.equal(row.engineRemovalAllowed,true);
     assert.deepEqual(row.outstandingOwnerProofs,[]);
-    const owners=['brasscap-mesa','driftwood-isle','far-reach','nalati-grasslands','nine-dragon-stack','open-plots','pine-hollow','sunscar-dunes'];
+    const owners=[...recorded.sourceOwners];
     assert.deepEqual(row.ownerProofs.map(proof=>proof.owner).sort(),owners.sort(),'Every original owner component has exactly one disposition');
     for(const proof of row.ownerProofs){
      assert.match(proof.repository,/^project-wildshard\/shard-[a-z-]+$/u);
      assert.match(proof.revision,/^[a-f0-9]{40}$/u); assert.match(proof.targetBlob,/^[a-f0-9]{40}$/u);
      assert.ok(Number.isSafeInteger(proof.run)&&proof.run>0);
      assert.ok(Array.isArray(proof.cases)&&proof.cases.length>0);
-     if(proof.owner==='brasscap-mesa'){
+     if(proof.owner===recorded.retiredOwner){
       assert.equal(proof.outcome,'retired-case-component'); assert.equal(proof.decision,'J232/J342');
       assert.ok(proof.reason.length>40);
      }else assert.equal(proof.outcome,'landed','Every live owner retains the actual original assertions');
     }
-    assert.equal(row.ownerProofs.find(proof=>proof.owner==='nine-dragon-stack').cases.length,2,'Nine retains all extra roots');
+    assert.equal(row.ownerProofs.find(proof=>proof.owner===recorded.extraRootsOwner).cases.length,2,'Nine retains all extra roots');
    }
   }else assert.ok(row.targetTests.includes(title),`Original case missing: ${title}`);
  }

@@ -1,6 +1,6 @@
 export function queueGoldenResidencyInstall(install:()=>Promise<void>):void;
 export function workingGoldenPreviewFolder(record:string):string;
-export function goldenRefinementBinding(base:string,source:{build:string;sha:string}):Promise<{
+export function goldenRefinementBinding(base:string,source:{build:string;sha:string},slug:string):Promise<{
   initializerExport:string;classExport:string;sha:string;build:string;preview:string;nineIndexSHA256:string;chunk:string;chunkSHA256:string;
 }>;
 export function refinementExports(source:string):{initializerExport:string;classExport:string};

@@ -19,7 +19,6 @@ import { usesProgramDiscovery } from '@wildshard/engine/scripts/program-discover
 import { shardfileValidationRevision } from '@wildshard/engine/scripts/shardfile-validation-revision.mjs';
 import { runShardBuild, runShardBuildPool } from './shard-build-pool.mjs';
 import { orderFolderBuilds, readFolderBuildTimes, recordFolderBuildTimes } from '@wildshard/engine/scripts/folder-build-times.mjs';
-import { basisPreparer, prepareProductBuildTools } from '@wildshard/sdk/scripts/product-build-tools.mjs';
 import { checkTileBake } from '@wildshard/engine/scripts/tile-bakes.mjs';
 import { reportTileBake } from '@wildshard/engine/scripts/tile-bake-report.mjs';
 import { runtimeCopyIssues, folderMapInput, folderFlags, folderRecipe, retainFolderInputs, readBuiltShardfile as selectBuiltShardfile } from '@wildshard/engine/scripts/built-folder.mjs';
@@ -157,7 +156,7 @@ async function buildShardfilesWork(root, { strict = [process.env.CI, process.env
     const flags = folderFlags(root, output, map, copyRuntime === true || copyRuntime === 'closed' && issues.length === 0)
       .map(flag => flag.startsWith('--map=') && map?.image !== undefined ? `--map=${resolve(shardStaticRoot(project), map.image.slice(1))}` : flag);
     // --no-placeholders (G348): a first-party product keeps its own bytes; its near / far views come from the repo bakes
-    // until the grid reads a shardfile's `near`. The CLI's default baked a near row into Signal Dunes' product, whose play
+    // until the grid reads a shardfile's `near`. The CLI's default baked a near row into a desert shard's product, whose play
     // stage then never ran (677bd1cf1: "Shardfile requires the normal play stage", the page held at 82 %).
     const destination = resolve(root, 'out', name);
     const { normalized, recipe, receipts } = folderRecipe(root, name, flags, toolchain, shardfileCacheRoot());
@@ -210,8 +209,6 @@ async function buildShardfilesWork(root, { strict = [process.env.CI, process.env
       onFailure(name,error);
     }
   }, recorded ? async () => {
-    await prepareProductBuildTools(products.filter(row => selected === undefined || selected.includes(row.name)).map(row => row.name), undefined,
-      { basis: basisPreparer(import.meta.resolve('@wildshard/engine/scripts/bake-loader.mjs')) });
     // Keep the compiler receipt independent of modules loaded by generation's
     // parent. Otherwise unrelated table generators become every product's input.
     await runShardBuild(['--prepare-compiler'],new AbortController().signal,report=>{counters.merge(report);});

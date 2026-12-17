@@ -32,7 +32,7 @@ import { refusalCode, refusalHint, refusalNote, type RefusalStep } from '@wildsh
 import { providePortalEntryProof } from '@wildshard/sdk/projectGeneration';
 
 // SDK-SPLIT SP8a: generation's static portal walk (Rapier and the engine sim) is this CLI's to hand in; it loads only when
-// a generator asks for it (Nine Dragon's entry proof), so a build that never asks never starts Rapier.
+// a generator asks for it (one shard's entry proof), so a build that never asks never starts Rapier.
 providePortalEntryProof(async (input, pieces) => (await import('./projectEntryProof')).proveStaticPortalEntries(input, pieces));
 
 /** SDK-SPLIT SP7c (D3): build and validate run no simulation. `wildshard check` runs the engine's own full check (the cook's,
@@ -118,7 +118,7 @@ async function runCommand(given: readonly string[], options: CliOptions): Promis
   }
   if (command === 'new') {
     // SA16: `--template <name>` (or `--template=<name>`) picks the template; a flag only, never a prompt; default scene
-    // (Mossgate Hollow, TEMPLATE-E2E TR-2, J434).
+    // (the starter template, TEMPLATE-E2E TR-2, J434).
     const newArguments = args.slice(2), names: string[] = [], templates: string[] = [];
     let empty = 0, unknown = false;
     for (let index = 0; index < newArguments.length; index += 1) {

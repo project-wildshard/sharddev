@@ -57,16 +57,16 @@ Measured on this Mac on products under singleplayer's `out/`, read only:
 
 | Shard | Files | Tarball | Time | Peak memory |
 | --- | --- | --- | --- | --- |
-| Signal Dunes | 199 | 16.9 MB | 0.5 s | 345 MB |
-| Driftwood Isle | 474 | 112.7 MB | 0.9 s | 547 MB |
-| Pine Hollow | 924 | 270.4 MB | 1.4 s | 902 MB |
+| Small zone | 199 | 16.9 MB | 0.5 s | 345 MB |
+| Mid zone | 474 | 112.7 MB | 0.9 s | 547 MB |
+| Large zone | 924 | 270.4 MB | 1.4 s | 902 MB |
 
-Driftwood's tarball then went through `sharddev upload` to a real
+The mid zone's tarball then went through `sharddev upload` to a real
 preview: 44.3 MB at Brotli 6, 60.7% saved in 1.1 s, against the proxy's
 20% below.
 
 Those products are not standalone yet: C0 still has to move shard-owned
-`/assets` files into them, and Pine's 270.4 MB has 29.6 MB of room. The
+`/assets` files into them, and the large zone's 270.4 MB has 29.6 MB of room. The
 optional author data (D5: `fence-reads.json`, `packs-set.json`, program
 lists) needs format to admit it first, or the validator calls it
 unlisted. Both are rows in `docs/plans-jake/`.
@@ -119,7 +119,7 @@ fails the upload rather than guess.
 Default **6**. Jake's 2026-11-05 decision said 11; these numbers replace that. Measured on this
 Mac with no real shard available to read: a 271.2 MB ustar of real,
 deduplicated game assets (KTX2, GLB, binary streams, JSON) mixed so
-level 5 lands on what the real 270.4 MB Pine Hollow saved at level 5
+level 5 lands on what the real 270.4 MB large zone saved at level 5
 (19.8% here, 20.1% there). Level 11 saved 22.0% here and 23% on the real
 tarball.
 

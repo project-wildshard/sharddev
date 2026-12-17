@@ -25,11 +25,11 @@ const ArtIndexSchema = v.strictObject({
   sets: v.record(
     SetPath,
     v.strictObject({
-      zones: v.array(v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/u))),
+      zones: v.pipe(v.number(), v.integer(), v.minValue(1)),
     }),
   ),
 })
-/** `content/art/art.json`: each shared set and the zones that place it. */
+/** `content/art/art.json`: each shared set and how many zones place it. */
 export type KitArtIndex = v.InferOutput<typeof ArtIndexSchema>
 
 /** The kit's art index, checked. */

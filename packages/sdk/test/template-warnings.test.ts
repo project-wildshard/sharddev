@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
 import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
-import { mossgate } from '../src/shards/mossgate/generators/shard';
-import { gameplay } from '../src/shards/mossgate/generators/gameplay';
+import { mossgate } from '../src/shards/starter/generators/shard';
+import { gameplay } from '../src/shards/starter/generators/gameplay';
 import { expandCombatSource } from '../src/sharddev/combatSource';
 import { expandHarvestSource } from '../src/sharddev/harvestSource';
 

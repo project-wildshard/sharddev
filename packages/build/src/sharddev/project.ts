@@ -397,7 +397,7 @@ async function encodedCookInput(project: string, slug: string): Promise<{ readon
   if (input === undefined) return undefined;
   const { mounts, stats, encoder, renamed } = await encodeMountAudio(input.mounts, { stereo: readStereoMarks(project) });
   if (stats.files > 0) console.info(audioEncodeLine(slug, stats, encoder));
-  // AU21: a name the shard's own JSON does not hold (the engine's piano music.json names its island and pine slots) moves
+  // AU21: a name the shard's own JSON does not hold (the engine's piano music.json names its two own slots) moves
   // with the next engine pin of this product.
   for (const [from, to] of renamed) console.info(`audio: ${from} is served as ${to.slice(to.lastIndexOf('/') + 1)} (its encoded bytes' hash)`);
   return { input: { ...input, mounts }, renamed };

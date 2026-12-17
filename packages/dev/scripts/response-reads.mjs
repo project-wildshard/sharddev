@@ -1,6 +1,6 @@
 // Body reads the prepare recorder starts from a `page.on('response')` handler (SF7c, 11-27). A response that lands
 // after the recorder has awaited its reads, or while its context closes, rejects with "Target page, context or browser
-// has been closed"; unawaited, that rejection killed the recorder (Nine Dragon, sdk 0.9.1) and hid the real verdict.
+// has been closed"; unawaited, that rejection killed the recorder (one shard, sdk 0.9.1) and hid the real verdict.
 // `settle` turns each read into a promise that never rejects; `settledValues` drops reads cut short by a closed target
 // and rethrows any other failure where the recorder awaits them.
 

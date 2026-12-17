@@ -20,7 +20,7 @@ import { makeTar } from './tar.ts'
 import type { HeroOption } from './hero-fixture.ts'
 
 // Test shardfiles: the SDK's hand-written seed, the one `wildshard new` copies
-// (packages/sdk/seed/brasscap-mesa: Brasscap Mesa's SS3 export carried to the
+// (packages/sdk/seed/handwritten: Brasscap Mesa's SS3 export carried to the
 // current format; format 0.79.0 deleted its corpus/legacy copy, FORMAT-PRUNE
 // FP61) (J434
 // retired the handwritten Template 2, meta TEMPLATE-E2E TR-10), re-stamped with a
@@ -30,7 +30,7 @@ import type { HeroOption } from './hero-fixture.ts'
 // writes it; `makeShardfile` is prepared (sdk 0.3), as upload sends it (J198).
 
 const CORPUS = fileURLToPath(
-  new URL('../../../../sdk/seed/brasscap-mesa', import.meta.url),
+  new URL('../../../../sdk/seed/handwritten', import.meta.url),
 )
 const INDEX = 'shard.json'
 const DEFAULT_SEED = 0

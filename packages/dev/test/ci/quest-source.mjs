@@ -10,9 +10,9 @@ export async function questSource(slug){
   // MZ16: "The lay of the Hollow" reads every place's flag, and the places' region triggers declare them in the scene, so
   // the authored section alone admits only with those flags added
   if(slug==='mossgate'){
-    const {QUESTS}=await import('../../../sdk/src/shards/mossgate/generators/quests.ts');
-    const {PLACE_FLAGS}=await import('../../../sdk/src/shards/mossgate/generators/places.ts');
-    const {mossgate}=await import('../../../sdk/src/shards/mossgate/generators/shard.ts');
+    const {QUESTS}=await import('../../../sdk/src/shards/starter/generators/quests.ts');
+    const {PLACE_FLAGS}=await import('../../../sdk/src/shards/starter/generators/places.ts');
+    const {mossgate}=await import('../../../sdk/src/shards/starter/generators/shard.ts');
     const {withLandings}=await import('../../../sdk/src/sharddev/scene/landing.ts');
     // MZ23 adds authored scene beats to the leaf quests before they reach the product.
     const landings=mossgate.describe().anchored.landings ?? [];

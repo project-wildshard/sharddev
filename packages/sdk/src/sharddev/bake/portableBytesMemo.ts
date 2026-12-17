@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { encodePortableBytes } from './portableBytes';
 
 const sha = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-// CI6: a level-9 portable deflate of a large baked payload (Nine Dragon's eight light volumes: 1.3 s of its product
+// CI6: a level-9 portable deflate of a large baked payload (a city shard's eight light volumes: 1.3 s of its product
 // worker) whose input rarely changes. The key holds every byte the transform depends on: the deflate package's version and
 // entry files, this wrapper and the level, and the input; a hit re-hashes its body. Null: the package is not resolvable
 // from here, so there is no memo. A build capability (ProjectGenerationContext.encodePortableBytes): a shard.config.ts

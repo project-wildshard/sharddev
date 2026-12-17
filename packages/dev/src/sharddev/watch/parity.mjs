@@ -39,7 +39,7 @@ const SOURCE = resolve(values.source ?? join(SDK, 'src/shards/authoring-slice'))
 const BASELINE = join(import.meta.dirname, 'parity-baseline.json');
 /** QA 11-25 row 138: whether the built page's grid cell lights its look lamps (an engine with f837437c3); set by `shoot` */
 let builtLights = true;
-// The slice's own cameras (Mossgate cleanroom scripts/cameras.json): [id, x, z, yaw, pitch]
+// The slice's own cameras (the template's cleanroom scripts/cameras.json): [id, x, z, yaw, pitch]
 const CAMERAS = [['hut-front', -3.9, -5.6, 0.03, -0.04], ['door-lamp', -4.6, -7.8, 0.03, 0.05], ['hut-back', -3.9, -10.4, 3.4, -0.05], ['pond', -10.4, 0.3, 1.571, -0.08]];
 /** The eye's height (m): the cameras' 1.68 m over the slice's ground, which is flat at 0 by every camera. */
 const EYE = 1.68;

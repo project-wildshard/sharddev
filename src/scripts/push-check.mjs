@@ -70,7 +70,7 @@ if (mode === 'related') relatedTests();
 if (mode !== 'docs') heroTemplates();
 
 /** WASM-HOST H13 (2026-12-06): a template's hero is stamped with its built content, so a change that moves the content
- *  (Mossgate's decision rows to ABI 2.0, 43ee497f) leaves it stale, and only main's Mossgate build said so. A change under
+ *  (the starter's decision rows to ABI 2.0, 43ee497f) leaves it stale, and only main's starter build said so. A change under
  *  a package's src builds each template that carries a hero here; the build refuses a stale one (8 s warm). */
 function heroTemplates() {
   if (!files.some((path) => /^packages\/[^/]+\/src\//u.test(path))) return;

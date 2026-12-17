@@ -319,7 +319,7 @@
     },
     {
       "sourcePath": "test/template-source-layout.test.ts",
-      "targetPath": "test/ci21-source/mossgate-source-layout.source.ts",
+      "targetPath": "test/ci21-source/template-source-layout.source.ts",
       "sourceRevision": "b7ed645a30488e847a79a932b8d6ffa7225f4e3c",
       "sourceBlob": "d23633e148d4e1c426c89a4b45d2326afe16999a",
       "originalTests": [
@@ -340,11 +340,11 @@
         "Template author modules and temporary discovery have zero P0 and sim violations",
         "legacy map layout remains the fallback until a source map exists"
       ],
-      "targetSha256": "80a747274a36383b8b3e3c6f541e19b7239c9e1e9e3cb2941f6eba315a2a3f33"
+      "targetSha256": "292eb42df91535c943c5988cdb63ee7ece4ec05c04a573323a8948b32fa0035b"
     },
     {
       "sourcePath": "test/template-generation.test.ts",
-      "targetPath": "test/ci21-source/mossgate-generation.source.ts",
+      "targetPath": "test/ci21-source/template-generation.source.ts",
       "sourceRevision": "8181914169e4c783e103b846abbec81775c68b40",
       "sourceBlob": "37a45eb198c9f59ffad7e77058e69c17f955dccd",
       "originalTests": [
@@ -359,7 +359,7 @@
       ],
       "changes": "Whole original cases and byte assertions retained. Defining SDK guard and immutable fixture relocation only. Real source bug fixed: buildTemplateWorld resets its masonry seed counter for each generation. SHARD-SOURCE AP36a (2026-11-18): the world is scene source, so the first case keeps every non-world row, the colliders, panel ids, models and look entries of the bake byte for byte, and checks every asset against its hash and the shard's files. SHARD-SOURCE AP36c (2026-11-18): the bake modules are deleted, so the first case pins the build's gameplay (every non-world section, the colliders, panel and model ids) and its map pixels to stored digests, and checks every asset against its hash and the shard's files. TEMPLATE-E2E TR-11 (J434, Jake 2026-11-19: \u201cDelete the old legacy template & template-blender stuff. Mosscap & brasscap are the NEW TEMPLATES\u201d): the Template retired, so the cases run Mossgate, the template that replaced it; case titles kept. Mossgate has no map program, so the map pixel pin went with the Template, as did the Template's pinned gameplay digest (it bounded only the retired bake); the cold and cached generation, the Warden decision's section bytes (its module compiles at build), every asset's hash, the config-boundary bundle and the SDK-only import surface over all of Mossgate's generators are kept.",
       "state": "C10 default blocking source suite",
-      "targetSha256": "00f4ce954af371fbe21176ff263f1c1c9c7f4405823899a5aeb0df84afe1200e"
+      "targetSha256": "1e7277f6cd1a5a61eb70f8380abd2a5f86b96a161cb789d63262fa441f377609"
     }
   ]
 }

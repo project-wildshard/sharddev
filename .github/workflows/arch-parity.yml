@@ -3,7 +3,7 @@ name: arch-parity
 # QA-FEEDBACK-2026-11-23-b row 14 (meta): a shard built to different bytes on x86-64 than on arm64, because V8's
 # Math.sin/cos/exp/log... (compiled fdlibm) round differently where arm64 fuses multiply-adds. The build now runs
 # @wildshard/sdk/deterministicMath. This runs the same checks (packages/sdk/scripts/arch-parity.mjs: every replaced
-# function over fixed inputs, and the three.js rotation chain that split Brasscap) on an x86-64 and an arm64 runner,
+# function over fixed inputs, and the three.js rotation chain that split one shard's bytes) on an x86-64 and an arm64 runner,
 # and fails when the two print anything different. The `--native` lines go to the summary only: they show the bug.
 
 on:

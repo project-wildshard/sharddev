@@ -14,7 +14,7 @@ export function validateNamedJson(schemaBytes: Uint8Array, bytes: Uint8Array, Va
  *  only a schema text that passed the checks below is kept. Bounded: the oldest goes first.
  *  The table is the process's: a product build loads this module twice, in the shard config's bundle and in the author's,
  *  each with its own copy of the same Ajv, and both validate the same named JSON, so the author's admission compiled every
- *  schema the config had just compiled (Driftwood: 31 schemas, ~0.3 s). A validator is known by its class's source,
+ *  schema the config had just compiled (one shard: 31 schemas, ~0.3 s). A validator is known by its class's source,
  *  so only the same Ajv shares an entry. */
 type AjvInstance = InstanceType<typeof Ajv>;
 /** What validation constructs: an Ajv (or a subclass of one). */

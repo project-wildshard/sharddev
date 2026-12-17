@@ -18,7 +18,7 @@
 | SD-16 |  |  | open: Ring 2 prints product hashes for cross-host comparison; no engine writes in this lane |
 | SD-19 |  |  | open: Actual immutable engine Template 1 tar is hash-verified, admitted and plays the same door journey as the newly authored reference: every observed position, grounded state and earned flag agrees. Full byte identity is not claimed across author identities |
 | SD-23 |  |  | open: Installed real author builds online, then rebuilds with OS networking denied; every product file is byte identical. A real loopback listener confirms the OS boundary. CLI prove was attempted and remains blocked by engine catalogue admission |
-| AC2 | **SD-17, SD-22** |  | open: Old Driftwood byte attribution and undeclared AS remain open |
+| AC2 | **SD-17, SD-22** |  | open: an old shard's byte attribution and undeclared AS remain open |
 | AC3 | **Waiting tests** |  | open: Body review in test/lift-review.json: 160 J186 trims, four stale absent paths cleared, Six workflows now run through installed CLI/cook successors; 49 remain (35 engine, five SDK, nine graphical). Under-50 count is met; owner work remains. The large scene corpus is provisionally retained for fuller separation. Real engine laws/lifetime/worker boundaries and the ground-map golden stay pending for their owners; no tests were moved to engine |
 
 All new quick checks are CI-only and capped below 10 seconds per test.

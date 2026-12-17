@@ -31,20 +31,20 @@ import { nearGroundReducer, nearPlaceholderParts, type NearPlaceholderOptions, t
 /**
  * The near bake's budget (measured, G342): the ground sampled at the height field's own ~2 m (64 quads a 125 m region)
  * and reduced to `groundError` metres (round 3), a content triangle budget, a sanity triangle cap and the per-cell
- * resident ceiling. Round 3 (Jake: Nalati's terrain "super low poly") measured the dense ground at 0.5 m on 2026-10-12:
- * Nalati 24k triangles / 1.9 MB, Pine 20k / 1.67 MB, Driftwood 16k / 1.38 MB (the L1-density ground was 10k / 0.77 MB);
- * whole cells Nalati 5.47, Driftwood 5.81 and Pine 8.07 MB with its 40k props, so the ceiling went 6 → 8.5 MB
+ * resident ceiling. Round 3 (Jake: one shard's terrain "super low poly") measured the dense ground at 0.5 m on 2026-10-12:
+ * three shards at 24k triangles / 1.9 MB, 20k / 1.67 MB and 16k / 1.38 MB (the L1-density ground was 10k / 0.77 MB);
+ * whole cells 5.47, 5.81 and 8.07 MB, the last with its 40k props, so the ceiling went 6 → 8.5 MB
  * (coordinator approval, G342 / E435): four cells 34 MB on the near line, inside the 1.0 GB Explorer envelope.
  */
 export const NEAR_BAKE = { quads: 64, groundError: 0.5, contentTriangles: 42_000, triangles: 160_000, residentBytes: 8_500_000, landTriangles: 60_000, modelScale: 16 } as const;
 /*
- * G380: `landTriangles` is the budget of a shard whose land is models (Sky Reach's floating islands, its far row's
+ * G380: `landTriangles` is the budget of a shard whose land is models (a sky shard's floating islands, its far row's
  * `parts`), on top of the content budget as a height field's ground is; `modelScale` is how many times the far share
  * of triangles its model tools keep for the near bake before that budget reduces them (`placeholderModelTools`).
  */
 /**
  * G342 near round 5: the near ground leans back from the cell border (`FarEdgeLean`) instead of ending in a 60–120 m
- * boundary face (Nalati's snow ring stands 100 m at its west edge, Pine's north ridge 62 m). `top` is the seam's tallest
+ * boundary face (one shard's snow ring stands 100 m at its west edge, another's north ridge 62 m). `top` is the seam's tallest
  * face (`SEAM_FACE_TOP`, 14 m: the seam's cliff carries the ground to it), `grade` 1.6 (58°) varied ±45 % along the border.
  */
 export const NEAR_EDGE_LEAN = { top: 14, grade: 1.6, jitter: 0.45 } as const;
@@ -373,7 +373,7 @@ function sunkOnLean(input: readonly NearPrototype[], drop: (x: number, z: number
     const rigid: (readonly number[])[] = [];
     for (const m of p.transforms) {
       // round 6: a copy wider than one piece (a merged ring of crag fins, a quadrant of dressing) sinks piece by piece:
-      // sunk by its origin, the fins on a leaned flank stood in the air over the leaned ground (Nalati's floating spikes)
+      // sunk by its origin, the fins on a leaned flank stood in the air over the leaned ground (one shard's floating spikes)
       const sunk = wideCopy(p, m) ? sinkPieces(p, m, drop) : null;
       if (sunk !== null) { prototypes.push(sunk); continue; }
       const d = drop(m[12] ?? 0, m[14] ?? 0); rigid.push(d > 0 ? m.map((v, i) => i === 13 ? v - d : v) : m);

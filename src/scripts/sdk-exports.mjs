@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SHARD-COMPAT ST19a (J486 for the SDK and CLI, audit B3/B7): an SDK export, package bin or CLI verb a shard repo uses is
 // never deleted under it. The lock (packages/sdk/exports.lock.json) lists every public name the packages ship; the
-// usage census (packages/sdk/export-usage.json) lists which shard repos use each one. `check` refuses a name the lock
+// usage census (packages/sdk/export-usage.json) counts the shard repos that use each one (the census run names them). `check` refuses a name the lock
 // has and the tree lost unless a census under 24 hours old shows no repo using it, naming the users otherwise.
 //
 //   node src/scripts/sdk-exports.mjs lock                       write the lock from packages/*/package.json and the CLI help
@@ -94,14 +94,14 @@ export function census(repos, names) {
 }
 
 /** The delete gate. @param {readonly string[]} locked @param {readonly string[]} current
- * @param {{at:string,repos:string[],users:Record<string,string[]>}|undefined} usage @param {number} now @returns {string[]} */
+ * @param {{at:string,repos:number,users:Record<string,number>}|undefined} usage @param {number} now @returns {string[]} */
 export function gate(locked, current, usage, now) {
   const have = new Set(current), errors = [];
   const gone = locked.filter(name => !have.has(name));
   if (gone.length > 0) {
     if (usage === undefined) errors.push(`${gone.length} public name(s) left the SDK with no usage census (${USAGE}); run node src/scripts/sdk-exports.mjs usage --repos <the shard repos>: ${gone.join(', ')}`);
     else if (now - Date.parse(usage.at) > DAY_MS) errors.push(`${USAGE} is older than 24 hours (${usage.at}); re-run the census before deleting ${gone.join(', ')}`);
-    else for (const name of gone) if ((usage.users[name] ?? []).length > 0) errors.push(`${name} is gone but ${usage.users[name].join(', ')} still use it: keep it as a warning alias for a release (ST19b) until no repo does`);
+    else for (const name of gone) if ((usage.users[name] ?? 0) > 0) errors.push(`${name} is gone but ${usage.users[name]} shard repo(s) still use it (the census run names them): keep it as a warning alias for a release (ST19b) until no repo does`);
   }
   const added = current.filter(name => !locked.includes(name));
   if (added.length > 0) errors.push(`new public name(s) not in ${LOCK}: ${added.join(', ')}; run node src/scripts/sdk-exports.mjs lock`);
@@ -168,7 +168,9 @@ export function main(argv, root = process.cwd()) {
     const text = value.startsWith('@') ? readFileSync(value.slice(1), 'utf8') : value.replaceAll(',', '\n');
     const repos = text.split('\n').map(line => line.trim()).filter(Boolean).map(path => resolve(path));
     const users = census(repos, current);
-    writeFileSync(join(root, USAGE), `${JSON.stringify({ at: new Date().toISOString(), repos: repos.map(repo => basename(repo)), users: Object.fromEntries(Object.entries(users).sort(([a], [b]) => a.localeCompare(b))) }, null, 1)}\n`);
+    // The census file counts users and names no repo, so the SDK names no shard; this run's output names them.
+    for (const [name, who] of Object.entries(users).sort(([a], [b]) => a.localeCompare(b))) console.log(`${name}: ${who.join(', ')}`);
+    writeFileSync(join(root, USAGE), `${JSON.stringify({ at: new Date().toISOString(), repos: repos.length, users: Object.fromEntries(Object.entries(users).sort(([a], [b]) => a.localeCompare(b)).map(([name, who]) => [name, who.length])) }, null, 1)}\n`);
     console.log(`sdk-exports: ${Object.keys(users).length} of ${current.length} names used across ${repos.length} repos (${USAGE})`);
     return 0;
   }

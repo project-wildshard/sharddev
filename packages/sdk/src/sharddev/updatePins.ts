@@ -115,7 +115,7 @@ export function movePins(text: string, release: SdkRelease, sdkSpec?: string): {
     if (isPinned(name)) move(overrides, key, name, 'pnpm.overrides');
     // The format under its real name, as kit depends on it (`@wildshard/kit>@wildshard/shard-format`), is the format
     // pin too: left behind, kit linked an older format beside the sdk's and named-JSON provenance refused the build
-    // (shard-nalati on 0.4.33). It takes the format pin's version, without the `npm:` alias.
+    // (one of our shards on 0.4.33). It takes the format pin's version, without the `npm:` alias.
     else if (name === FORMAT_REAL_NAME) moveFormatOverride(overrides, key);
   }
   const engines = parsed['engines'], node = isRecord(engines) ? stringAt(engines, 'node') : undefined;

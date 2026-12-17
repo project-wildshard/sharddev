@@ -2,7 +2,7 @@
 // QA-FEEDBACK-2026-11-23-b row 14 (meta): a shard built to different bytes on x86 than on arm64. V8's Math.sin, cos,
 // tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, acosh, atanh, exp, expm1, log, log1p, log2 and log10 call
 // fdlibm compiled C (src/base/ieee754.cc). On arm64 the compiler fuses a*b+c into one rounding (FMA); on x86-64 it
-// cannot, so the same call returns a different last bit on each (Brasscap: one normal's y was 0 on x86 and 1.4e-18 on
+// cannot, so the same call returns a different last bit on each (one shard: one normal's y was 0 on x86 and 1.4e-18 on
 // arm64, one props tile GLB differed, product 378d0e0e vs c08447e1). JavaScript arithmetic is exact IEEE per operation
 // on every CPU, so this file is that fdlibm source (V8 13.6, the Node 24 engine) ported line for line to JavaScript:
 // on x86-64 it returns exactly what Math does (deterministicMath.test.ts checks that where it runs on x64), and on

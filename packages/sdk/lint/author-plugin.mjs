@@ -378,7 +378,7 @@ const layerOf = (liftedPath) => {
   const rank = match[1] === 'wire' ? 0 : ['format', 'engine', 'game', 'sdk', 'sharddev', 'commons', 'shards'].indexOf(match[1]);
   return { name: match[1], rank, slug: match[1] === 'shards' ? match[2] : null };
 };
-// The shard words engine pinned when shard source left it (P3): slugs, each shard's settings and assets.
+// The shared asset folders any shard may read (engine's pin from P3); a shard's own folder is always its own.
 const shardWords = JSON.parse(readFileSync(new URL('shard-words.pin.json', import.meta.url), 'utf8'));
 const escapeRegex = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
 const rule = (description, create) => ({ meta: { type: 'problem', docs: { description }, schema: [] }, create });
@@ -476,12 +476,11 @@ const layer = rule('Layer direction: imports point down, shards never import sha
 const publicIndex = rule('Cross-layer imports use the public index (E357, E405 AG2)', layerWalk('public'));
 
 export const SHARD_BRANCH = {
-  identifiers: new Set(['isOcean', 'isNalati', 'isPine', 'isNine', 'LOOK_V2']),
-  calls: new Set(['nalatiNow', 'isStylized', 'isPaintedAir', 'isPainterlyGrass']),
+  identifiers: new Set(['isOcean', 'LOOK_V2']),
+  calls: new Set(['isStylized', 'isPaintedAir', 'isPainterlyGrass']),
   comparisons: new Set(['slug', 'style']),
   members: new Set(['structures', 'weapon', 'style', 'ocean']),
   objects: new Set(['chunk', 'def', 'manifest']),
-  slugs: new Set(shardWords.slugs),
 };
 const nameOf = (node) => {
   const x = unwrap(node);
@@ -507,13 +506,9 @@ const noShardBranch = rule('Shard decisions belong in plugins (E357)', (context)
     LogicalExpression(node) { if (node.operator === '&&' && nameOf(node.left) === 'painterly') hits.add(node); },
     BinaryExpression(node) {
       if (!['===', '!==', '==', '!='].includes(node.operator)) return;
-      if ([node.left, node.right].some((side) => SHARD_BRANCH.slugs.has(stringOf(side))) ||
-          (['===', '!=='].includes(node.operator) && [node.left, node.right].some((side) => SHARD_BRANCH.comparisons.has(nameOf(side))))) hits.add(node);
+      if (['===', '!=='].includes(node.operator) && [node.left, node.right].some((side) => SHARD_BRANCH.comparisons.has(nameOf(side)))) hits.add(node);
     },
-    SwitchCase(node) { if (node.test && SHARD_BRANCH.slugs.has(stringOf(node.test))) hits.add(node); },
-    Property(node) { if (layerOf(path)?.name !== 'engine' && SHARD_BRANCH.slugs.has(stringOf(node.key) ?? node.key?.name)) hits.add(node); },
     MemberExpression(node) {
-      if (layerOf(path)?.name !== 'engine' && node.computed && SHARD_BRANCH.slugs.has(stringOf(node.property))) hits.add(node);
       if (!SHARD_BRANCH.members.has(propName(node))) return;
       if (node.parent?.type === 'AssignmentExpression' && node.parent.left === node && node.parent.operator === '=') return;
       const object = unwrap(node.object);
@@ -806,15 +801,14 @@ const shardSandbox = rule('Shard services, globals, settings and assets stay ins
   // G298: a shard's Node bakers (generators/**/*.mjs) are build tooling that moved in from src/scripts/; they never ship to the
   // client, so the sandbox (which guards what runs in a ShardContext) doesn't apply to them.
   if (/^src\/shards\/[^/]+\/generators\/.+\.m?js$/u.test(pathOf(context)) || BAKE_COMMAND.test(pathOf(context))) return {};
-  const meta = shardWords.shards[own.slug] ?? { settings: [], assets: [] };
-  const settings = new Set(meta.settings), globals = new Set(), documents = new Set(), strings = new Map();
+  const settings = new Set(), globals = new Set(), documents = new Set(), strings = new Map();
   const text = (raw) => stringOf(raw) ?? (unwrap(raw)?.type === 'Identifier' ? strings.get(unwrap(raw).name) ?? null : null);
   const isGlobal = (raw) => globalObject(raw) || (unwrap(raw)?.type === 'Identifier' && globals.has(unwrap(raw).name));
   const isDocument = (raw) => nameOf(raw) === 'document' || documents.has(nameOf(raw));
-  // SF4 (meta standalone-shardfiles): a zone's art lives under its own name, so `/assets/<own slug>/` is always its own,
-  // even before shard-words.pin.json lists the folder; a re-pack can move there without an engine words bump.
+  // SF4 (meta standalone-shardfiles): a zone's art lives under its own name, so `/assets/<own slug>/` is always its own;
+  // beside it, only the shared folders shard-words.pin.json lists.
   const ownFolder = `public/assets/${own.slug}/**`;
-  const assetPatterns = [ownFolder, ...meta.assets, ...(shardWords.sharedAssets ?? [])].map((glob) => new RegExp(`^${glob.split('*').map(escapeRegex).join('.*')}$`, 'u'));
+  const assetPatterns = [ownFolder, ...(shardWords.sharedAssets ?? [])].map((glob) => new RegExp(`^${glob.split('*').map(escapeRegex).join('.*')}$`, 'u'));
   const hit = (node, what) => report(context, node, `Shard sandbox: ${what}; use the owning ShardContext service`);
   return {
     ImportDeclaration(node) {

@@ -9,7 +9,7 @@ import { SceneRefusalError } from './refusal';
 
 /**
  * SHARD-SOURCE SS-GF0: scene state with no script of the author's. A use prompt's `sets` writes a state field and a panel
- * part's `shownWhen` reads one (`world.interact`, `world.part`); this back end writes what an author of Brasscap types by
+ * part's `shownWhen` reads one (`world.interact`, `world.part`); this back end writes what a mesa shard's author types by
  * hand for its gate:
  *
  * - **state**: each field once, a flag (`bool`) or a count (`i32`, 0 to its largest `max` or set value), public when
@@ -18,7 +18,7 @@ import { SceneRefusalError } from './refusal';
  *   gives no `unless` is spent while its field already holds what it would write (a `<use>.spent` condition), so a lit
  *   shrine's prompt goes; a player use opts in by naming its own spent condition;
  * - **targets**: a `targets.panels` row per shown panel, shown and solid while the field holds `equals`;
- * - **sim**: one generated server module (`stateModuleSource`, Brasscap `src/sources/gate.as`'s shape: read the use
+ * - **sim**: one generated server module (`stateModuleSource`, a mesa shard's `src/sources/gate.as` shape: read the use
  *   events, write the fields) compiled with the sdk's pinned AssemblyScript as an ABI v2 numeric script (WASM-HOST H13:
  *   the numeric frame, `./sdk/as/wsNumeric`) and bound to the player, so it runs once per player on their own body and a
  *   player write is theirs.
@@ -31,7 +31,7 @@ import { SceneRefusalError } from './refusal';
  * No format change: these are the sections a shard declares today.
  */
 
-/** The first state field id and event type the sdk takes (clear of Brasscap's 101 to 302 and the item hooks' 102). */
+/** The first state field id and event type the sdk takes (clear of a mesa shard's 101 to 302 and the item hooks' 102). */
 export const SCENE_STATE_BASE = 6001;
 /** The host's player actor and its script handle (`fnv1a32('actor.player') & 0x7fffffff`, engine `numericScriptEntityId`). */
 export const PLAYER_ACTOR = 'actor.player', PLAYER_HANDLE = 1106943697;

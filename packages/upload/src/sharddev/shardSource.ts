@@ -102,7 +102,7 @@ export function shardFolderName(source: string): string {
     const parsed: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
     if (typeof parsed === 'object' && parsed !== null && 'slug' in parsed && typeof parsed.slug === 'string') return parsed.slug;
   }
-  // AP37a, TEMPLATE-E2E TR-2 (J434): a scene starter (`new`'s Mossgate Hollow) has no card file; its slug is in the
+  // AP37a, TEMPLATE-E2E TR-2 (J434): a scene starter (`new`'s starter template) has no card file; its slug is in the
   // `identity.json` its generator's defineShard reads.
   const identity = resolve(source, SCENE_IDENTITY);
   if (existsSync(identity)) {

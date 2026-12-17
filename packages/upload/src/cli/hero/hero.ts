@@ -133,7 +133,7 @@ type Judged = Readonly<{
 
 // J505 (Jake, 2026-11-23 ~20:40 Cancún: "make it a permanent fix"): a publish runner's build must leave git clean
 // (publish.yml: "the build changed tracked files"), and twice on 11-23 a stamp the cut wrote into src/hero.json stopped
-// Driftwood's publish. Under GitHub Actions the cut judges the hero exactly as before but writes no stamp.
+// one shard's publish. Under GitHub Actions the cut judges the hero exactly as before but writes no stamp.
 const NO_WRITES = 'a publish runner writes no tracked file'
 
 /** Whether the cut may write the hero stamp: everywhere but a GitHub Actions runner. */
@@ -146,7 +146,7 @@ function stampWrites(
 
 // A6 (build-max 2026-11-20): a curated hero is hand-picked art that does not go stale with the world, so when its art
 // bytes are the ones stamped and only the content hash moved, the cut re-stamps it itself instead of refusing. Five
-// publishes were refused that day (Pine 3, Driftwood 2) for a hand `--stamp-existing` run that changed no art.
+// publishes were refused that day (3 and 2 on two shards) for a hand `--stamp-existing` run that changed no art.
 const AUTO_RESTAMP =
   'auto re-stamp: curated art unchanged, content moved (wildshard build)'
 

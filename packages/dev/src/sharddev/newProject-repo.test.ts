@@ -57,7 +57,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     const { version } = JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { version: string };
     expect(JSON.parse(readFileSync(resolve(repo, 'src/shard.json'), 'utf8'))).toEqual({ shardVersion: version });
     expect(readFileSync(resolve(repo, 'src/generators/shard.ts'), 'utf8')).not.toContain('mossgate');
-    expect(readFileSync(resolve(repo, 'README.md'), 'utf8')).toContain('Mossgate Hollow');
+    expect(readFileSync(resolve(repo, 'README.md'), 'utf8')).toContain('the starter template, a three.js scene module');
     // AP22: the scene repo runs `pnpm watch`.
     expect((JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts).toEqual({ check: 'wildshard check .', lint: 'oxlint -c .oxlintrc.author.json src', watch: 'wildshard watch .' });
     const { shard } = await import(resolve(repo, 'src/generators/shard.ts')) as { shard: { describe: () => { identity: { slug: string } } } };
@@ -90,7 +90,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
   it('--template sdk is retired (J434): it refuses before writing and points at Mossgate Hollow', async () => {
     const repo = resolve(scratch, 'retired-sdk');
     for (const flags of [['--template', 'sdk'], ['--template=sdk']]) {
-      await expect(runCli(['new', repo, 'old-template', ...flags])).rejects.toThrow(/^new: --template sdk is retired: the legacy Template is gone; leave out --template for Mossgate Hollow/u);
+      await expect(runCli(['new', repo, 'old-template', ...flags])).rejects.toThrow(/^new: --template sdk is retired: the legacy Template is gone; leave out --template for the starter template/u);
       expect(existsSync(repo)).toBe(false);
     }
   });

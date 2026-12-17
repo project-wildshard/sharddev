@@ -1,6 +1,6 @@
 // Copied from shard-open-plots src/scripts/candidate-engine-source.mjs (meta QA69); keep the two in step.
 // Where the installed candidate engine came from, read from pnpm-lock.yaml. pnpm 10's `pnpm list --json` names no
-// `resolved` for a git dependency, so Nalati CI 46047262385 compared undefined with the codeload URL and went red. The
+// `resolved` for a git dependency, so a shard's CI 46047262385 compared undefined with the codeload URL and went red. The
 // lockfile's own resolution is the record: a codeload tarball, or a git commit of project-wildshard/engine.
 const CODELOAD = 'https://codeload.github.com/project-wildshard/engine/tar.gz/';
 

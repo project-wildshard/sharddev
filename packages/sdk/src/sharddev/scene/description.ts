@@ -323,7 +323,7 @@ export interface ShardScene {
   readonly details?: readonly SceneDetailScatter[];
   /** ONE-FORMAT CC24: `world.creature`'s compiled creatures, in the order they were declared; absent or empty: none */
   readonly creatures?: readonly SceneCreature[];
-  /** MOSSGATE-ZONE MZ23: `world.music`'s score and `world.ambience`'s bed (format `audio`); absent: the format's silence */
+  /** template-zone plan MZ23: `world.music`'s score and `world.ambience`'s bed (format `audio`); absent: the format's silence */
   readonly sound?: { readonly music: NonNullable<Shardfile['audio']['music']> | null; readonly ambience: Shardfile['audio']['ambience'] };
 }
 
@@ -445,7 +445,7 @@ export interface SceneAnchored {
   readonly races?: readonly SceneRace[];
   /** ONE-FORMAT OF28d: `world.spawnAt`'s creature spawn rows, in the order they were declared; absent or empty: none */
   readonly spawns?: readonly SceneSpawnRow[];
-  /** MOSSGATE-ZONE MZ31: `world.questStep` and `world.questPayoff`'s beats, in the order they were declared; absent or empty: none */
+  /** template-zone plan MZ31: `world.questStep` and `world.questPayoff`'s beats, in the order they were declared; absent or empty: none */
   readonly landings?: readonly SceneLanding[];
   /** FORMAT-PRUNE FP49: `world.field`'s eased scalars, in the order they were declared; absent or empty: none */
   readonly fields?: readonly SceneField[];

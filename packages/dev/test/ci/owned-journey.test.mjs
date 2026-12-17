@@ -23,9 +23,9 @@ const products = builtShardFolders(process.cwd(), manifestFolders(process.cwd())
 assert.ok(products.length);
 assert.deepEqual(readdirSync('out', {withFileTypes:true}).filter(row => row.isDirectory() && !row.name.startsWith('.') && row.name !== 'tars').map(row=>row.name).sort(), products);
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, is a source shard built on its own (`wildshard build
-// src/shards/mossgate <dir>`), so it sits outside `out`; WS_MOSSGATE_OUT adds it to the walk.
+// src/shards/starter <dir>`), so it sits outside `out`; WS_STARTER_OUT adds it to the walk.
 const walked = [...products.map(slug => ({ slug, directory: resolve('out', slug) })),
-  ...process.env.WS_MOSSGATE_OUT ? [{ slug: 'mossgate', directory: resolve(process.env.WS_MOSSGATE_OUT) }] : []];
+  ...process.env.WS_STARTER_OUT ? [{ slug: 'mossgate', directory: resolve(process.env.WS_STARTER_OUT) }] : []];
 
 function routeFor(slug, spawn) {
   if (routes[slug] === 'spawn-square') return {name:'spawn-square',points:[{x:spawn.x,z:spawn.z},{x:spawn.x+5,z:spawn.z},{x:spawn.x+5,z:spawn.z+5},{x:spawn.x,z:spawn.z+5}]};

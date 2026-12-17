@@ -1,4 +1,4 @@
-// MIRROR-SALT-ZONE MSZ5: GUIDE.md's Vehicles snippet, byte for byte below this line (guide-vehicles.test.ts).
+// Vehicle-zone plan MSZ5: GUIDE.md's Vehicles snippet, byte for byte below this line (guide-vehicles.test.ts).
 import * as THREE from 'three';
 import { solid, type ShardWorld } from '@wildshard/sdk/scene/author';
 

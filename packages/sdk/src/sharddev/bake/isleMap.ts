@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import type { MapRaster } from './mapRaster';
 
 // GR7: the island palette of the retired script painter (scripts/map-painter.mjs, `kind: 'isle'`), so a source program
-// paints Driftwood's map through `rasterSceneMap` with the same integer arithmetic and the same pixels.
+// paints an island's map through `rasterSceneMap` with the same integer arithmetic and the same pixels.
 const hexColour = v.pipe(v.string(), v.regex(/^#[a-fA-F0-9]{6}$/u));
 /** The island palette: sea, shallows and grass bands by height, then sand, paths, rock, crowns and decks read from the
  *  source colours (hex `#rrggbb`; heights in metres). */

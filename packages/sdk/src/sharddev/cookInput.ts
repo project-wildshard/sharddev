@@ -39,7 +39,7 @@ function fencedOwnFiles(files: readonly string[], staticRoot: string, listed: Re
 }
 
 /** SF7c: the navmesh's URL is the platform's (`navigationSourceRows`: `/assets/<slug>/baked/navmesh.bin`), so a shard that
- *  holds it in static/ carries it even when `mounts.json` left it out. Nine Dragon and Signal Dunes did, and the standalone-art
+ *  holds it in static/ carries it even when `mounts.json` left it out. Two our shards did, and the standalone-art
  *  check refused the build ("Missing shardfile asset .../baked/navmesh.bin"). */
 function ownNavmesh(slug: string, staticRoot: string, listed: ReadonlySet<string>): string[] {
   const url = `/assets/${slug}/baked/navmesh.bin`, file = resolve(staticRoot, url.slice(1));

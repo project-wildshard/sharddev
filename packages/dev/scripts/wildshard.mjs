@@ -34,7 +34,7 @@ const SDK_DIR = realpathSync(dirname(authorRequire.resolve('@wildshard/sdk/packa
 // The script compilers and the texture tools are the sdk's dependencies; they load from the sdk's own install.
 const sdkRequire = createRequire(resolve(SDK_SRC, 'package.json'));
 // SF7 (meta standalone shardfiles): the kit finds its shared art beside its own file, `new URL('../content/art/', import.meta.url)`.
-// Bundled, import.meta.url is the bundle's, under the repo's tmp/, so a shard naming kit art missed it (Nine Dragon's sky).
+// Bundled, import.meta.url is the bundle's, under the repo's tmp/, so a shard naming kit art missed it (one shard's sky).
 const KIT_DIR = realpathSync(dirname(dirname(sdkRequire.resolve('@wildshard/kit/art'))));
 // P4: the project is the repo the author stands in; the tools are this package.
 const projectRoot = () => process.cwd();

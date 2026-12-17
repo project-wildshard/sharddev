@@ -1,4 +1,4 @@
-// The cleanroom's sunset sky dome (mossgate-cleanroom src/sky.js `makeSky`, 9cb4dc6) in TSL, line for line (SHARD-SOURCE
+// The cleanroom's sunset sky dome (the template cleanroom's src/sky.js `makeSky`, 9cb4dc6) in TSL, line for line (SHARD-SOURCE
 // AP14): periwinkle zenith, mauve, rose, a wide peach horizon glow, the low sun, small puffy clouds lit coral from below
 // and a few stars. `world.sky(...)` compiles it to the dome's graph; the same value noise as the cleanroom's GLSL, so the
 // clouds sit where the cleanroom's do. The detail and underside noise drop their finest octaves (weights 0.012 and 0.03 of

@@ -26,7 +26,7 @@ test('a new reference project points at its own shard file, never the template',
 // ("encounter … names no respawn"). Its scene calls every builder Mossgate's scene calls.
 test("a new reference project's scene calls every builder Mossgate's scene calls", () => {
   const builders = (text: string): string[] => [...(/\(world\) => \{([^}]*)\}/u.exec(text)?.[1] ?? '').matchAll(/(\w+)\(world\)/gu)].map((call) => call[1] ?? '');
-  const mossgate = builders(readFileSync(resolve(import.meta.dirname, '../shards/mossgate/generators/shard.ts'), 'utf8'));
+  const mossgate = builders(readFileSync(resolve(import.meta.dirname, '../shards/starter/generators/shard.ts'), 'utf8'));
   expect(mossgate).toContain('fightPosts');
   const scratch = resolve(import.meta.dirname, '../../tmp');
   const parent = mkdtempSync(resolve(scratch, 'new-project-scene-')), project = resolve(parent, 'my-shard');

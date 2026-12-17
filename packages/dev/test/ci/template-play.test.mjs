@@ -21,9 +21,9 @@ const products = readdirSync('out', { withFileTypes: true }).filter(row => row.i
 assert.ok(products.length, 'Build this shard before running its product proof');
 assert.deepEqual(products.map(row => row.name).sort(), builtShardFolders(process.cwd(), manifestFolders(process.cwd())).map(row => row.slug).sort(), 'Every declared product must be built');
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, is a source shard built on its own (`wildshard build
-// src/shards/mossgate <dir>`), so it sits outside `out`; WS_MOSSGATE_OUT adds it to the walk and resume.
+// src/shards/starter <dir>`), so it sits outside `out`; WS_STARTER_OUT adds it to the walk and resume.
 const proved = [...products.map(row => ({ slug: row.name, directory: resolve('out', row.name) })),
-  ...process.env.WS_MOSSGATE_OUT ? [{ slug: 'mossgate', directory: resolve(process.env.WS_MOSSGATE_OUT) }] : []];
+  ...process.env.WS_STARTER_OUT ? [{ slug: 'mossgate', directory: resolve(process.env.WS_STARTER_OUT) }] : []];
 const tapes = existsSync('test/ci/content-tapes.json') ? JSON.parse(readFileSync('test/ci/content-tapes.json', 'utf8')) : {};
 
 async function play(runtime, plan, declared) {

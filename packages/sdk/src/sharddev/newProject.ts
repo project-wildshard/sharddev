@@ -34,9 +34,9 @@ function writeInstallScriptPolicy(project: string): void {
   writeFileSync(resolve(project, 'pnpm-workspace.yaml'), INSTALL_SCRIPT_POLICY);
 }
 
-/** SA16 (J314, J317): `new --template <name>`. `scene` (AP37a) is Mossgate Hollow's three.js scene module
- * (`src/shards/mossgate`, AP15). TEMPLATE-E2E TR-2 (J434): Mossgate and Brasscap are the templates, and `new` starts from
- * Mossgate, the simpler; the legacy Template (`sdk`, sharddev's `_template`) is retired. SS5 (J341): a shard is TypeScript
+/** SA16 (J314, J317): `new --template <name>`. `scene` (AP37a) is the starter template's three.js scene module
+ * (`src/shards/starter`, AP15). TEMPLATE-E2E TR-2 (J434): the starter and the hand-written seed are the templates, and `new`
+ * starts from the starter, the simpler; the legacy Template (`sdk`, sharddev's `_template`) is retired. SS5 (J341): a shard is TypeScript
  * three.js scene source, and Blender makes the models it loads. */
 export const TEMPLATES = ['scene'] as const;
 export type TemplateName = (typeof TEMPLATES)[number];
@@ -52,7 +52,7 @@ export const SHARD_SOURCE_FOLDER = 'src';
 /** The template named by `--template`, or a refusal, thrown before anything is written. */
 export function templateNamed(name: string): TemplateName {
   if (name === 'blender') throw new Error('new: --template blender is retired: a shard is TypeScript three.js scene source, and Blender makes the .glb models that code loads; leave out --template. Repos made with it still check and upload');
-  if (name === 'sdk') throw new Error('new: --template sdk is retired: the legacy Template is gone; leave out --template for Mossgate Hollow, a three.js scene module. Repos made with it still check and upload');
+  if (name === 'sdk') throw new Error('new: --template sdk is retired: the legacy Template is gone; leave out --template for the starter template, a three.js scene module. Repos made with it still check and upload');
   const found = TEMPLATES.find(template => template === name);
   if (found === undefined) throw new Error(`new: unknown template ${name}: leave out --template, or pass --template scene`);
   return found;
@@ -178,7 +178,7 @@ const HANDWRITTEN_LAYOUT = `- \`src/\` is the shard source, written by hand: a s
 
 function repoReadme(slug: string, template: RepoShape, empty: boolean): string {
   const handwritten = template === 'blender' && !empty;
-  const world = empty ? 'a bare scene (`--empty`): blue sky, flat green ground, a sun' : template === 'scene' ? 'Mossgate Hollow, a three.js scene module'
+  const world = empty ? 'a bare scene (`--empty`): blue sky, flat green ground, a sun' : template === 'scene' ? 'the starter template, a three.js scene module'
     : 'the hand-written Blender template (`blender-template`)';
   const files = empty ? '`identity.json` (the slug and name) and\n  `generators/` (`shard.ts` defines the shard, `world.ts` builds its scene;\n  `wildshard watch .` shows each save)'
     : '`identity.json` (the slug and name),\n  `generators/` (a file per region: `world.ts`, `yard.ts` and `garden.ts` the Hollow,\n  `meadow.ts`, `thicket.ts`, `bog.ts`, `quarry.ts`, `ridge.ts` and `downs.ts` the six round it; a file per mechanic:\n  `play.ts` the braziers, gates, lever, chest, rack and lift, `creatures.ts` and `fights.ts` the camps and fights,\n  `quests.ts` and `gameplay.ts` the quests and talks, `finds.ts` the finds; GUIDE.md section 2b lists them all;\n  `wildshard watch .` shows each save) and\n  `proof.json` (the proof tape `check` plays)';
@@ -246,27 +246,34 @@ function writeRepoFiles(project: string, slug: string, template: RepoShape, empt
   syncAgentFiles(project);
 }
 
-/** AP37a: copy Mossgate Hollow's scene module (AP15) into `source` under this project's identity. Its only source is
+/** AP37a: copy the starter template's scene module (AP15) into `source` under this project's identity. Its only source is
  * three.js: `generators/world.ts` builds the scene, `wildshard build` compiles it, `wildshard watch` streams each save. */
 function writeSceneSource(source: string, slug: string, name: string): void {
   // The host-owned CLI bundle defines dirname as its installed source directory.
-  const scene = resolve(import.meta.dirname, '../shards/mossgate');
+  const scene = resolve(import.meta.dirname, '../shards/starter');
   cpSync(scene, source, { recursive: true, errorOnExist: true, force: false,
-    // Mossgate's captured card and hero stamp are its own art: a new project wears a generated card until its author
+    // The template's captured card and hero stamp are its own art: a new project wears a generated card until its author
     // captures one (NEW-SHARD-E2E F28), never another shard's.
     filter: from => !/\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(from) && from !== resolve(scene, 'public') && from !== resolve(scene, 'out') && from !== resolve(scene, 'package.json') && from !== resolve(scene, 'card') && from !== resolve(scene, 'hero.json') });
   // TEMPLATE-E2E TC-NE5, TR-2, TR-12: the starter's proof tape (a walk from spawn to the hut door, which files `hut.visit`,
-  // then on to brazier A and through the moss gate it opens, which files `mossgate.first-light`) lives
-  // beside this module, not in the shard, so editing it never makes Mossgate's captured hero stale; `check .` plays it.
-  // SF23: Mossgate plays its own piano set, named for its slug (`static/assets/mossgate/music/mossgate-piano/`, listed in
+  // then on to brazier A and through the gate it opens, which files the template's first-light quest) lives
+  // beside this module, not in the shard, so editing it never makes the template's captured hero stale; `check .` plays it.
+  // SF23: the template plays its own piano set, named for its slug (`static/assets/<slug>/music/<slug>-piano/`, listed in
   // mounts.json); world.music({ own: true }) names the set for this project's slug, so the copy's folder and rows follow it
-  renameOwnScoreSet(source, 'mossgate', slug);
+  renameOwnScoreSet(source, templateSlug(scene), slug);
   cpSync(resolve(import.meta.dirname, 'starter-proof.json'), resolve(source, 'proof.json'));
   writeFileSync(resolve(source, 'identity.json'), encodeCanonicalJson({ slug, name, author: 'Local author', revision: 1, seed: 357 }));
   // TR-12: the scene is the cleanroom's (\`world.ts\`) plus what the player uses in it (\`play.ts\`) and fights (TR-12b,
   // \`creatures.ts\`); \`extend\` adds the quests, talks, rack and fights (\`gameplay.ts\`, \`fights.ts\`)
   writeFileSync(resolve(source, 'generators/shard.ts'), `import { defineShard } from '@wildshard/sdk/scene/shard';\nimport identity from '../identity.json' with { type: 'json' };\nimport { DECISIONS, fightPosts } from './fights';\nimport { gameplay } from './gameplay';\nimport { buildLandings } from './landings';\nimport { buildHollow } from './play';\n\n/** This shard: the scene \`world.ts\`, \`play.ts\` and \`creatures.ts\` build, the quest beats \`landings.ts\` lands and each fight's respawn post (\`fights.ts\`), under this project's identity, with the quests, talks, rack and fights \`gameplay.ts\` adds and the Warden's decision script (\`behaviour/warden.as\`). */\nexport const shard = defineShard(identity, (world) => { buildHollow(world); buildLandings(world); fightPosts(world); }, { extend: gameplay, decisions: DECISIONS });\n`);
   writeFileSync(resolve(source, 'shard.config.ts'), `// The shard is one three.js scene module: \`generators/world.ts\`. \`wildshard build\` runs it as the generator;\n// \`wildshard watch\` reads its describe() and streams each saved edit to a running page.\nimport { shard } from './generators/shard';\n\nexport const generate: typeof shard = shard;\n// oxlint-disable-next-line import/no-default-export -- The author CLI executes this project entry.\nexport default generate;\n/** The decision scripts' AssemblyScript line budget (behaviour/warden.as). */\nexport const buildOptions = { asLineCeiling: 100 };\n`);
+}
+
+/** The template's own slug: the one folder its `static/assets/` holds. */
+function templateSlug(scene: string): string {
+  const [only, ...more] = readdirSync(resolve(scene, 'static/assets'));
+  if (only === undefined || more.length > 0) throw new Error(`new: the template at ${scene} needs exactly one static/assets/<slug>/ folder`);
+  return only;
 }
 
 /** SF23: move a copied template's own score set (`static/assets/<from>/music/<from>-<style>/`) and its mounts.json rows to
@@ -339,7 +346,7 @@ export function writeShardRepo(project: string, slug: string, options: { readonl
   }
 }
 
-/** `new <dir>`: the reference world (Mossgate Hollow, J434) as a whole repo. */
+/** `new <dir>`: the reference world (the starter template, J434) as a whole repo. */
 export function writeReferenceProject(project: string, slug: string): void { writeShardRepo(project, slug); }
 
 /** `new <dir> --empty`: the bare scene as a whole repo. */

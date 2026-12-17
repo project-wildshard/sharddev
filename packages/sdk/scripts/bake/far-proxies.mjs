@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { placeholderGridBytes, placeholderShards } from './placeholderShards.mjs';
 
 const repo = resolve(import.meta.dirname, '../..'), scratch = mkdtempSync(join(tmpdir(), 'far-proxies-'));
-// sharp comes with the glTF CLI (resolved through it, as scripts/nalati-models-color.mjs does)
+// sharp comes with the glTF CLI (resolved through it)
 const req = createRequire(realpathSync(join(repo, 'node_modules/@gltf-transform/cli/package.json')));
 const shards = (await placeholderShards(repo)).filter(shard => shard.source.far !== undefined);
 // one bundle: the SDK baker and every declared module, imported by the shard's own data (generated, never committed)

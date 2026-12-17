@@ -3,7 +3,7 @@ import { abs, float, fract, length, mix, sin, smoothstep, time, uv, vec2, vec3 }
 import { GraphMaterial, graph, graphInputs } from '../materials';
 
 /**
- * MOSSGATE-ZONE MZ7 (QA 11-19 row 29, Jake: "Flame effect here is dog shit"): one fire for every shard, drawn as plain
+ * template-zone plan MZ7 (QA 11-19 row 29, Jake: "Flame effect here is dog shit"): one fire for every shard, drawn as plain
  * meshes in graph materials, so it lives in a panel part (shown by a quest field) and draws the same on a grid cell and a
  * standalone page. A panel is one library GLB with no tile motion, sprites, points or lights (AP16), so the fire moves in
  * its own graphs, over the graph clock (`time`):

@@ -21,8 +21,8 @@ const VERBS: Readonly<Record<string, string>> = {
   new: `new <dir> [slug] [--template scene] [--empty]
                        Start a shard repo in <dir>, a folder that does not
                        exist yet, with its shard source at src/ (slug: the
-                       folder's name unless given). It copies Mossgate
-                       Hollow, one three.js scene module with a starter
+                       folder's name unless given). It copies the starter
+                       template, one three.js scene module with a starter
                        quest and its proof tape (--template scene, the
                        default; sdk and blender are retired: Blender makes
                        models, code makes the shard). --empty writes a

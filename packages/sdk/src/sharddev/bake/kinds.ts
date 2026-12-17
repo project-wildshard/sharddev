@@ -6,7 +6,7 @@ import { tileGridTransform, type TileGrid } from './worldGeometry';
  * Build-time only (SHARD-PLATFORM SF72): a code-built world piece baked as instanced kinds. Each non-empty kind is one GLB
  * node (its geometry and EXT_mesh_gpu_instancing transforms, one draw each, never multi-draw); its row says how the client
  * draws it (`@wildshard/engine/game/shardfile/bakedKinds`). The colliders are the builder's own, as JSON keeps them (a `-0` yaw is
- * `0`, as the rows' JSON holds it). Promoted from Signal Dunes' baker; any shard's generators use it.
+ * `0`, as the rows' JSON holds it). Promoted from a desert shard's baker; any shard's generators use it.
  */
 
 /** A kind row's extra fields: plain JSON a shard's client reads back (a lit-by-fire flag, a named client material). */
@@ -51,7 +51,7 @@ const custom = (geometry: BufferGeometry, attributes: Readonly<Record<string, st
   return kept.length === 0 ? undefined : Object.fromEntries(kept);
 };
 
-/** Bake named ordinary or instanced meshes into one GLB (`name` is its scene name, e.g. `sunscar.rocks`) and their kind rows. */
+/** Bake named ordinary or instanced meshes into one GLB (`name` is its scene name, e.g. `dunes.rocks`) and their kind rows. */
 export function bakeKinds<C extends KindCollider>(name: string, meshes: readonly (readonly [string, Mesh])[], colliders: readonly C[], options: KindBakeOptions = {}): PieceBake<C> {
   const kinds: BakedKind[] = [], primitives: GlbPrimitive[] = [];
   for (const [kind, mesh] of meshes) {

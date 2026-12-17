@@ -223,7 +223,7 @@ that exact pattern. Script bosses wrap an admitted elite-script module, slots,
 contacts and action order. A held boss keeps its actual body identity; a spawned
 boss explicitly owns creation/checkpoint shares. Unsupported one-shard laws
 remain trusted tails: Sky's phased-raptor is not silently a phased-flyer, and
-Pine's animated hit timing/weather gaps are not closed by a schema parse.
+One shard's animated hit timing/weather gaps are not closed by a schema parse.
 
 ### Shared content from kit
 

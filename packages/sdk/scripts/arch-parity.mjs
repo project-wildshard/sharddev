@@ -6,8 +6,8 @@
 //   node scripts/arch-parity.mjs [--native]
 //
 // math <fn>: deterministicMath over a fixed spread of inputs (specials, tiny to huge, multiples of pi).
-// three-rotations: the chain that split Brasscap (three.js rotations from Euler angles, parts turned by them and their
-// normals recomputed): with native Math, Brasscap had one normal component 0 on x86-64 and 1.4e-18 on arm64.
+// three-rotations: the chain that split one shard (three.js rotations from Euler angles, parts turned by them and their
+// normals recomputed): with native Math, that shard had one normal component 0 on x86-64 and 1.4e-18 on arm64.
 import { createHash } from 'node:crypto';
 import process from 'node:process';
 import { BoxGeometry, CylinderGeometry, Euler, Matrix4, Quaternion, TorusGeometry, Vector3 } from 'three';

@@ -109,7 +109,7 @@ Look for these first. They recur, and each already has a fix shape.
 | Ratchets | A count was raised to go green, or a red push said "Ratchet rose" | Fix the code; the list only falls; policy lists need the coordinator |
 | Frozen oracles | A path rewrite changed a provenance string in a frozen oracle and its hash pin refused | Codemods skip oracles; a check names them |
 | Stale products | A test or capture read old generated or cooked output | Key on inputs; a freshness check at the gate |
-| Green on the Mac only | A Mac number stood in for the phone, or a compare is skipped off macOS (Pine and Far Reach drift) | A real-path check; phone readings per J121 |
+| Green on the Mac only | A Mac number stood in for the phone, or a compare is skipped off macOS (two zones drifted unseen) | A real-path check; phone readings per J121 |
 | Wire or law drift | Client and server disagreed, or `NET_SCHEMA_HASH` moved unnoticed | One law in `shared/`, a trace oracle |
 | Brief lost at a hand-off | A subagent redid mapped work, or broke a rule the brief left out | A line in the lane brief, or a guard hook |
 | Kit edited in a clone | A hook fixed in one repo, then `diverged` at the next sync | Fix it in repo-kit (`docs/repo-kit.md` there) |

@@ -1,5 +1,5 @@
-// The Mossgate hut, pond and lamps as three.js source (AUTHORING-PARITY AP7), ported from the cleanroom's
-// src/world.js and src/main.js (mossgate-cleanroom eac5bb8). The geometry, materials and lights are the cleanroom's own
+// The template's hut, pond and lamps as three.js source (AUTHORING-PARITY AP7), ported from the cleanroom's
+// src/world.js and src/main.js (the template cleanroom, eac5bb8). The geometry, materials and lights are the cleanroom's own
 // lines. What changed: each block is a `world.part`, colliders are `solid(mesh)` beside the mesh instead of hand-typed
 // boxes, the pond's Reflector is a `Water`, the canvas painters run at compile time, and each part draws from its own
 // seeded stream, so editing the hut never reshuffles the pond.
@@ -280,7 +280,7 @@ export function hut(part: THREE.Group, M: Record<string, THREE.MeshStandardMater
   const leaf = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.05, doorH - 0.05, 0.08), M.darkWood);
   leaf.geometry.translate((doorW - 0.05) / 2, 0, 0);
   leaf.position.set(hx - doorW / 2, doorH / 2, z0 - 0.15); leaf.rotation.y = -1.9; part.add(leaf);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.28), new THREE.MeshStandardMaterial({ map: T.stencil('MOSSGATE HUT', { w: 512, h: 80, font: 'bold 44px monospace', alpha: 0.9 }), transparent: true, roughness: 0.8 }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.28), new THREE.MeshStandardMaterial({ map: T.stencil('HOLLOW HUT', { w: 512, h: 80, font: 'bold 44px monospace', alpha: 0.9 }), transparent: true, roughness: 0.8 }));
   sign.position.set(hx, doorH + 0.17, z0 + 0.29); part.add(sign);
   decal(part, '3x3', hx + 1.6, 1.85, z0 + 0.27, 0, 0.85);
   decal(part, '3x3', hx + W / 2 + 0.27, 1.85, hz, Math.PI / 2, 0.85);

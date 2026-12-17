@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { encodeGainKey } from './keyedSky';
 
 const sha = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-// CI6: the gzip is most of a keyed sky's bake (1.4 s of Pine's product worker, on its critical path) and its input is the
+// CI6: the gzip is most of a keyed sky's bake (1.4 s of one shard's product worker, on its critical path) and its input is the
 // sky art, which rarely changes. Every byte the transform depends on is in the key; a hit re-hashes its body. The memo is a
 // build capability (ProjectGenerationContext.encodeGainKey): a shard.config.ts bundle never reaches file access itself.
 const codec = sha(JSON.stringify({ schema: 'gain-key-gzip/1', node: process.version, zlib: process.versions.zlib, platform: process.platform,

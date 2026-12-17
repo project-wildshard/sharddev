@@ -28,8 +28,8 @@ interface HeroFixtureOptions {
 const COOK = 'cook.json'
 const MOUNTS = 'mounts'
 const SHADES = 200
-/** Brasscap Mesa's product folder, where its discovery mount sits. */
-const FOLDER = 'brasscap-mesa'
+/** The seed product's folder, where its discovery mount sits. */
+const FOLDER = 'seed-mesa'
 
 function sha256(bytes: Readonly<Uint8Array>): string {
   return createHash('sha256').update(bytes).digest('hex')

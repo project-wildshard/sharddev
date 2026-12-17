@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PreToolUse(Bash) guard, for Claude Code and Codex alike (meta QA-FEEDBACK-2026-11-24 row 49). Jake, 2026-11-24 ~16:50
-// Cancún, after a lane booted the iOS Simulator for a Driftwood fps run and its WebKit played game audio on his
+// Cancún, after a lane booted the iOS Simulator for a shard's fps run and its WebKit played game audio on his
 // speakers: "NO FUCKING SOUND IN HEADLESS CHROME", "NEVER FUCKING SOUND SOUND OFF". No agent run makes a sound. This
 // refuses:
 //   - booting or driving the iOS Simulator (`simctl boot|launch|openurl`, `open -a Simulator`, `open …/Simulator.app`,

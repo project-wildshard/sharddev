@@ -39,9 +39,9 @@ function jpegSize(bytes) {
 }
 
 /**
- * QA 11-24 row 9 (Jake, on Nine Dragon drawn with its paint unfed: "ITS THAT ITS ALL BLACK"): a frame whose pixels are
+ * QA 11-24 row 9 (Jake, on a city shard drawn with its paint unfed: "ITS THAT ITS ALL BLACK"): a frame whose pixels are
  * mostly black is a broken render, not a hero. `luma` is the frame's Rec. 709 luma (0..255), one byte a pixel; the share
- * under BLACK.luma is the black part. The real night heroes stay well under the limit (Glowfen's 0.10, Pine Hollow's
+ * under BLACK.luma is the black part. The real night heroes stay well under the limit (one at 0.10, another at
  * 0.11 at 320x180) and Nine's black spawn view is 0.33 to 0.49.
  */
 export const BLACK = { luma: 12, share: 0.25 };

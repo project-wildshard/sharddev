@@ -168,7 +168,7 @@ function readContent(dir: string, bar?: string): ContentReport {
   ]
   const allSpecies = [...species]
   const nativeBodies = array(section(dir, 'sim/bodies'))
-  // A talk is an NPC too: a row-authored shard's NPCs are its `targets.talks` (Mossgate's Lamplighter and Pond Hermit)
+  // A talk is an NPC too: a row-authored shard's NPCs are its `targets.talks` (the starter's Lamplighter and Pond Hermit)
   const talks = array(get(uiTargets, 'talks')).map(record)
   const questNpcs = [...npcs, ...array(get(host, 'npcs')).map(record), ...talks]
   // A placed pickup is a prompt whose scene hands over or refills an item (a rack's sword, a chest's oil)

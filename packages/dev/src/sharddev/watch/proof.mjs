@@ -3,7 +3,7 @@
 //
 //   node src/sharddev/watch/proof.mjs --url http://127.0.0.1:<port>/ --out <dir> [--shots] [--time <file> --runs 10]
 //
-// --shots   three cleanroom cameras (Mossgate `scripts/cameras.json`: hut front, hut back, pond) to <out>/<id>.png
+// --shots   three cleanroom cameras (the template cleanroom's `scripts/cameras.json`: hut front, hut back, pond) to <out>/<id>.png
 // --time    edits <file> `runs` times and times each write to the first frame the page draws with the edit (the page
 //           script's `framedAt`, same machine clock); it checks the page never reloaded, the frame loop never stopped and
 //           the player never moved, and writes <out>/<prefix>proof.json. The file is restored after.
@@ -30,7 +30,7 @@ const { values } = parseArgs({ options: { url: { type: 'string' }, out: { type: 
 if (values.url === undefined || values.out === undefined) throw new Error('usage: proof.mjs --url <page> --out <dir> [--shots] [--time <file> --runs N]');
 const OUT = resolve(values.out), RUNS = Number(values.runs ?? 10), PREFIX = values.prefix ?? '';
 mkdirSync(OUT, { recursive: true });
-// Mossgate cleanroom scripts/cameras.json: [x, z, yaw, pitch], eye 1.68 m, vertical FOV 72
+// The template cleanroom's scripts/cameras.json: [x, z, yaw, pitch], eye 1.68 m, vertical FOV 72
 const CAMERAS = [['03-hut-front', -3.9, -5.6, 0.03, -0.04], ['05-door-lamp', -4.6, -7.8, 0.03, 0.05], ['04-hut-back', -3.9, -10.4, 3.4, -0.05], ['08-pond', -10.4, 0.3, 1.571, -0.08], ['yard-brazier', 2.6, -8.2, -0.62, 0.02], ['10-sky-sun', -10.4, 0.3, -0.31, 0.14]];
 // 10-sky-sun: from the pond toward the low sun, the painted sky and its clouds (SHARD-SOURCE AP14)
 // yard-brazier: the slice's brazier A (5.9, -12.8), its fire, sparks and ferns (SHARD-SOURCE AP10 to AP12)

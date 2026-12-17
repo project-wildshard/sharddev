@@ -6,7 +6,7 @@
  * channel is copied by ANGLE into a second, converted buffer in the GPU process: the phone holds the channel twice.
  * `wildshard check` prints every such channel in the built shard's GLBs on the report card. The three layouts the cook
  * already wrote when this rule landed report (EXISTING_COPIED_LAYOUTS: `staticGlb`'s quantized channels without
- * `meshoptReady`, in Nine's slabs and Driftwood); any other copied layout refuses, a ratchet (J412). `meshoptReady`
+ * `meshoptReady`, in a city's slabs and an island's); any other copied layout refuses, a ratchet (J412). `meshoptReady`
  * writes the same channels aligned; STR16 moves every zone's static vertex there.
  */
 
@@ -31,7 +31,7 @@ export interface GlbGeometry {
 export interface LayoutFinding { readonly code: string; readonly message: string }
 
 /**
- * The copied layouts the pins held when STR17 landed (engine `out/` pins, 2026-11-18: Nine's slabs and Driftwood, from
+ * The copied layouts the pins held when STR17 landed (engine `out/` pins, 2026-11-18: a city's slabs and an island's, from
  * `staticGlb`'s packed quantized path); they report until STR16 packs them. Any other copied layout refuses.
  */
 export const EXISTING_COPIED_LAYOUTS: ReadonlySet<string> = new Set(['COLOR_0 u16x3n stride 6', 'COLOR_0 u8x3n stride 3', 'NORMAL i8x3n stride 3']);

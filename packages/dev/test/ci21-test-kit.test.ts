@@ -4,7 +4,7 @@ import { ScenarioWorld } from '@wildshard/dev/test/scriptScenario';
 import { slabGeometryBytes } from '@wildshard/sdk/bake/slabChunks';
 import { hashImmutableBytes } from '@wildshard/engine/host/immutable';
 import { builtProduct } from '../../sdk/test/fixtures/builtProduct';
-import { MOSSGATE_SOURCE, mossgateAssets } from '../../sdk/test/fixtures/mossgateSource';
+import { MOSSGATE_SOURCE, mossgateAssets } from '../../sdk/test/fixtures/templateSource';
 
 // CI21.H5 proves the kit's public imports and actual product admission, rather
 // than merely resolving paths. Invalid bytes must still reach the native check.

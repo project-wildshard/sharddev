@@ -5,8 +5,8 @@ import { floatPositionError } from './geometryError';
  * in the row's material, carrying positions, normals and the `_SPLAT` weights, plus a `_CANOPY` density channel; the drawn
  * openings (a page's terrain cuts) leave the indices as the runtime punch removes them. Physics stays on the native ground.
  *
- *   const source = splatGroundSource(terrainBin, nativeSplatGround('pine-hollow', terrainBin).canopy, hole);   // hole: the page's openings
- *   const tiles = await bakeSplatGround(source, { material: 'pine.ground', lod1: { targetRatio: 0.25, maxErrorMetres: 1 } });
+ *   const source = splatGroundSource(terrainBin, nativeSplatGround('my-shard', terrainBin).canopy, hole);   // hole: the page's openings
+ *   const tiles = await bakeSplatGround(source, { material: 'forest.ground', lod1: { targetRatio: 0.25, maxErrorMetres: 1 } });
  *
  * Each tier's layer KTX2s, as the runtime picks them, are `splatLayerFiles` in the dev package (`bake/splatLayers`: it reads
  * the engine's texture table, SDK-SPLIT SP8a).

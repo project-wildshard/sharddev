@@ -62,7 +62,7 @@ export async function sameBytesEncode(bytes: Uint8Array, noLarger: typeof meshop
   return undefined;
 }
 
-/** `sameBytesEncode` with an exact memo in the gen cache (Pine's 167 images take ~40 s): an entry names its output's sha256,
+/** `sameBytesEncode` with an exact memo in the gen cache (one shard's 167 images take ~40 s): an entry names its output's sha256,
  *  which a read checks; a missing, damaged or unwritable memo encodes again. */
 export async function sameBytesEncodeMemo(bytes: Uint8Array): Promise<Uint8Array | undefined> {
   const root = process.env['WILDSHARD_SAME_BYTES_CACHE'] ?? resolve(process.env['WILDSHARD_GEN_CACHE'] ?? resolve(homedir(), '.cache/wildshard/gen'), 'same-bytes', String(SAME_BYTES_REVISION));
@@ -188,10 +188,10 @@ function shrinkRows<Shard>(shard: Shard, shrunk: ReadonlyMap<string, Shrink>, de
 
 /** meta QA 12-01 row 2 (t24's zone reviews): a JSON row that names a re-encoded blob by file and declares its `bytes` (a
  *  painted look's atlas: `{ file: 'models/painted/atlas-<hash>.png', bytes }`) kept the old size, so the page refused the
- *  new bytes ("Binary source byte count differs") and Nalati never loaded. Each such `bytes`, still the old size, takes the
+ *  new bytes ("Binary source byte count differs") and one shard never loaded. Each such `bytes`, still the old size, takes the
  *  new one. `resized` maps a re-encoded blob's new name to its old and new sizes, and a blob declared under a plain name
- *  (Nalati's `models/painted/horse-wild.far.glb`, no hash in it) by that name too: no rename reaches such a row, and on
- *  sdk 0.9.19 its old size failed Nalati's prepare (2026-12-06). */
+ *  (its `models/painted/horse-wild.far.glb`, no hash in it) by that name too: no rename reaches such a row, and on
+ *  sdk 0.9.19 its old size failed that shard's prepare (2026-12-06). */
 function resizeRows(value: unknown, resized: ReadonlyMap<string, { readonly from: number; readonly to: number }>): boolean {
   if (Array.isArray(value)) { let changed = false; for (const item of value) changed = resizeRows(item, resized) || changed; return changed; }
   if (!isRecord(value)) return false;

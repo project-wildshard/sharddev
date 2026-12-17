@@ -1,7 +1,7 @@
 // FAST-RELEASE FR-A13 (meta docs/plans/FAST-RELEASE-PLAN.md): the phone WebKit recorder waited 240 s for the world to
 // enter and then died with `page.waitForFunction: Timeout 240000ms exceeded` and an empty log, 11% of shard publishes
 // (11-16 to 11-23). A healthy entry takes about 60 s; the reds were a page that had already failed (the engine's error
-// card, an uncaught throw such as v0.1.84's "no weapon declared" on Driftwood) or stopped moving. This waits the same
+// card, an uncaught throw such as v0.1.84's "no weapon declared" on one shard) or stopped moving. This waits the same
 // 240 s at most, but stops as soon as the engine shows its error card or the page crashes, and every refusal names
 // what the page was waiting on: the loading card's line, the page's errors and failed requests.
 

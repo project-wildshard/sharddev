@@ -69,7 +69,7 @@ changes both the strike id and its use reference. Rows keep their catalogue
 order and omit optional fields until authored.
 
 Defaults preserve existing strike numbers: bite from the Template's bump,
-claw from Brasscap's dive, swing from its sweep, charge from the Template
+claw from a mesa shard's dive, swing from its sweep, charge from the Template
 boar and slam from its Warden. These are reusable templates, so a caller
 chooses range and damage for its own body. In particular the sweep's current
 7 m radius is a large attack; an ordinary sword swing should state its range.
@@ -149,7 +149,7 @@ Scene-root motion remains actor-owned, as in the existing skin driver.
 
 The same export provides `bipedClips(bones, options)` and
 `bipedBinding(id, options)`. The biped pack supplies idle, walk, hit and
-die by sampling Driftwood's sailor poses on the Kit rig. Pass
+die by sampling an island shard's sailor poses on the Kit rig. Pass
 `{ defaults: ['die'] }` to keep the biped's procedural walk and use
 the pack's death clip. Supply `owned` clips to replace pack clips of the
 same name. Pass the same options to both helpers. For a quadruped

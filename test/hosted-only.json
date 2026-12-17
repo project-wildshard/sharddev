@@ -14,7 +14,7 @@
     },
     { "path": "packages/dev/src/sharddev/creatureCaps.test.ts", "seconds": 25 },
     {
-      "path": "packages/dev/test/scripts/mossgate-warden.test.ts",
+      "path": "packages/dev/test/scripts/template-warden.test.ts",
       "seconds": 25
     },
     {
@@ -23,7 +23,7 @@
     },
     { "path": "packages/sdk/test/template-typecheck.test.ts", "seconds": 32 },
     {
-      "path": "packages/sdk/src/shards/mossgate/generators/mossgate.test.ts",
+      "path": "packages/sdk/src/shards/starter/generators/mossgate.test.ts",
       "seconds": 27
     },
     { "path": ".githooks/agents-md.test.mjs", "seconds": 115 },

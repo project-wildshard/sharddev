@@ -23,7 +23,7 @@ const OPTIONS: HullCreatureOptions = { species, size: 'medium', skeleton: 'quadr
 const quadruped = CREATURE_SKELETONS.quadruped;
 const kitBones = [quadruped.root, ...Object.values(quadruped.chains).flatMap(chain => chain.bones)];
 
-test.each([['pine.deer', 'pine-deer-stag.phone.rigged.glb', 20], ['nalati.wolf', 'nalati-wolf.phone.rigged.glb', 22]] as const)(
+test.each([['pine.deer', 'deer-stag.phone.rigged.glb', 20], ['nalati.wolf', 'wolf.phone.rigged.glb', 22]] as const)(
   '%s: the hull rig becomes a kit quadruped skin look the shard file admits', async (id, file, bones) => {
     await prepareAssetDecoders();
     const creature = await hullCreature(id, rig(file), OPTIONS);
@@ -45,9 +45,9 @@ test.each([['pine.deer', 'pine-deer-stag.phone.rigged.glb', 20], ['nalati.wolf',
   });
 
 test('a rig with a bone outside the kit chains names it; a custom map renames source bones', async () => {
-  await expect(hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { ...OPTIONS, skeleton: 'biped' })).rejects.toThrow(/chain/u);
+  await expect(hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { ...OPTIONS, skeleton: 'biped' })).rejects.toThrow(/chain/u);
   const map = { root: 'body', chains: Object.fromEntries(Object.entries(quadruped.chains).map(([key, chain]) => [key, chain.bones])) };
-  const creature = await hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { ...OPTIONS, map });
+  const creature = await hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { ...OPTIONS, map });
   expect(creature.bones).toBe(20);
 });
 
@@ -70,7 +70,7 @@ const deerSpecies = { ...species, variants: variantsNamed(['stag', 'white-stag',
 test('pine.deer: the hull book look becomes a variant table of skins with maps, coats and fur', async () => {
   await prepareAssetDecoders();
   const [base, normal, white] = [pixel(1), pixel(2), pixel(3)];
-  const creature = await hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
+  const creature = await hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base, normal }, surface: { family: 'pbr', fur: DEER_FUR }, variants: {
       'white-stag': { coat: white },
       ghost: { fur: { rim: [0.55, 0.92, 1.0], emissive: [0.3, 0.62, 0.75], emissiveIntensity: 0.16, sheenColor: [0.6, 0.8, 0.9] } } } } });
@@ -96,9 +96,9 @@ test('pine.deer: the hull book look becomes a variant table of skins with maps, 
 });
 
 test('a flap is pressed into the hull at build: positions behind the back plane move, the rest stay', async () => {
-  const flat = await hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
+  const flat = await hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'painterly', rim: 0.3, bands: 0.5 } } });
-  const pressed = await hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
+  const pressed = await hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'painterly', rim: 0.3, bands: 0.5 }, flap: { yMin: 0.9, y0: 1, z0: 0, slope: 0, keep: 0.1, bulge: 0 } } });
   expect(hashImmutableBytes(pressed.glb)).not.toBe(hashImmutableBytes(flat.glb));
   expect(pressed.triangles).toBe(flat.triangles);
@@ -109,7 +109,7 @@ test('a flap is pressed into the hull at build: positions behind the back plane 
 test('nalati.wolf: a painterly look over a colourless rig draws without vertex colours', async () => {
   await prepareAssetDecoders();
   const wolfSpecies = { ...species, variants: variantsNamed(['grey', 'dark']) } as HullCreatureOptions['species'];
-  const creature = await hullCreature('nalati.wolf', rig('nalati-wolf.phone.rigged.glb'), { species: wolfSpecies, size: 'medium', skeleton: 'quadruped',
+  const creature = await hullCreature('nalati.wolf', rig('wolf.phone.rigged.glb'), { species: wolfSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'painterly', rim: 0.8, bands: 0.85 }, variants: { dark: { coat: pixel(2) } } } });
   const material = (bytes: Uint8Array): Record<string, unknown> => (JSON.parse(new TextDecoder().decode(bytes)) as { binding: { material: Record<string, unknown> } }).binding.material;
   for (const skin of creature.files?.skins ?? []) expect(material(skin)).toMatchObject({ family: 'painterly', rim: 0.8, bands: 0.85, vertexColours: false });
@@ -122,10 +122,10 @@ const BOAR_FUR = { roughness: 0.9, sheen: 0.25, sheenColor: [0.4, 0.33, 0.25], e
 test('pine.boar.thrall: the thrall extras ride the rig as parts with their own look materials', async () => {
   await prepareAssetDecoders();
   const thrall = { ...species, variants: variantsNamed(['thrall']) } as HullCreatureOptions['species'];
-  const parts = { glb: rig('pine-thrall-extras.phone.glb'), node: 'boar_thrall' };
-  const plain = await hullCreature('pine.boar.thrall', rig('pine-boar.phone.rigged.glb'), { species: thrall, size: 'medium', skeleton: 'quadruped',
+  const parts = { glb: rig('thrall-extras.phone.glb'), node: 'boar_thrall' };
+  const plain = await hullCreature('pine.boar.thrall', rig('boar.phone.rigged.glb'), { species: thrall, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'pbr', fur: BOAR_FUR } } });
-  const creature = await hullCreature('pine.boar.thrall', rig('pine-boar.phone.rigged.glb'), { species: thrall, size: 'medium', skeleton: 'quadruped',
+  const creature = await hullCreature('pine.boar.thrall', rig('boar.phone.rigged.glb'), { species: thrall, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'pbr', fur: BOAR_FUR }, variants: { thrall: { parts } } } });
   expect(creature.triangles).toBeGreaterThan(plain.triangles);
   expect(Object.keys(creature.materials ?? {})).toEqual(['pine.boar.thrall.parts', 'pine.boar.thrall.parts.glow']);
@@ -145,9 +145,9 @@ test('pine.boar.thrall: the thrall extras ride the rig as parts with their own l
 
 test('parts on some variants only refuse: one material contract per variant table', async () => {
   const mixed = { ...species, variants: variantsNamed(['plain', 'thrall']) } as HullCreatureOptions['species'];
-  await expect(hullCreature('pine.boar', rig('pine-boar.phone.rigged.glb'), { species: mixed, size: 'medium', skeleton: 'quadruped',
+  await expect(hullCreature('pine.boar', rig('boar.phone.rigged.glb'), { species: mixed, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'pbr', fur: BOAR_FUR },
-      variants: { thrall: { parts: { glb: rig('pine-thrall-extras.phone.glb'), node: 'boar_thrall' } } } } })).rejects.toThrow(/own species/u);
+      variants: { thrall: { parts: { glb: rig('thrall-extras.phone.glb'), node: 'boar_thrall' } } } } })).rejects.toThrow(/own species/u);
 });
 
 // OF23f: a phone look bakes each variant's phone skin (the phone maps, the phone coat) into a phone variant table, and
@@ -155,7 +155,7 @@ test('parts on some variants only refuse: one material contract per variant tabl
 test('pine.deer: a phone look bakes a phone variant table the format admits', async () => {
   await prepareAssetDecoders();
   const [base, normal, white, phoneBase, phoneNormal, phoneWhite] = [pixel(1), pixel(2), pixel(3), pixel(4), pixel(5), pixel(6)];
-  const creature = await hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
+  const creature = await hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base, normal }, surface: { family: 'pbr', fur: DEER_FUR }, variants: { 'white-stag': { coat: white } },
       phone: { maps: { base: phoneBase, normal: phoneNormal }, variants: { 'white-stag': { coat: phoneWhite } } } } });
   expect(creature.look.parameters['phone']).toBeDefined();
@@ -177,7 +177,7 @@ test('pine.deer: a phone look bakes a phone variant table the format admits', as
 });
 
 test('a phone look with no phone coat for a coated variant refuses', async () => {
-  await expect(hullCreature('pine.deer', rig('pine-deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
+  await expect(hullCreature('pine.deer', rig('deer-stag.phone.rigged.glb'), { species: deerSpecies, size: 'medium', skeleton: 'quadruped',
     look: { maps: { base: pixel(1) }, surface: { family: 'pbr', fur: DEER_FUR }, variants: { 'white-stag': { coat: pixel(3) } },
       phone: { maps: { base: pixel(4) } } } })).rejects.toThrow(/phone variant white-stag needs its own coat/u);
 });

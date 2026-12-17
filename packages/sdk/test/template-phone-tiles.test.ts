@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
 import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
-import { mossgate } from '../src/shards/mossgate/generators/shard';
-import { gameplay } from '../src/shards/mossgate/generators/gameplay';
+import { mossgate } from '../src/shards/starter/generators/shard';
+import { gameplay } from '../src/shards/starter/generators/gameplay';
 import { budgetReport, partBudgets, TIER_CAPS } from '../src/sharddev/scene/budget';
 
 // meta J544 (Jake, 2026-11-29: "Respect 40k: flatten the stones"; ZONE-SIZE-LIMITS ZL3): `wildshard new` copies Mossgate,

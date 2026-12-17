@@ -104,7 +104,7 @@ function programFiles(config: string, seen: Map<string, ReadonlySet<string>>): R
  * DEV-TOOLS DT3c: the source files under `project` that no tsconfig.json program includes. Type-aware lint finds a file's
  * program through the tsconfig.json files above it, up to the repo `root`; a file none includes is linted in an inferred
  * program with default options, where the repo's imports do not resolve, so every value from them reads as `error` or
- * `any` typed and the no-unsafe-* rules report what the repo's own type check never sees (shard-driftwood: 104 such
+ * `any` typed and the no-unsafe-* rules report what the repo's own type check never sees (one of our shards: 104 such
  * findings in 8 files). `check` lints these files without type-aware rules instead. Returns both sets, sorted.
  */
 export function typeCoverage(root: string, project: string): { readonly typed: readonly string[]; readonly untyped: readonly string[] } {

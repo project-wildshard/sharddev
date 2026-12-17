@@ -11,7 +11,7 @@ import { debugSettings, harnessPins } from '@wildshard/engine/scripts/debug-sett
 // After the settle the page's scene is walked: every texture a material or ShaderMaterial uniform holds is matched to
 // its WebGLTexture (renderer.properties) and labelled with the mesh that draws it, so the table says whose bytes they are.
 //
-//   node scripts/gpu-texmem.mjs --url=http://localhost:4391 --chunk=pine-hollow --tier=phone [--tex=ktx2|img] [--tag=x]
+//   node scripts/gpu-texmem.mjs --url=http://localhost:4391 --zone=<slug> --tier=phone [--tex=ktx2|img] [--tag=x]
 //
 // Phone: 390×844 @3, iPhone UA, `touch=1&tier=phone`. Desktop: 1600×900 @1, `tier=desktop`. One headless Chromium on
 // Metal, muted (`--mute-audio`, `mute=1`), closed at the end. Writes progress/texmem/<tag>-<chunk>-<tier>.json.
@@ -29,7 +29,8 @@ const ROOT = resolvePath(new URL('..', import.meta.url).pathname);
 const argv = process.argv.slice(2);
 const flag = (name, d) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : d; };
 const URL_BASE = flag('url', 'http://localhost:4391');
-const CHUNK = flag('zone', 'pine-hollow');
+const CHUNK = flag('zone', '');
+if (CHUNK === '') throw new Error('gpu-texmem: --zone=<slug> names the shard to measure');
 const TIER = flag('tier', 'phone');
 const EXTRA = flag('query', '');
 /** --tex=ktx2|img: the textures (E157) — a harness pin (`__wildshardHarness.textures`, G386), never a setting or URL switch;

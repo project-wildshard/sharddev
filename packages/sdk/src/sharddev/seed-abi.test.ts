@@ -2,7 +2,7 @@
 // `new` writes from one) carries no ABI 0 or ABI 1 module and no witness: every decision row is abi '2.0', every return
 // module abi 2, every program runs its v2 candidate with no inline witness, no Wasm blob exports ABI 0's on_tick, and
 // every blob is a module some v2 declaration names (the engine census's rules, engine test/script-abi-census.test.ts).
-// The Brasscap seed shipped ABI 0's gate and sand ring and an ABI 1 Dust Wyrm until 2026-12-06 (seed/brasscap-mesa.pin.json).
+// The seed shipped ABI 0's gate and sand ring and an ABI 1 Dust Wyrm until 2026-12-06 (seed/handwritten.pin.json).
 // oxlint-disable-next-line import/no-nodejs-modules -- The seeds are folders the package ships.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Resolve the seeds beside this package.
@@ -59,7 +59,7 @@ function oldScripts(folder: string): string[] {
 }
 
 const seeds = readdirSync(SEEDS).filter(name => existsSync(join(SEEDS, name, 'shard.json')));
-test('the SDK ships at least the Brasscap seed', () => { expect(seeds).toContain('brasscap-mesa'); });
+test('the SDK ships at least the hand-written seed', () => { expect(seeds).toContain('handwritten'); });
 for (const seed of seeds) {
   test(`seed ${seed} carries no ABI 0 or ABI 1 module and no witness`, () => { expect(oldScripts(join(SEEDS, seed))).toEqual([]); });
 }

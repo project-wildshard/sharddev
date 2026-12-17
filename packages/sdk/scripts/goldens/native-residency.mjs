@@ -21,8 +21,8 @@ export function queueGoldenResidencyInstall(install) {
 }
 
 /** Rebind the release reader to this actual shared preview, never a copied chunk name.
- * @param {string} base @param {{build:string,sha:string}} source */
-export async function goldenRefinementBinding(base,source) {
+ * @param {string} base @param {{build:string,sha:string}} source @param {string} slug the served product read */
+export async function goldenRefinementBinding(base,source,slug) {
   const url=new URL(base);
   if (!['127.0.0.1','localhost'].includes(url.hostname)) throw new Error('Nine settled reader requires a local serve-build preview');
   const registry=join(homedir(),'.dev-servers','.shared');
@@ -32,11 +32,11 @@ export async function goldenRefinementBinding(base,source) {
   const pinned=matches[0],folder=pinned?.out??workingGoldenPreviewFolder(readFileSync(join(dirname(registry),url.port),'utf8'));
   const root=join(folder,'dist'),version=JSON.parse(readFileSync(join(root,'version.json'),'utf8'));
   if(version.build!==source.build)throw new Error('Native reader dist differs from served version');
-  const index=readFileSync(join(root,'shardfiles','nine-dragon-stack','shard.json'));
+  const index=readFileSync(join(root,'shardfiles',slug,'shard.json'));
   const product=JSON.parse(index.toString('utf8'));
-  if(product.format!=='wildshard.shardfile'||product.formatVersion!==2||product.identity?.slug!=='nine-dragon-stack')
+  if(product.format!=='wildshard.shardfile'||product.formatVersion!==2||product.identity?.slug!==slug)
     throw new Error('Native reader requires the served Nine product');
-  const servedIndex=Buffer.from(await(await fetch(new URL('/shardfiles/nine-dragon-stack/shard.json',base))).arrayBuffer());
+  const servedIndex=Buffer.from(await(await fetch(new URL(`/shardfiles/${slug}/shard.json`,base))).arrayBuffer());
   if(!servedIndex.equals(index))throw new Error('Served Nine index differs from exact preview');
   const code=`b/${source.build}`,codeFolder=existsSync(join(root,code))?code:'assets',dist=join(root,codeFolder);
   const chunks=readdirSync(dist).filter(file=>file.endsWith('.js')).map(file=>({file,bytes:readFileSync(join(dist,file))}))

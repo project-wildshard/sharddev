@@ -16,7 +16,7 @@ function workspace(name, exports, users, at = new Date().toISOString()) {
   mkdirSync(join(dir, 'packages/sdk'), { recursive: true });
   writeFileSync(join(dir, 'packages/sdk/package.json'), JSON.stringify({ name: '@wildshard/sdk', exports: Object.fromEntries(exports.map(key => [key, `./src/${key}.ts`])) }));
   writeFileSync(join(dir, LOCK), JSON.stringify({ names: ['@wildshard/sdk/random', '@wildshard/sdk/rows'] }));
-  writeFileSync(join(dir, USAGE), JSON.stringify({ at, repos: ['shard-a', 'shard-b'], users }));
+  writeFileSync(join(dir, USAGE), JSON.stringify({ at, repos: 2, users }));
   return dir;
 }
 
@@ -31,14 +31,14 @@ test('the census counts an aliased SDK import and the CLI verbs a repo scripts',
 
 test('a seeded export rename refuses while a shard repo uses the old name, and passes at zero users', () => {
   // ./random renamed to ./rng: the old name leaves the tree.
-  const used = workspace('used', ['./rng', './rows'], { '@wildshard/sdk/random': ['shard-a'] });
+  const used = workspace('used', ['./rng', './rows'], { '@wildshard/sdk/random': 1 });
   assert.equal(main(['check'], used), 1);
   const errors = gate(['@wildshard/sdk/random', '@wildshard/sdk/rows'], publicNames(used), JSON.parse(readFileSync(join(used, USAGE), 'utf8')), Date.now());
-  assert.match(errors.join('\n'), /@wildshard\/sdk\/random is gone but shard-a still use it/u);
+  assert.match(errors.join('\n'), /@wildshard\/sdk\/random is gone but 1 shard repo\(s\) still use it/u);
   // The new name is not locked yet either.
   assert.match(errors.join('\n'), /new public name\(s\) not in .*@wildshard\/sdk\/rng/u);
   // Kept as an alias, nothing is deleted.
-  const aliased = workspace('aliased', ['./random', './rng', './rows'], { '@wildshard/sdk/random': ['shard-a'] });
+  const aliased = workspace('aliased', ['./random', './rng', './rows'], { '@wildshard/sdk/random': 1 });
   main(['lock'], aliased);
   assert.equal(main(['check'], aliased), 0);
   // At zero users the deletion passes; a stale census does not.

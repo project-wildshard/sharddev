@@ -5,10 +5,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { SCRIPT_REFERENCE_KINDS } from '@wildshard/format/decisionScripts';
 import { compileDecisionScripts } from '../src/sharddev/buildDecisionScripts';
-import { DECISIONS as MOSSGATE } from '../src/shards/mossgate/generators/fights';
+import { DECISIONS as MOSSGATE } from '../src/shards/starter/generators/fights';
 
 const SAMPLES: readonly { readonly project: string; readonly rows: readonly { readonly id: string; readonly abi: string; readonly source: string }[] }[] = [
-  { project: 'src/shards/mossgate', rows: MOSSGATE },
+  { project: 'src/shards/starter', rows: MOSSGATE },
 ];
 
 /** Each row's own alias targets, numbered: the names it binds, standing in for the shard's catalogues. */

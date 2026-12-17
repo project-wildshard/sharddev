@@ -25,7 +25,7 @@ command from `packages/sdk`.
 - `node --test test/ci/navigation-author.test.mjs`: a packed SDK in an
   outside author builds and packs navigation, queries the emitted mesh,
   proves wet/trail/water rules and refuses an invalid policy. CI only;
-  Nalati owns the authored wet-field/product counterpart.
+  A shard repo owns the authored wet-field/product counterpart.
 - `pnpm fix` / `pnpm format`: the hooks only check; these fix.
 - `node src/cli/main.ts --help`: the CLI without installing it. `serve [--port n]` starts the server (default 4403); `build <folder> [file]` writes a built folder's shard file (author builds write it themselves, SA3) and `upload <shard file>` sends one to api-server (`docs/design.md`).
 - `pnpm md:wrap`: rewraps Markdown prose to ~72 columns.
@@ -38,7 +38,7 @@ The explicit CI-only numeric output proof is
 Six public consumer cases preserve signed zero, clocks, private
 recurrence, mutable source values and atomic refusal/recovery. The
 actual crab/thrall generators have their 300-frame equivalence proofs
-in Driftwood and Pine. These tests keep 9.5-second full-body elapsed
+in two shard repos. These tests keep 9.5-second full-body elapsed
 and timeout guards, outside hooks. They edit no runtime or pose source.
 
 The explicit CI-only observation proof is

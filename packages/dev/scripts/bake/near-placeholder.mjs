@@ -9,10 +9,10 @@ import { decisionLegacyLines } from '@wildshard/build/scripts/decision-legacy-li
 // node --import ./scripts/bake-loader.mjs scripts/bake/near-placeholder.mjs <slug> [--report]
 //
 // G348: why this runner stays beside `wildshard build` (which bakes any shardfile's near row from its own terrain
-// collider and its L1 tiles' meshes, `projectPlaceholders`): the first-party hybrids (Driftwood, Nalati, Pine) have no
+// collider and its L1 tiles' meshes, `projectPlaceholders`): three of our older shards have no
 // world in their shardfiles yet (no terrain, no tiles; `out/<slug>/shard.json`). Their props and forests
 // exist only when their TypeScript builders run, so the SDK build has nothing to harvest, and no shardfile input can
-// reproduce these bytes (the coarsest built LOD of every placement, Pine's per-tree placements, the colour maps' mean
+// reproduce these bytes (the coarsest built LOD of every placement, a forest's per-tree placements, the colour maps' mean
 // texels). Nothing here is per shard (each declares its ground and tree stand-ins in data/placeholder.json); the grid
 // prefers a shardfile's own `near` row and reads this runner's near.json only for a shard whose shardfile has none. It
 // retires per shard as each one's world moves into its shardfile tiles.
@@ -42,7 +42,7 @@ const legacy = decisionLegacyLines(root, slug);
 const project = existsSync(resolve(folder, 'shard.config.ts')) ? await (await import('@wildshard/build/project')).readProjectAssets(folder, undefined, manifestSource, legacy === undefined ? {} : { decisionLegacyLines: legacy }) : null;
 const environment = installBakeEnvironment(root);
 // G342: a colour map's mean colour, decoded from its encoded bytes (PNG / JPEG / WebP) by Pillow, so a textured prop keeps
-// its own paint (Pine's cabins, Driftwood's huts) instead of a guessed wood tint; the bitmap is that one mean texel
+// its own paint (a forest's cabins, an island's huts) instead of a guessed wood tint; the bitmap is that one mean texel
 const means = new Map();
 const meanTexel = (bytes) => {
   const key = createHash('sha256').update(bytes).digest('hex');
@@ -182,7 +182,7 @@ if (typeof manifest.load === 'function' && source.near?.world !== 'tiles') await
     return terrain;
   },
   visit: ({ scene, camera, late, forest }) => {
-    // a forest its shard's own tree model draws (Pine's, E315) has no meshes in Node: its placements are the trees
+    // a forest its shard's own tree model draws (E315) has no meshes in Node: its placements are the trees
     if (forest.drawer !== 'self') forestTrees = forest.trees.map(t => ({ x: t.x, y: t.y, z: t.z, rot: t.rot, height: t.height, scale: t.scale,
       species: t.species ?? forest.factory.variants[t.variant]?.species ?? 'tree', tint: t.tint.getHSL({ h: 0, s: 0, l: 0 }).l }));
     // pose the view over the whole cell from a neighbour's distance, so view-dependent repacks keep their far copies
@@ -222,7 +222,7 @@ const box = (p) => {
 };
 const prototypes = parts.filter((p) => {
   const [r, g, b] = mean(p.colours), white = r > 0.97 && g > 0.97 && b > 0.97;
-  // a texture-only white mesh (Pine's cabins) is painted wood; a white sheet as wide as the world is a sea or sky plane
+  // a texture-only white mesh (a forest's cabins) is painted wood; a white sheet as wide as the world is a sea or sky plane
   const giant = white && p.positions.length > 0 && (() => { let lo = Infinity, hi = -Infinity; for (let i = 0; i < p.positions.length; i += 3) { lo = Math.min(lo, p.positions[i]); hi = Math.max(hi, p.positions[i]); } return hi - lo > 400; })();
   if (white && !giant) for (let i = 0; i < p.colours.length; i += 3) { p.colours[i] *= WOOD.r; p.colours[i + 1] *= WOOD.g; p.colours[i + 2] *= WOOD.b; }
   const skip = SKIP.test(p.name) ? 'name' : giant ? 'white' : (r > 2 || g > 2 || b > 2) ? 'glow' : null;
@@ -241,13 +241,13 @@ const look = source.far === undefined ? sdk.shardfileLook(project.shard) : await
 // shardfile near row never does, `loadShardfileNear`)
 const fromTiles = prototypes.length === 0 && project !== null;
 if (fromTiles) {
-  // its coarse (L1) tiles, else its L0 tiles when it ships none (Nine Dragon's 64 L0 tiles: the bake reduces them to budget)
+  // its coarse (L1) tiles, else its L0 tiles when it ships none (a city shard's 64 L0 tiles: the bake reduces them to budget)
   const coarse = await sdk.shardfileWorld(project.shard, project.assets), level = coarse.length > 0 ? 1 : 0;
   prototypes.push(...(level === 1 ? coarse : await sdk.shardfileWorld(project.shard, project.assets, undefined, 0)));
   console.log(`${slug}: ${prototypes.length} shardfile L${level} tile meshes`);
 }
 /**
- * A tiles world raised off its declared floor (`near.base`, Nine Dragon's city at +125 m) stands on a stack: a column
+ * A tiles world raised off its declared floor (`near.base`, a city at +125 m) stands on a stack: a column
  * under every `cell`-metre square its content covers, from the floor up a metre into that square's lowest content (the
  * footprint's enclosed gaps filled from their neighbours), its sides only where a neighbour stands lower, coloured from
  * `foot` at the floor to `lip` at the stack's top. One prototype a 125 m region, each kept whole (a floor of its own).
@@ -303,7 +303,7 @@ if (base.length > 0) {
   prototypes.push(...base);
   console.log(`${slug}: stack base ${base.reduce((sum, p) => sum + p.index.length / 3, 0)} triangles in ${base.length} regions`);
 }
-// G380: a land of models (Sky Reach's islands, its far row's `parts`) is built with the SDK's shared model tools, at
+// G380: a land of models (a sky shard's islands, its far row's `parts`) is built with the SDK's shared model tools, at
 // `NEAR_BAKE.modelScale` times the far share, and reduced to the near bake's land budget
 const land = source.far?.parts === undefined ? [] : await (await exported(source.far.parts))(await sdk.placeholderModelTools(root, sdk.NEAR_BAKE.modelScale));
 // the ground: a declared grid, else the baked terrain.bin or the shardfile's terrain collider; a world with no height

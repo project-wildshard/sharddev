@@ -1,1828 +1,396 @@
 {
- "at": "2026-12-17T23:56:48.605Z",
- "repos": [
-  "shard-brasscap",
-  "shard-driftwood",
-  "shard-dunes",
-  "shard-glowfen",
-  "shard-mirror-salt",
-  "shard-nalati",
-  "shard-nine-dragon",
-  "shard-open-plots",
-  "shard-pine-hollow",
-  "shard-showcase",
-  "shard-sky-reach"
- ],
- "users": {
-  "@wildshard/build/project": [
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/cli/package.json": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/dev/bake/mapRest": [
-   "shard-sky-reach"
-  ],
-  "@wildshard/dev/bake/nativeRaster": [
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/dev/bootInventory": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/dev/projectEntryProof": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/dev/scripts/*": [
-   "shard-nalati",
-   "shard-sky-reach"
-  ],
-  "@wildshard/dev/test/node": [
-   "shard-mirror-salt"
-  ],
-  "@wildshard/dev/test/proof": [
-   "shard-mirror-salt"
-  ],
-  "@wildshard/dev/test/quest": [
-   "shard-mirror-salt"
-  ],
-  "@wildshard/dev/test/scriptScenario": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/kit": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "@wildshard/kit/bake/nativeInteractionFacts": [
-   "shard-driftwood"
-  ],
-  "@wildshard/kit/bake/riderArms": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/bake/species": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/bake/specimenCatalogue": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/creatures": [
-   "shard-driftwood"
-  ],
-  "@wildshard/kit/geometry/*": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/legacyHarvest": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/weapons/bowProfile": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/kit/weapons/meleeProfile": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/arenaView": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/as/groupBankV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/as/groupStepV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/as/wsV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/assets": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/audio": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/author": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/annulus": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/byteCodec": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/canvasAtlas": [
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/coarseCopy": [
-   "shard-driftwood",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/colliders": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/bake/compactGlb": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/contactRows": [
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/creaturePlacement": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/bake/facetedGeometry": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/forest": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/generatorGlb": [
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/bake/geometryBounds": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/geometryError": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/glb": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/glbCompression": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/groundMap": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/hullLook": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/image": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/keyedSky": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/kinds": [
-   "shard-dunes",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/lightSources": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/mapAssembly": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/mapRaster": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/materialGraph": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/meadow": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/nativeLattice": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/nativeTerrainField": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/navigationAsset": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/placeholders": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/bake/placement": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/portableBytes": [
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/practiceCourse": [
-   "shard-nalati",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/primitives": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/props": [
-   "shard-driftwood",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/questPlacement": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/bake/rig": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/riggedHullRecipes": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/signPlacements": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/simplifier": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/skinned": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/slabChunks": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/slabs": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/sourceMetadata": [
-   "shard-driftwood",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/splatGround": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/staticMaterials": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/terrain": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/tileEncoder": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/bake/tileGrid": [
-   "shard-driftwood",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bake/wholePartition": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/bake/wholePieceJoin": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/bake/world": [
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/bake/worldLod": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/bake/worldRows": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/blobs": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/bossProfiles": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/buildDecisionScripts": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/clientChannels": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/commons/courseProgram": [
-   "shard-nalati",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/commons/scripts/course.as": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/compileScriptV2": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/configBoundary": [
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/crowds": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/decisionBindingMap": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/decisionScriptBindings": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/decisionScripts": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/director": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/eliteEntryRows": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/entries": [
-   "shard-driftwood",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/finds": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/formatJsonSchema": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/app/scope": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/core/tier": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/headless/game/shardCook": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/game/shardfile/outputDescriptor": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/game/shardfile/serverPack": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/game/systems/viewmodel/armRig": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/headless/game/types": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/host/headless": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/host/headlessFolder": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/host/headlessJourney": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/host/headlessRuntime": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/host/headlessSections": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/host/headlessTape": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/host/tickProtocol": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/physics/rapier": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/authored-manifest.mjs": [
-   "shard-dunes",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/bake-input-hashes.mjs": [
-   "shard-nalati",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/headless/scripts/bake-loader.mjs": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/scripts/bake-output.mjs": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/scripts/built-folder.mjs": [
-   "shard-open-plots",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/debug-settings.mjs": [
-   "shard-brasscap",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/scripts/format-hook.mjs": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/frame-floor-grid.mjs": [
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/headless/scripts/frame-floor-navigation.mjs": [
-   "shard-open-plots",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/scripts/frame-floor-settings.mjs": [
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/headless/scripts/native-recorder-cache.mjs": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/scripts/program-discovery.mjs": [
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/shard-outputs.mjs": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/shardfile-inputs.mjs": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/headless/scripts/sim-node-loader.mjs": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/scripts/tile-bake-report.mjs": [
-   "shard-nine-dragon",
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/headless/scripts/zone-entry.mjs": [
-   "shard-brasscap",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/headless/sim/snapshot": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/headless/test/FakeGame": [
-   "shard-nalati",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/headless/world/terrainHeight": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/hostRows": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/immutable": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/interactions": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/ai/eliteRoster": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/eliteScript": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/hunt": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/pinning": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/reach": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/strikeRows": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/strikes": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/ai/weighted": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/app/identity": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/app/runtime": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/boot/plan": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/combat/bowDraw": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/combat/bowLaw": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/combat/contactWeapon": [
-   "shard-dunes"
-  ],
-  "@wildshard/sdk/internal/engine/combat/pipeline": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/combat/projectileFlight": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/combat/projectileLaw": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/combat/sweptMeleeCore": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/core/bootstrap": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/core/byteCodec": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/core/deflate": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/core/fixedStep": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/core/gpuOnly": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/core/portableMath": [
-   "shard-driftwood",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/core/portableMathFirst": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/core/practiceRoom": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/core/practiceRoomState": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/core/workSlice": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/entities/animalPose": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/entities/animalRig": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/entities/AnimalSim": [
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/entities/AnimalView": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/entities/species/registry": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/entities/species/rigs": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/fx/groundFx": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/arenaRoomRows": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/arenaRoomView": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/headlessArenaViews": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/headlessCloudBody": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/native": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/openArenaBrain": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/openArenaFight": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/openArenaNative": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/patrolNative": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/slotLaw": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/slotsNative": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/compendium/rules": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/eliteSystem": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/grid/assembly": [
-   "shard-nine-dragon",
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/internal/engine/game/grid/simulation": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/game/identity": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/inventoryLaw": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/ledger": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/loadout/itemCatalogue": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/Bounty": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/coinAmounts": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/coinBurstState": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/coinModel": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/CoinMotion": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/deaths": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/exchange": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/Owned": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/Purse": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/loot/tableRows": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/binarySource": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/fixedDraws": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/islandLibrary": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/pickupRows": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/specimenCatalogue": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/models/worldSceneCatalogue": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/animation": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/bakedGeometry": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/channelPrograms": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/channels": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/creatureFrame": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/director": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/geometry": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/mover": [
-   "shard-dunes"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/nativeItems": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/quests": [
-   "shard-dunes",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/scene": [
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/simulation": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/game/plugin/ui": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/actorProjectionV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/census": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/encounterBook": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/encounterIntake": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/environment": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/groupNotices": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/nativeBake": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/returnProgram": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/population/spawnScript": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/carriedRound": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/chapterDecision": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/chapterFlow": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/chapterRecords": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/contractBoard": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/contracts": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/declared": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/effectPresentation": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/effects": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/figureOrbit": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/interactionRows": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/nativeComposition": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/nativeInputs": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/quest/questObservation": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/riding/companions": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/riding/native": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/riding/nativePopulation": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/riding/nativeTaming": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/riding/pastureCues": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/saves": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/game/shard/context": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shard/declaredRows": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/armsSlots": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/bakedTiles": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/buildingCloud": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/buildingDoor": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/customSchema": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/declaredPortalRide": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/entryOwners": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/groupRuntime": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/lentLooks": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/nativeAssembly": [
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/nativeAssemblyHosts": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/nativeAssemblyInput": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/nativePlan": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/nativeRuntimeLoans": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/sceneDressing": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/sceneHandles": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/serverSkinRigs": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/shardFolder": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/skinPlayback": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/wholeGeometryPieces": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/game/shardfile/worldAssembly": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/systems/npc/figureRows": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/systems/npc/kitFigure": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/weapons/heldBowBase": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/weapons/heldLauncher": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/weapons/nativeHeld": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/host/author": [
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/host/formatJsonSchema": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/host/openWorld": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/host/tickWorkerHost": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/input/netButtons": [
-   "shard-nine-dragon",
-   "shard-open-plots"
-  ],
-  "@wildshard/sdk/internal/engine/models/model": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/models/nativeGeometry": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/models/place": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/net/client": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/net/room": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/net/simWorld": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/net/transport": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/internal/engine/physics/box": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/physics/heightPatch": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/physics/mover": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/physics/navmesh": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/physics/query": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/physics/surface": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/player/firstPersonArms": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/player/modes": [
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/quest/core": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/quest/dialogueClock": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/quest/discovery": [
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/quest/players": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/saves/store": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/script/decision": [
-   "shard-driftwood",
-   "shard-dunes"
-  ],
-  "@wildshard/sdk/internal/engine/script/groupStepV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/script/host": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/script/moduleV2": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/script/viewLane": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/sim": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/sim/actRoutes": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/sim/cableTraversal": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/sim/encounterRows": [
-   "shard-brasscap"
-  ],
-  "@wildshard/sdk/internal/engine/sim/leadPlayer": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/sim/restore": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/sim/shardRows": [
-   "shard-brasscap",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/sim/shore": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/test/builtFolder": [
-   "shard-dunes",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless-native": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless-worker": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/admittedFolderCache": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/checkedReplayPipeline": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/folderSession": [
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/nativeBounds": [
-   "shard-driftwood",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/processUsage": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/test/headless/ropeBodies": [
-   "shard-driftwood",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/test/simState": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/internal/engine/world/interact/barrel": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/world/interact/flags": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/world/interact/prompts": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/world/lowpolyKit": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/world/registry": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/world/scalarChannel": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/world/skyRig": [
-   "shard-driftwood",
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/world/steppeWind": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/materialGraphFiles": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/kit/bakedGeometry": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/kit/geometryPack": [
-   "shard-dunes",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/ledger": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/materials": [
-   "shard-brasscap",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-open-plots",
-   "shard-showcase"
-  ],
-  "@wildshard/sdk/math/portableMath": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/modes": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/movers": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/nativePopulationRows": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/noise": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/numericScriptV2": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-glowfen",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/outputProduct": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/package.json": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/phasedBoss": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/physics": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nine-dragon",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/places": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/platformSections": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/projectDecisions": [
-   "shard-dunes"
-  ],
-  "@wildshard/sdk/projectGeneration": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/projectOutput": [
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/questGraph": [
-   "shard-driftwood",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/quests": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/random": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/returnProjectionV2": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/rows": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/scene": [
-   "shard-driftwood",
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/scene/author": [
-   "shard-brasscap",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-showcase"
-  ],
-  "@wildshard/sdk/scene/canvas": [
-   "shard-brasscap",
-   "shard-mirror-salt"
-  ],
-  "@wildshard/sdk/scene/creature": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/scene/lower": [
-   "shard-brasscap"
-  ],
-  "@wildshard/sdk/scene/shard": [
-   "shard-brasscap",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-showcase"
-  ],
-  "@wildshard/sdk/scene/shardfile": [
-   "shard-glowfen"
-  ],
-  "@wildshard/sdk/sections": [
-   "shard-driftwood",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/sourceReader": [
-   "shard-nine-dragon"
-  ],
-  "@wildshard/sdk/spawns": [
-   "shard-driftwood"
-  ],
-  "@wildshard/sdk/species": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/species/clips": [
-   "shard-dunes",
-   "shard-nalati",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/species/toRows": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/speciesBrains": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-sky-reach"
-  ],
-  "@wildshard/sdk/weapons/firearmRows": [
-   "shard-nalati",
-   "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/weapons/thrownProfile": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/worldScenes": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "bin:sharddev": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "bin:wildshard": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:build": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:build-shards": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-sky-reach"
-  ],
-  "verb:check": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:dev": [
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:memory": [
-   "shard-nine-dragon"
-  ],
-  "verb:new": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:prepare": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:prove": [
-   "shard-showcase"
-  ],
-  "verb:status": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:update": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:upload": [
-   "shard-brasscap",
-   "shard-driftwood",
-   "shard-dunes",
-   "shard-glowfen",
-   "shard-mirror-salt",
-   "shard-nalati",
-   "shard-nine-dragon",
-   "shard-open-plots",
-   "shard-pine-hollow",
-   "shard-showcase",
-   "shard-sky-reach"
-  ],
-  "verb:watch": [
-   "shard-brasscap",
-   "shard-glowfen",
-   "shard-mirror-salt"
-  ]
- }
+  "at": "2026-12-17T23:56:48.605Z",
+  "repos": 11,
+  "users": {
+    "@wildshard/build/project": 4,
+    "@wildshard/cli/package.json": 7,
+    "@wildshard/dev/bake/mapRest": 1,
+    "@wildshard/dev/bake/nativeRaster": 2,
+    "@wildshard/dev/bootInventory": 4,
+    "@wildshard/dev/projectEntryProof": 1,
+    "@wildshard/dev/scripts/*": 2,
+    "@wildshard/dev/test/node": 1,
+    "@wildshard/dev/test/proof": 1,
+    "@wildshard/dev/test/quest": 1,
+    "@wildshard/dev/test/scriptScenario": 4,
+    "@wildshard/kit": 11,
+    "@wildshard/kit/bake/nativeInteractionFacts": 1,
+    "@wildshard/kit/bake/riderArms": 2,
+    "@wildshard/kit/bake/species": 3,
+    "@wildshard/kit/bake/specimenCatalogue": 2,
+    "@wildshard/kit/creatures": 1,
+    "@wildshard/kit/geometry/*": 1,
+    "@wildshard/kit/legacyHarvest": 1,
+    "@wildshard/kit/weapons/bowProfile": 2,
+    "@wildshard/kit/weapons/meleeProfile": 2,
+    "@wildshard/sdk/arenaView": 2,
+    "@wildshard/sdk/as/groupBankV2": 1,
+    "@wildshard/sdk/as/groupStepV2": 1,
+    "@wildshard/sdk/as/wsV2": 1,
+    "@wildshard/sdk/assets": 6,
+    "@wildshard/sdk/audio": 7,
+    "@wildshard/sdk/author": 7,
+    "@wildshard/sdk/bake": 5,
+    "@wildshard/sdk/bake/annulus": 1,
+    "@wildshard/sdk/bake/byteCodec": 6,
+    "@wildshard/sdk/bake/canvasAtlas": 2,
+    "@wildshard/sdk/bake/coarseCopy": 3,
+    "@wildshard/sdk/bake/colliders": 1,
+    "@wildshard/sdk/bake/compactGlb": 4,
+    "@wildshard/sdk/bake/contactRows": 2,
+    "@wildshard/sdk/bake/creaturePlacement": 1,
+    "@wildshard/sdk/bake/facetedGeometry": 3,
+    "@wildshard/sdk/bake/forest": 3,
+    "@wildshard/sdk/bake/generatorGlb": 1,
+    "@wildshard/sdk/bake/geometryBounds": 1,
+    "@wildshard/sdk/bake/geometryError": 1,
+    "@wildshard/sdk/bake/glb": 6,
+    "@wildshard/sdk/bake/glbCompression": 6,
+    "@wildshard/sdk/bake/groundMap": 7,
+    "@wildshard/sdk/bake/hullLook": 2,
+    "@wildshard/sdk/bake/image": 7,
+    "@wildshard/sdk/bake/keyedSky": 1,
+    "@wildshard/sdk/bake/kinds": 2,
+    "@wildshard/sdk/bake/lightSources": 1,
+    "@wildshard/sdk/bake/mapAssembly": 4,
+    "@wildshard/sdk/bake/mapRaster": 4,
+    "@wildshard/sdk/bake/materialGraph": 6,
+    "@wildshard/sdk/bake/meadow": 1,
+    "@wildshard/sdk/bake/nativeLattice": 1,
+    "@wildshard/sdk/bake/nativeTerrainField": 1,
+    "@wildshard/sdk/bake/navigationAsset": 5,
+    "@wildshard/sdk/bake/placeholders": 1,
+    "@wildshard/sdk/bake/placement": 5,
+    "@wildshard/sdk/bake/portableBytes": 3,
+    "@wildshard/sdk/bake/practiceCourse": 2,
+    "@wildshard/sdk/bake/primitives": 2,
+    "@wildshard/sdk/bake/props": 3,
+    "@wildshard/sdk/bake/questPlacement": 1,
+    "@wildshard/sdk/bake/rig": 2,
+    "@wildshard/sdk/bake/riggedHullRecipes": 1,
+    "@wildshard/sdk/bake/signPlacements": 1,
+    "@wildshard/sdk/bake/simplifier": 3,
+    "@wildshard/sdk/bake/skinned": 6,
+    "@wildshard/sdk/bake/slabChunks": 1,
+    "@wildshard/sdk/bake/slabs": 1,
+    "@wildshard/sdk/bake/sourceMetadata": 2,
+    "@wildshard/sdk/bake/splatGround": 1,
+    "@wildshard/sdk/bake/staticMaterials": 1,
+    "@wildshard/sdk/bake/terrain": 4,
+    "@wildshard/sdk/bake/tileEncoder": 1,
+    "@wildshard/sdk/bake/tileGrid": 4,
+    "@wildshard/sdk/bake/wholePartition": 1,
+    "@wildshard/sdk/bake/wholePieceJoin": 1,
+    "@wildshard/sdk/bake/world": 1,
+    "@wildshard/sdk/bake/worldLod": 1,
+    "@wildshard/sdk/bake/worldRows": 1,
+    "@wildshard/sdk/blobs": 7,
+    "@wildshard/sdk/bossProfiles": 2,
+    "@wildshard/sdk/buildDecisionScripts": 6,
+    "@wildshard/sdk/clientChannels": 6,
+    "@wildshard/sdk/commons/courseProgram": 2,
+    "@wildshard/sdk/commons/scripts/course.as": 1,
+    "@wildshard/sdk/compileScriptV2": 3,
+    "@wildshard/sdk/configBoundary": 4,
+    "@wildshard/sdk/crowds": 1,
+    "@wildshard/sdk/decisionBindingMap": 1,
+    "@wildshard/sdk/decisionScriptBindings": 2,
+    "@wildshard/sdk/decisionScripts": 3,
+    "@wildshard/sdk/director": 2,
+    "@wildshard/sdk/eliteEntryRows": 1,
+    "@wildshard/sdk/entries": 3,
+    "@wildshard/sdk/finds": 1,
+    "@wildshard/sdk/formatJsonSchema": 6,
+    "@wildshard/sdk/headless": 9,
+    "@wildshard/sdk/headless/app/scope": 5,
+    "@wildshard/sdk/headless/core/tier": 1,
+    "@wildshard/sdk/headless/game/shardCook": 7,
+    "@wildshard/sdk/headless/game/shardfile/outputDescriptor": 8,
+    "@wildshard/sdk/headless/game/shardfile/serverPack": 7,
+    "@wildshard/sdk/headless/game/systems/viewmodel/armRig": 1,
+    "@wildshard/sdk/headless/game/types": 3,
+    "@wildshard/sdk/headless/host/headless": 6,
+    "@wildshard/sdk/headless/host/headlessFolder": 8,
+    "@wildshard/sdk/headless/host/headlessJourney": 4,
+    "@wildshard/sdk/headless/host/headlessRuntime": 7,
+    "@wildshard/sdk/headless/host/headlessSections": 8,
+    "@wildshard/sdk/headless/host/headlessTape": 6,
+    "@wildshard/sdk/headless/host/tickProtocol": 6,
+    "@wildshard/sdk/headless/physics/rapier": 9,
+    "@wildshard/sdk/headless/scripts/authored-manifest.mjs": 3,
+    "@wildshard/sdk/headless/scripts/bake-input-hashes.mjs": 2,
+    "@wildshard/sdk/headless/scripts/bake-loader.mjs": 4,
+    "@wildshard/sdk/headless/scripts/bake-output.mjs": 2,
+    "@wildshard/sdk/headless/scripts/built-folder.mjs": 2,
+    "@wildshard/sdk/headless/scripts/debug-settings.mjs": 5,
+    "@wildshard/sdk/headless/scripts/format-hook.mjs": 7,
+    "@wildshard/sdk/headless/scripts/frame-floor-grid.mjs": 1,
+    "@wildshard/sdk/headless/scripts/frame-floor-navigation.mjs": 2,
+    "@wildshard/sdk/headless/scripts/frame-floor-settings.mjs": 1,
+    "@wildshard/sdk/headless/scripts/native-recorder-cache.mjs": 4,
+    "@wildshard/sdk/headless/scripts/program-discovery.mjs": 1,
+    "@wildshard/sdk/headless/scripts/shard-outputs.mjs": 7,
+    "@wildshard/sdk/headless/scripts/shardfile-inputs.mjs": 1,
+    "@wildshard/sdk/headless/scripts/sim-node-loader.mjs": 9,
+    "@wildshard/sdk/headless/scripts/tile-bake-report.mjs": 2,
+    "@wildshard/sdk/headless/scripts/zone-entry.mjs": 5,
+    "@wildshard/sdk/headless/sim/snapshot": 8,
+    "@wildshard/sdk/headless/test/FakeGame": 2,
+    "@wildshard/sdk/headless/world/terrainHeight": 2,
+    "@wildshard/sdk/hostRows": 3,
+    "@wildshard/sdk/immutable": 6,
+    "@wildshard/sdk/interactions": 2,
+    "@wildshard/sdk/internal/engine/ai/eliteRoster": 1,
+    "@wildshard/sdk/internal/engine/ai/eliteScript": 1,
+    "@wildshard/sdk/internal/engine/ai/hunt": 1,
+    "@wildshard/sdk/internal/engine/ai/pinning": 1,
+    "@wildshard/sdk/internal/engine/ai/reach": 1,
+    "@wildshard/sdk/internal/engine/ai/strikeRows": 1,
+    "@wildshard/sdk/internal/engine/ai/strikes": 1,
+    "@wildshard/sdk/internal/engine/ai/weighted": 1,
+    "@wildshard/sdk/internal/engine/app/identity": 3,
+    "@wildshard/sdk/internal/engine/app/runtime": 1,
+    "@wildshard/sdk/internal/engine/boot/plan": 1,
+    "@wildshard/sdk/internal/engine/combat/bowDraw": 1,
+    "@wildshard/sdk/internal/engine/combat/bowLaw": 1,
+    "@wildshard/sdk/internal/engine/combat/contactWeapon": 1,
+    "@wildshard/sdk/internal/engine/combat/pipeline": 1,
+    "@wildshard/sdk/internal/engine/combat/projectileFlight": 1,
+    "@wildshard/sdk/internal/engine/combat/projectileLaw": 1,
+    "@wildshard/sdk/internal/engine/combat/sweptMeleeCore": 1,
+    "@wildshard/sdk/internal/engine/core/bootstrap": 1,
+    "@wildshard/sdk/internal/engine/core/byteCodec": 1,
+    "@wildshard/sdk/internal/engine/core/deflate": 1,
+    "@wildshard/sdk/internal/engine/core/fixedStep": 1,
+    "@wildshard/sdk/internal/engine/core/gpuOnly": 1,
+    "@wildshard/sdk/internal/engine/core/portableMath": 3,
+    "@wildshard/sdk/internal/engine/core/portableMathFirst": 5,
+    "@wildshard/sdk/internal/engine/core/practiceRoom": 1,
+    "@wildshard/sdk/internal/engine/core/practiceRoomState": 1,
+    "@wildshard/sdk/internal/engine/core/workSlice": 1,
+    "@wildshard/sdk/internal/engine/entities/animalPose": 1,
+    "@wildshard/sdk/internal/engine/entities/animalRig": 1,
+    "@wildshard/sdk/internal/engine/entities/AnimalSim": 4,
+    "@wildshard/sdk/internal/engine/entities/AnimalView": 1,
+    "@wildshard/sdk/internal/engine/entities/species/registry": 2,
+    "@wildshard/sdk/internal/engine/entities/species/rigs": 2,
+    "@wildshard/sdk/internal/engine/fx/groundFx": 1,
+    "@wildshard/sdk/internal/engine/game/boss/arenaRoomRows": 1,
+    "@wildshard/sdk/internal/engine/game/boss/arenaRoomView": 1,
+    "@wildshard/sdk/internal/engine/game/boss/headlessArenaViews": 1,
+    "@wildshard/sdk/internal/engine/game/boss/headlessCloudBody": 1,
+    "@wildshard/sdk/internal/engine/game/boss/native": 1,
+    "@wildshard/sdk/internal/engine/game/boss/openArenaBrain": 1,
+    "@wildshard/sdk/internal/engine/game/boss/openArenaFight": 1,
+    "@wildshard/sdk/internal/engine/game/boss/openArenaNative": 1,
+    "@wildshard/sdk/internal/engine/game/boss/patrolNative": 1,
+    "@wildshard/sdk/internal/engine/game/boss/slotLaw": 1,
+    "@wildshard/sdk/internal/engine/game/boss/slotsNative": 1,
+    "@wildshard/sdk/internal/engine/game/compendium/rules": 1,
+    "@wildshard/sdk/internal/engine/game/eliteSystem": 1,
+    "@wildshard/sdk/internal/engine/game/grid/assembly": 2,
+    "@wildshard/sdk/internal/engine/game/grid/simulation": 1,
+    "@wildshard/sdk/internal/engine/game/identity": 3,
+    "@wildshard/sdk/internal/engine/game/inventoryLaw": 1,
+    "@wildshard/sdk/internal/engine/game/ledger": 3,
+    "@wildshard/sdk/internal/engine/game/loadout/itemCatalogue": 1,
+    "@wildshard/sdk/internal/engine/game/loot/Bounty": 1,
+    "@wildshard/sdk/internal/engine/game/loot/coinAmounts": 1,
+    "@wildshard/sdk/internal/engine/game/loot/coinBurstState": 1,
+    "@wildshard/sdk/internal/engine/game/loot/coinModel": 1,
+    "@wildshard/sdk/internal/engine/game/loot/CoinMotion": 1,
+    "@wildshard/sdk/internal/engine/game/loot/deaths": 1,
+    "@wildshard/sdk/internal/engine/game/loot/exchange": 1,
+    "@wildshard/sdk/internal/engine/game/loot/Owned": 1,
+    "@wildshard/sdk/internal/engine/game/loot/Purse": 1,
+    "@wildshard/sdk/internal/engine/game/loot/tableRows": 1,
+    "@wildshard/sdk/internal/engine/game/models/binarySource": 2,
+    "@wildshard/sdk/internal/engine/game/models/fixedDraws": 1,
+    "@wildshard/sdk/internal/engine/game/models/islandLibrary": 1,
+    "@wildshard/sdk/internal/engine/game/models/pickupRows": 1,
+    "@wildshard/sdk/internal/engine/game/models/specimenCatalogue": 2,
+    "@wildshard/sdk/internal/engine/game/models/worldSceneCatalogue": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/animation": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/bakedGeometry": 2,
+    "@wildshard/sdk/internal/engine/game/plugin/channelPrograms": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/channels": 2,
+    "@wildshard/sdk/internal/engine/game/plugin/creatureFrame": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/director": 2,
+    "@wildshard/sdk/internal/engine/game/plugin/geometry": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/mover": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/nativeItems": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/quests": 2,
+    "@wildshard/sdk/internal/engine/game/plugin/scene": 1,
+    "@wildshard/sdk/internal/engine/game/plugin/simulation": 8,
+    "@wildshard/sdk/internal/engine/game/plugin/ui": 1,
+    "@wildshard/sdk/internal/engine/game/population/actorProjectionV2": 1,
+    "@wildshard/sdk/internal/engine/game/population/census": 2,
+    "@wildshard/sdk/internal/engine/game/population/encounterBook": 1,
+    "@wildshard/sdk/internal/engine/game/population/encounterIntake": 1,
+    "@wildshard/sdk/internal/engine/game/population/environment": 1,
+    "@wildshard/sdk/internal/engine/game/population/groupNotices": 1,
+    "@wildshard/sdk/internal/engine/game/population/nativeBake": 3,
+    "@wildshard/sdk/internal/engine/game/population/returnProgram": 4,
+    "@wildshard/sdk/internal/engine/game/population/spawnScript": 1,
+    "@wildshard/sdk/internal/engine/game/quest/carriedRound": 1,
+    "@wildshard/sdk/internal/engine/game/quest/chapterDecision": 1,
+    "@wildshard/sdk/internal/engine/game/quest/chapterFlow": 1,
+    "@wildshard/sdk/internal/engine/game/quest/chapterRecords": 1,
+    "@wildshard/sdk/internal/engine/game/quest/contractBoard": 1,
+    "@wildshard/sdk/internal/engine/game/quest/contracts": 1,
+    "@wildshard/sdk/internal/engine/game/quest/declared": 1,
+    "@wildshard/sdk/internal/engine/game/quest/effectPresentation": 1,
+    "@wildshard/sdk/internal/engine/game/quest/effects": 1,
+    "@wildshard/sdk/internal/engine/game/quest/figureOrbit": 1,
+    "@wildshard/sdk/internal/engine/game/quest/interactionRows": 4,
+    "@wildshard/sdk/internal/engine/game/quest/nativeComposition": 1,
+    "@wildshard/sdk/internal/engine/game/quest/nativeInputs": 1,
+    "@wildshard/sdk/internal/engine/game/quest/questObservation": 1,
+    "@wildshard/sdk/internal/engine/game/riding/companions": 1,
+    "@wildshard/sdk/internal/engine/game/riding/native": 1,
+    "@wildshard/sdk/internal/engine/game/riding/nativePopulation": 1,
+    "@wildshard/sdk/internal/engine/game/riding/nativeTaming": 1,
+    "@wildshard/sdk/internal/engine/game/riding/pastureCues": 1,
+    "@wildshard/sdk/internal/engine/game/saves": 1,
+    "@wildshard/sdk/internal/engine/game/shard/context": 1,
+    "@wildshard/sdk/internal/engine/game/shard/declaredRows": 2,
+    "@wildshard/sdk/internal/engine/game/shardfile/armsSlots": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/bakedTiles": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/buildingCloud": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/buildingDoor": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/customSchema": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/declaredPortalRide": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/entryOwners": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/groupRuntime": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/lentLooks": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/nativeAssembly": 2,
+    "@wildshard/sdk/internal/engine/game/shardfile/nativeAssemblyHosts": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/nativeAssemblyInput": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/nativePlan": 2,
+    "@wildshard/sdk/internal/engine/game/shardfile/nativeRuntimeLoans": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/sceneDressing": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/sceneHandles": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/serverSkinRigs": 3,
+    "@wildshard/sdk/internal/engine/game/shardfile/shardFolder": 4,
+    "@wildshard/sdk/internal/engine/game/shardfile/skinPlayback": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/wholeGeometryPieces": 1,
+    "@wildshard/sdk/internal/engine/game/shardfile/worldAssembly": 1,
+    "@wildshard/sdk/internal/engine/game/systems/npc/figureRows": 1,
+    "@wildshard/sdk/internal/engine/game/systems/npc/kitFigure": 1,
+    "@wildshard/sdk/internal/engine/game/weapons/heldBowBase": 1,
+    "@wildshard/sdk/internal/engine/game/weapons/heldLauncher": 1,
+    "@wildshard/sdk/internal/engine/game/weapons/nativeHeld": 1,
+    "@wildshard/sdk/internal/engine/host/author": 3,
+    "@wildshard/sdk/internal/engine/host/formatJsonSchema": 3,
+    "@wildshard/sdk/internal/engine/host/openWorld": 7,
+    "@wildshard/sdk/internal/engine/host/tickWorkerHost": 1,
+    "@wildshard/sdk/internal/engine/input/netButtons": 2,
+    "@wildshard/sdk/internal/engine/models/model": 1,
+    "@wildshard/sdk/internal/engine/models/nativeGeometry": 1,
+    "@wildshard/sdk/internal/engine/models/place": 1,
+    "@wildshard/sdk/internal/engine/net/client": 1,
+    "@wildshard/sdk/internal/engine/net/room": 1,
+    "@wildshard/sdk/internal/engine/net/simWorld": 1,
+    "@wildshard/sdk/internal/engine/net/transport": 1,
+    "@wildshard/sdk/internal/engine/physics/box": 1,
+    "@wildshard/sdk/internal/engine/physics/heightPatch": 1,
+    "@wildshard/sdk/internal/engine/physics/mover": 1,
+    "@wildshard/sdk/internal/engine/physics/navmesh": 2,
+    "@wildshard/sdk/internal/engine/physics/query": 3,
+    "@wildshard/sdk/internal/engine/physics/surface": 1,
+    "@wildshard/sdk/internal/engine/player/firstPersonArms": 1,
+    "@wildshard/sdk/internal/engine/player/modes": 1,
+    "@wildshard/sdk/internal/engine/quest/core": 1,
+    "@wildshard/sdk/internal/engine/quest/dialogueClock": 1,
+    "@wildshard/sdk/internal/engine/quest/discovery": 1,
+    "@wildshard/sdk/internal/engine/quest/players": 1,
+    "@wildshard/sdk/internal/engine/saves/store": 3,
+    "@wildshard/sdk/internal/engine/script/decision": 2,
+    "@wildshard/sdk/internal/engine/script/groupStepV2": 1,
+    "@wildshard/sdk/internal/engine/script/host": 6,
+    "@wildshard/sdk/internal/engine/script/moduleV2": 1,
+    "@wildshard/sdk/internal/engine/script/viewLane": 1,
+    "@wildshard/sdk/internal/engine/sim": 6,
+    "@wildshard/sdk/internal/engine/sim/actRoutes": 4,
+    "@wildshard/sdk/internal/engine/sim/cableTraversal": 1,
+    "@wildshard/sdk/internal/engine/sim/encounterRows": 1,
+    "@wildshard/sdk/internal/engine/sim/leadPlayer": 7,
+    "@wildshard/sdk/internal/engine/sim/restore": 7,
+    "@wildshard/sdk/internal/engine/sim/shardRows": 2,
+    "@wildshard/sdk/internal/engine/sim/shore": 1,
+    "@wildshard/sdk/internal/engine/test/builtFolder": 2,
+    "@wildshard/sdk/internal/engine/test/headless-native": 5,
+    "@wildshard/sdk/internal/engine/test/headless-worker": 3,
+    "@wildshard/sdk/internal/engine/test/headless/admittedFolderCache": 3,
+    "@wildshard/sdk/internal/engine/test/headless/checkedReplayPipeline": 2,
+    "@wildshard/sdk/internal/engine/test/headless/folderSession": 1,
+    "@wildshard/sdk/internal/engine/test/headless/nativeBounds": 4,
+    "@wildshard/sdk/internal/engine/test/headless/processUsage": 3,
+    "@wildshard/sdk/internal/engine/test/headless/ropeBodies": 3,
+    "@wildshard/sdk/internal/engine/test/simState": 5,
+    "@wildshard/sdk/internal/engine/world/interact/barrel": 1,
+    "@wildshard/sdk/internal/engine/world/interact/flags": 2,
+    "@wildshard/sdk/internal/engine/world/interact/prompts": 1,
+    "@wildshard/sdk/internal/engine/world/lowpolyKit": 1,
+    "@wildshard/sdk/internal/engine/world/registry": 1,
+    "@wildshard/sdk/internal/engine/world/scalarChannel": 1,
+    "@wildshard/sdk/internal/engine/world/skyRig": 2,
+    "@wildshard/sdk/internal/engine/world/steppeWind": 1,
+    "@wildshard/sdk/internal/materialGraphFiles": 3,
+    "@wildshard/sdk/kit/bakedGeometry": 2,
+    "@wildshard/sdk/kit/geometryPack": 3,
+    "@wildshard/sdk/ledger": 6,
+    "@wildshard/sdk/materials": 6,
+    "@wildshard/sdk/math/portableMath": 6,
+    "@wildshard/sdk/modes": 4,
+    "@wildshard/sdk/movers": 4,
+    "@wildshard/sdk/nativePopulationRows": 2,
+    "@wildshard/sdk/noise": 3,
+    "@wildshard/sdk/numericScriptV2": 4,
+    "@wildshard/sdk/outputProduct": 2,
+    "@wildshard/sdk/package.json": 11,
+    "@wildshard/sdk/phasedBoss": 2,
+    "@wildshard/sdk/physics": 4,
+    "@wildshard/sdk/places": 2,
+    "@wildshard/sdk/platformSections": 8,
+    "@wildshard/sdk/projectDecisions": 1,
+    "@wildshard/sdk/projectGeneration": 8,
+    "@wildshard/sdk/projectOutput": 6,
+    "@wildshard/sdk/questGraph": 2,
+    "@wildshard/sdk/quests": 4,
+    "@wildshard/sdk/random": 5,
+    "@wildshard/sdk/returnProjectionV2": 4,
+    "@wildshard/sdk/rows": 5,
+    "@wildshard/sdk/scene": 2,
+    "@wildshard/sdk/scene/author": 4,
+    "@wildshard/sdk/scene/canvas": 2,
+    "@wildshard/sdk/scene/creature": 4,
+    "@wildshard/sdk/scene/lower": 1,
+    "@wildshard/sdk/scene/shard": 4,
+    "@wildshard/sdk/scene/shardfile": 1,
+    "@wildshard/sdk/sections": 4,
+    "@wildshard/sdk/sourceReader": 1,
+    "@wildshard/sdk/spawns": 1,
+    "@wildshard/sdk/species": 5,
+    "@wildshard/sdk/species/clips": 3,
+    "@wildshard/sdk/species/toRows": 5,
+    "@wildshard/sdk/speciesBrains": 4,
+    "@wildshard/sdk/weapons/firearmRows": 2,
+    "@wildshard/sdk/weapons/thrownProfile": 1,
+    "@wildshard/sdk/worldScenes": 6,
+    "bin:sharddev": 11,
+    "bin:wildshard": 11,
+    "verb:build": 11,
+    "verb:build-shards": 7,
+    "verb:check": 11,
+    "verb:dev": 8,
+    "verb:memory": 1,
+    "verb:new": 11,
+    "verb:prepare": 11,
+    "verb:prove": 1,
+    "verb:status": 11,
+    "verb:update": 11,
+    "verb:upload": 11,
+    "verb:watch": 3
+  }
 }

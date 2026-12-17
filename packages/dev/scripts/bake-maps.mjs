@@ -69,7 +69,7 @@ function bake(arg) {
   });
   // what stands on a "hideStanding" mesh hides with it: every instance of a visible instanced mesh rooted on the top of one of
   // that mesh's instances, within 80 % of its half width of its origin and from 4 m under to 6 m over the origin's height (a
-  // fir on the turf; never a bridge plank or an updraft streak passing under, over or beside it). Sky Reach's sky-isle firs
+  // fir on the turf; never a bridge plank or an updraft streak passing under, over or beside it). a sky shard's island firs
   // share the archipelago's one forest.
   const M = g.camera.matrixWorld.clone(), V = g.camera.position.clone(), zero = M.clone().makeScale(0, 0, 0);
   const boxes = []; // per hidden instance: its origin (ox, oy, oz) and its top's reach r
@@ -170,7 +170,7 @@ try {
     const context = await browser.newContext({ viewport: { width: TILE + 100, height: TILE + 100 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
     await saveFixture(context, { scope: 'device', key: 'devMode', data: true }); // Developer-only shards boot too
     // the parity harness's page (scripts/parity/init.mjs), so two bakes of one build are the same bytes: the session's seed
-    // and Math.random pinned (a live page salts its seed from crypto: Sky Reach's cosmetic stream drew different island
+    // and Math.random pinned (a live page salts its seed from crypto: one sky shard's cosmetic stream drew different island
     // meshes, op-sky81), the capture clock (every frame 1/30 s of game time), the animals held where they spawn, and the
     // world's frames held at ws:ready until the bake advances them (a wall-clock wait moved creatures, rotors and drifting
     // things by however many frames the machine drew, op-sky82)

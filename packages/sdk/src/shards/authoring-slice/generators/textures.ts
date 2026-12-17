@@ -1,4 +1,4 @@
-// Procedural textures, ported from the Mossgate cleanroom (mossgate-cleanroom eac5bb8 src/textures.js). The painters are the
+// Procedural textures, ported from the template cleanroom (eac5bb8 src/textures.js). The painters are the
 // cleanroom's own lines; only `canvas()` / `new CanvasTexture(c)` became `paint` / `paintCanvas`, which run at compile time.
 import type { DataTexture } from 'three';
 import { paint } from '@wildshard/sdk/scene/author';

@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { memoryTargetWarnings } from '@wildshard/format/budget';
 import { builtSceneShardfile } from '@wildshard/sdk/scene/shardfile';
 import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
-import { mossgate } from '../src/shards/mossgate/generators/shard';
-import { gameplay } from '../src/shards/mossgate/generators/gameplay';
+import { mossgate } from '../src/shards/starter/generators/shard';
+import { gameplay } from '../src/shards/starter/generators/gameplay';
 import { performanceTargetIssues } from '../src/sharddev/reportCard';
 import { budgetReport, partBudgets } from '../src/sharddev/scene/budget';
 

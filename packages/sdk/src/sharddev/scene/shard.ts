@@ -5,7 +5,7 @@
  * import * as THREE from 'three';
  * import { defineShard } from '@wildshard/sdk/scene/shard';
  * import { paint, solid, Water } from '@wildshard/sdk/scene/author';
- * export default defineShard({ slug: 'mossgate', name: 'Mossgate Hollow' }, (world) => {
+ * export default defineShard({ slug: 'my-shard', name: 'My Shard' }, (world) => {
  *   world.part('hut', (hut) => hut.add(solid(new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.3), stone))));
  * });
  * ```

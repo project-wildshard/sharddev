@@ -144,7 +144,7 @@ function byMaterial(name: string, parts: readonly SkinnedPart[]): SkinnedPart[] 
   });
 }
 
-/** The `platform.skin` look's binding beside a rig row (shard-brasscap `src/sources/bandit.skin.json` has the shape). */
+/** The `platform.skin` look's binding beside a rig row (a mesa shard's `src/sources/bandit.skin.json` has the shape). */
 export interface CreatureBinding {
   /** Clips that loop (`idle`, `walk`); the rest play once. */
   readonly loops: readonly string[];
