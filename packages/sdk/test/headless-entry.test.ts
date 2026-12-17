@@ -23,13 +23,13 @@ test('the engine is a peer of the sdk, so each re-export resolves the shard\'s o
 
 test('every harness path the shards read has its sdk row, and each file re-exports exactly that engine path', () => {
   expect(rows.map(([key]) => key.slice('./headless/'.length)).sort()).toEqual([
-    'app/resources', 'app/scope', 'core/tier', 'game/shardCook', 'game/shardfile/outputDescriptor', 'game/shardfile/serverPack', 'game/systems/viewmodel/armRig', 'game/types',
+    'app/scope', 'core/tier', 'game/shardCook', 'game/shardfile/outputDescriptor', 'game/shardfile/serverPack', 'game/systems/viewmodel/armRig', 'game/types',
     'host/headless', 'host/headlessFolder', 'host/headlessJourney', 'host/headlessRuntime', 'host/headlessSections', 'host/headlessTape',
     'host/tickProtocol', 'physics/rapier', 'scripts/authored-manifest.mjs', 'scripts/bake-input-hashes.mjs', 'scripts/bake-loader.mjs',
     'scripts/bake-output.mjs', 'scripts/built-folder.mjs', 'scripts/debug-settings.mjs', 'scripts/format-hook.mjs',
     'scripts/frame-floor-grid.mjs', 'scripts/frame-floor-navigation.mjs', 'scripts/frame-floor-settings.mjs',
     'scripts/native-recorder-cache.mjs', 'scripts/program-discovery.mjs', 'scripts/proof-state.mjs', 'scripts/shard-outputs.mjs', 'scripts/shardfile-inputs.mjs',
-    'scripts/sim-node-loader.mjs', 'scripts/tile-bake-report.mjs', 'scripts/zone-entry.mjs', 'sim/snapshot', 'test/FakeGame', 'world/Heightfield',
+    'scripts/sim-node-loader.mjs', 'scripts/tile-bake-report.mjs', 'scripts/zone-entry.mjs', 'sim/snapshot', 'test/FakeGame',
     'world/terrainHeight',
   ]);
   const require = createRequire(resolve(SDK, 'package.json'));
@@ -91,7 +91,7 @@ const HA5_MOVED: ReadonlyMap<string, string> = new Map([
   ['player/firstPersonArms', 'game/weapons/bow/firstPersonArms'],
 ]);
 test('every internal engine row re-exports exactly its engine path, resolves, and names SI8 as its removal', () => {
-  expect(internal.length).toBeGreaterThan(200);
+  expect(internal.length).toBeGreaterThan(190);
   const require = createRequire(resolve(SDK, 'package.json'));
   for (const [key, file] of internal) {
     const path = key.slice('./internal/engine/'.length), engine = `@wildshard/engine/${HA5_MOVED.get(path) ?? path}`, text = readFileSync(resolve(SDK, file), 'utf8');
