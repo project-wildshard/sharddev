@@ -410,7 +410,6 @@
     "./internal/engine/game/shardfile/wholeGeometryPieces": "internal",
     "./internal/engine/game/shardfile/worldAssembly": "internal",
     "./internal/engine/game/shardfile/worldSenses": "internal",
-    "./internal/engine/game/stealth/stealthLaw": "internal",
     "./internal/engine/game/systems/npc/figureRows": "internal",
     "./internal/engine/game/systems/npc/kitFigure": "internal",
     "./internal/engine/game/weapons/heldBowBase": "internal",

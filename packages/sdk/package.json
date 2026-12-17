@@ -485,7 +485,6 @@
     "./internal/engine/game/shardfile/wholeGeometryPieces": "./src/sharddev/internal-engine/game/shardfile/wholeGeometryPieces.ts",
     "./internal/engine/game/shardfile/worldAssembly": "./src/sharddev/internal-engine/game/shardfile/worldAssembly.ts",
     "./internal/engine/game/shardfile/worldSenses": "./src/sharddev/internal-engine/game/shardfile/worldSenses.ts",
-    "./internal/engine/game/stealth/stealthLaw": "./src/sharddev/internal-engine/game/stealth/stealthLaw.ts",
     "./internal/engine/game/systems/npc/figureRows": "./src/sharddev/internal-engine/game/systems/npc/figureRows.ts",
     "./internal/engine/game/systems/npc/kitFigure": "./src/sharddev/internal-engine/game/systems/npc/kitFigure.ts",
     "./internal/engine/game/weapons/heldBowBase": "./src/sharddev/internal-engine/game/weapons/heldBowBase.ts",

@@ -359,7 +359,6 @@
   "@wildshard/sdk/internal/engine/game/shardfile/wholeGeometryPieces",
   "@wildshard/sdk/internal/engine/game/shardfile/worldAssembly",
   "@wildshard/sdk/internal/engine/game/shardfile/worldSenses",
-  "@wildshard/sdk/internal/engine/game/stealth/stealthLaw",
   "@wildshard/sdk/internal/engine/game/systems/npc/figureRows",
   "@wildshard/sdk/internal/engine/game/systems/npc/kitFigure",
   "@wildshard/sdk/internal/engine/game/weapons/heldBowBase",
