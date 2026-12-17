@@ -21,6 +21,9 @@ function installedEngine() {
   try {
     return { engine, pin, probe: (callerEngine ? caller : sdk).resolve(PROBE) };
   } catch (error) {
+    // Engine 0.1.154 dropped the export key (engine cf75dfad1) but still ships the file; read it from the package.
+    const shipped = resolve(dirname(engine), 'src/scripts/boot-memory-peak.mjs');
+    if (existsSync(shipped)) return { engine, pin, probe: shipped };
     throw new Error(`wildshard memory: engine ${pin} does not export the boot memory probe`, { cause: error });
   }
 }
