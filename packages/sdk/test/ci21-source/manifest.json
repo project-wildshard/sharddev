@@ -155,10 +155,10 @@
       "targetTests": [
         "map keys ignore installed launchers while retaining source and lockfile bytes",
         "%s map names exactly the SDK files its generators reach",
-        "SDK-owned maps declare their program and its defining raster inputs",
+        "the ground-map raster declares its defining inputs",
         "%s map declarations invalidate on raster and scene edits"
       ],
-      "targetSha256": "24e1604740950ed2d4c67e56eaf3ed522c3d873bb4c43ce8bb0103098b3cbcfa",
+      "targetSha256": "b6978a467c50fd541117ccc4a1a2fc24469097007caacd4c6cf8fe284a0e3201",
       "ownerProofs": [
         {
           "owner": "driftwood-isle",

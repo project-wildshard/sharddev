@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { dirname, resolve } from 'node:path';
 import ts from '@typescript/typescript6';
 import { expect, test } from 'vitest';
-import { mapInputHashes, mapTilesHash, mapInputRoots, mapSettings } from '@wildshard/engine/scripts/map-hash.mjs';
+import { mapInputHashes, mapTilesHash, mapInputRoots } from '@wildshard/engine/scripts/map-hash.mjs';
 
 test('map keys ignore installed launchers while retaining source and lockfile bytes', () => {
   mkdirSync('tmp', { recursive: true });
@@ -59,8 +59,8 @@ function generatorClosure(shard: string): Set<string> {
 }
 
 // A map hashes the SDK files it reads, so an export or a file it doesn't read can't rewrite a template's bytes. The retired
-// Template's row went with it (TEMPLATE-E2E TR-11): Mossgate draws its map from its scene with no map inputs, and Ink Cel
-// Valley's map names its program (the case below).
+// Template's row went with it (TEMPLATE-E2E TR-11): Mossgate draws its map from its scene with no map inputs; Ink Cel
+// Valley, the one map with its own program, is deleted.
 test.each(['pastel-plain'])('%s map names exactly the SDK files its generators reach', (slug) => {
   const shard = resolve('src/shards', slug), sdk = [`${resolve('src/sharddev')}/`, `${resolve('src/commons')}/`];
   const owned = (file: string): boolean => sdk.some(prefix => `${file}/`.startsWith(prefix));
@@ -70,15 +70,7 @@ test.each(['pastel-plain'])('%s map names exactly the SDK files its generators r
   expect(declared).toEqual([...generatorClosure(shard)].filter(owned).sort());
 }, 60_000);
 
-test('SDK-owned maps declare their program and its defining raster inputs', () => {
-  // Open Plots paints each output inside its product; other maps have a named map program.
-  for (const slug of ['ink-cel-valley']) {
-    const dir = resolve('src/shards', slug), roots = mapInputRoots(dir);
-    const program = resolve(dir, 'generators/mapProgram.ts');
-    expect(mapSettings(dir).inputs.length).toBeGreaterThan(0);
-    expect(roots.some(root => program === root || program.startsWith(`${root}/`))).toBe(true);
-    expect(programInputs(program), `${slug} raster entry`).toContain(resolve('src/sharddev/bake/groundMap.ts'));
-  }
+test('the ground-map raster declares its defining inputs', () => {
   const rasterInputs = programInputs(resolve('src/sharddev/bake/groundMap.ts'));
   for (const source of ['mapScenes', 'mapRaster']) {
     expect(rasterInputs).toContain(resolve(`src/sharddev/bake/${source}.ts`));

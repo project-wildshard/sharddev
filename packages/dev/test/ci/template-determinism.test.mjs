@@ -23,7 +23,7 @@ function bytes(directory, prefix = '') {
   }).sort(([a], [b]) => a.localeCompare(b));
 }
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, replaced the retired Template here.
-for (const slug of ['mossgate', 'ink-cel-valley', 'pastel-plain']) test(`${slug}: two cold bakes and moved source publish identical bytes`, { timeout: 120_000 }, () => {
+for (const slug of ['mossgate', 'pastel-plain']) test(`${slug}: two cold bakes and moved source publish identical bytes`, { timeout: 120_000 }, () => {
   const source = join(app, 'src/shards', slug), moved = join(app, 'relocated', slug);
   // A7: the files a shard mounts are its own static/, so they travel with the source.
   cpSync(resolve('src/shards', slug), source, { recursive: true });

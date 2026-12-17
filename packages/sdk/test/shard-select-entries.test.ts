@@ -8,7 +8,6 @@ import { installShards, shards } from '../src/client/game/shard/list';
 import { buildTitleDeck, titleCards, type TitleCard } from '../src/client/game/titleDeck';
 import { SHARDS } from '../src/shards.generated';
 import plots from '../src/shards/open-plots/outputs.json' with { type: 'json' };
-import inkManifest from '../src/shards/ink-cel-valley/manifest.json' with { type: 'json' };
 import pastelManifest from '../src/shards/pastel-plain/manifest.json' with { type: 'json' };
 import productBootSources from '../src/shards/open-plots/data/nightMarketBootSources.json' with { type: 'json' };
 import { chunkFiles } from '../src/client/engine/boot/manifest';
@@ -101,7 +100,6 @@ const buildOutPlots = ['frostline-peaks', 'lantern-bayou', 'ember-forge', 'mossl
  * native geometry products needed to regenerate full discovery bindings. */
 function selectionManifests(): readonly ShardManifest[] {
   const flags = new Map(plots.outputs.map(output => [output.slug, output.manifest.shardSelect]));
-  flags.set(inkManifest.slug, inkManifest.shardSelect);
   flags.set(pastelManifest.slug, pastelManifest.shardSelect);
   const result: ShardManifest[] = [];
   for (const manifest of SHARDS) {
@@ -126,7 +124,7 @@ test('G991 pins six public Shard Select cards and only two Developer templates',
   expect(plotSlugs.size).toBe(plots.outputs.length);
   for (const output of plots.outputs) expect(output.manifest.shardSelect).toBe(false);
   for (const manifest of registered.filter(item => plotSlugs.has(item.slug)
-    || item.slug === 'ink-cel-valley' || item.slug === 'pastel-plain')) {
+    || item.slug === 'pastel-plain')) {
     expect(manifest.shardSelect).toBe(false);
   }
   expect(SHARDS.filter(item => plotSlugs.has(item.slug)).map(item => item.slug).sort()).toEqual([...plotSlugs].sort());

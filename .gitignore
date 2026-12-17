@@ -17,7 +17,6 @@ blob-report/
 tmp/
 .cache/
 out/
-/packages/sdk/src/shards/ink-cel-valley/discovery.generated.ts
 /packages/sdk/src/shards/pastel-plain/discovery.generated.ts
 
 # Packed shardfile output written next to a shard by old pack recipes; build:shards writes out/ instead

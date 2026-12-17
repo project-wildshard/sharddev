@@ -5,10 +5,6 @@
     {
       "slug": "pastel-plain",
       "directory": "out/pastel-plain"
-    },
-    {
-      "slug": "ink-cel-valley",
-      "directory": "out/ink-cel-valley"
     }
   ],
   "generic": true
