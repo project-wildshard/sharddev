@@ -57,18 +57,18 @@ test('each inline schema keeps the existing independent plain-JSON cap', () => {
 });
 
 test("a first-party build's named JSON parses without its schema; an external product's validates", async () => {
-  const schema=registeredJsonSchema('models/shape-book.json'),good=[{slot:'shape',channels:[],file:'shape.glb'}],bad=[{slot:'shape'}];
+  const schema=registeredJsonSchema('models/fixed-draws/shape.json'),good=[{slot:'shape',channels:[],file:'shape.glb'}],bad=[{slot:'shape'}];
   const identity = { slug: 'named-built', name: 'Named built', author: 'Wildshard', revision: 1, seed: 1 };
   const product = (value: unknown, builtJson: boolean) => createShardFolder({ slug: identity.slug, revision: 1, shardfile: emptyShardfile(identity),
-    sections: new Map(), files: new Map([['models/shape-book.json', { hash: 'a'.repeat(64), url: 'https://example.test/rows', jsonSchema: schema }]]),
+    sections: new Map(), files: new Map([['models/fixed-draws/shape.json', { hash: 'a'.repeat(64), url: 'https://example.test/rows', jsonSchema: schema }]]),
     read: () => Promise.resolve(encode(value)), builtJson });
   // the build refuses malformed rows before they reach a product
-  expect(() => nameBlob('models/shape-book.json', 'json', encode(bad), { jsonSchema: schema })).toThrow('refuses its schema');
-  expect(await product(good, true).json('models/shape-book.json')).toEqual(good);
-  expect(await product(good, false).json('models/shape-book.json')).toEqual(good);
-  await expect(product(bad, false).json('models/shape-book.json')).rejects.toThrow('refuses its schema');
+  expect(() => nameBlob('models/fixed-draws/shape.json', 'json', encode(bad), { jsonSchema: schema })).toThrow('refuses its schema');
+  expect(await product(good, true).json('models/fixed-draws/shape.json')).toEqual(good);
+  expect(await product(good, false).json('models/fixed-draws/shape.json')).toEqual(good);
+  await expect(product(bad, false).json('models/fixed-draws/shape.json')).rejects.toThrow('refuses its schema');
   // a built read still refuses bytes that are not canonical JSON
   await expect(createShardFolder({ slug: identity.slug, revision: 1, shardfile: emptyShardfile(identity), sections: new Map(),
-    files: new Map([['models/shape-book.json', { hash: 'a'.repeat(64), url: 'https://example.test/rows', jsonSchema: schema }]]),
-    read: () => Promise.resolve(new TextEncoder().encode('[[-0]]')), builtJson: true }).json('models/shape-book.json')).rejects.toThrow('canonical numbers');
+    files: new Map([['models/fixed-draws/shape.json', { hash: 'a'.repeat(64), url: 'https://example.test/rows', jsonSchema: schema }]]),
+    read: () => Promise.resolve(new TextEncoder().encode('[[-0]]')), builtJson: true }).json('models/fixed-draws/shape.json')).rejects.toThrow('canonical numbers');
 });

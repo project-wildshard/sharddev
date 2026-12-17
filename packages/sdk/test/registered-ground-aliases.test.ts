@@ -11,8 +11,8 @@ import {fixtureJsonCheck} from './fixtures/productFile';
 const cover={name:'cover',placement:'logs',mesh:'cover.mesh',userData:{active:true}};
 const meadow={seed:29,world:{res:2,size:20,water:-100,wet:'raster',pond:'raster'},trails:[],
  river:{from:-6,step:4,values:[[-0,1],[2,3],[-2,7]]},meadow:{short:[],tall:[],bare:[],valley:.4,plateau:.7}};
-const roots=[{name:'world/cover-composition.json',schema:CoverCompositionSchema,source:'@wildshard/format/streamedCover#CoverCompositionSchema',value:cover,invalid:{...cover,userData:{active:1}}},
- {name:'world/meadow.json',schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema',value:meadow,invalid:{...meadow,river:{...meadow.river,step:0}}}]as const;
+const roots=[{name:'world/compositions/cover.json',schema:CoverCompositionSchema,source:'@wildshard/format/streamedCover#CoverCompositionSchema',value:cover,invalid:{...cover,userData:{active:1}}},
+ {name:'world/population-fields/meadow.json',schema:PopulationFieldSchema,source:'@wildshard/format/populationEnvironment#PopulationFieldSchema',value:meadow,invalid:{...meadow,river:{...meadow.river,step:0}}}]as const;
 for(const root of roots){
  test(`${root.name} preserves the complete native root and original JSON bytes`,()=>{
   expect(registeredJsonContract(root.name).schema).toBe(root.schema);const schema=registeredJsonSchema(root.name);

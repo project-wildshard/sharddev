@@ -7,7 +7,7 @@ import { emptyShardfile } from '@wildshard/engine/host/author';
 import { createShardFolder } from '@wildshard/engine/game/shardfile/shardFolder';
 
 // HA22 (format 0.117) retired look/creature-looks.json; the species book keeps the packed looks
-const names = ['actors/species-looks.json'] as const;
+const names = ['look/creature-books/species.json'] as const;
 const raw = { poses: {}, rows: [] };
 const bytes = () => new TextEncoder().encode(JSON.stringify(raw));
 

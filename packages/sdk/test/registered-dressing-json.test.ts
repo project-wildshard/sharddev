@@ -8,7 +8,7 @@ import {createShardFolder} from '@wildshard/engine/game/shardfile/shardFolder';
 import {emptyShardfile} from '@wildshard/engine/host/author';
 import {fixtureJsonCheck} from './fixtures/productFile';
 
-const names=['world/dressing-phone.json','world/dressing-desktop.json'] as const;
+const names=['world/dressings/phone.json','world/dressings/desktop.json'] as const;
 const value={name:'registered-dressing',catalogues:[],packs:{},geometry:{},materials:{},layers:[],statics:[],animations:[]};
 const bytes=new TextEncoder().encode(encodeCanonicalJson(value));
 const identity={slug:'dressing-native-contract',name:'Dressing',author:'Fixture',revision:1,seed:1};

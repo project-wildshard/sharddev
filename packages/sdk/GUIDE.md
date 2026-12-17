@@ -2280,7 +2280,7 @@ meadow (shard-format 0.89.0 deleted `world/field`, which had no user; one water 
 ### `quest`
 
 A quest's native hosts (chapters, kill steps, body scripts and the composition), in install order. **Switched on:** a
-`hosts` row in `server/quest`. **Used by:** none yet; Driftwood and Pine move to it (FP16b, FP16c).
+`servers` row in `quests/quests`. **Used by:** none yet; Driftwood and Pine move to it (FP16b, FP16c).
 **Row:** FP16.
 
 ### `grapple`

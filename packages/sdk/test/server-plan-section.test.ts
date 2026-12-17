@@ -4,7 +4,7 @@ import { emitPlatformSections } from '../src/sharddev/platformSections';
 
 // SHARD-COMPAT HS6d (meta): the SDK writes the server's `server/plan` beside `client/plan`, byte for byte, once the pinned
 // format names the section (HS6b); against an older format it writes what it wrote before.
-const plan = { version: 1, features: [{ kind: 'debug.expose', name: 'hs6d' }] };
+const plan = { version: 1, features: [{ kind: 'world.scenes' }] };
 
 test('server/plan rides beside client/plan exactly when the format names it', () => {
   const emitted = emitPlatformSections(new Map<PlatformDataSectionName, unknown>([['client/plan', plan]]));

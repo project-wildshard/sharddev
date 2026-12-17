@@ -32,7 +32,7 @@ const weld={id:'native-weld',root:'root',nodes:[{kind:'group',id:'branch',parent
   resources:[{id:'geometry',kind:'geometry',source:{library:'shared',model:'marker'}}],
   placements:['marker'],sets:[{id:'markers',name:'Markers',file:'markers.json',members:['marker']}],culls:[]};
 const roots=[
-  {names:['world/forest-page.json'],schema:ForestPageSchema,source:'@wildshard/format/forestPage#ForestPageSchema',
+  {names:['world/biome-pages/forest.json'],schema:ForestPageSchema,source:'@wildshard/format/forestPage#ForestPageSchema',
     value:forest,invalid:{...forest,sliceMs:0}},
   {names:['scenes/cascade.json','scenes/cove.json','scenes/hibiscus.json','scenes/logs.json','scenes/moorings.json',
     'scenes/palms.json','scenes/pool.json','scenes/quest-rides.json','scenes/reef.json','scenes/rocks.json',
@@ -45,7 +45,7 @@ const roots=[
   {names:['look/fish-draw.json','look/gull-draw.json','look/wildlife-draw.json'],
     schema:PosedLibrarySchema,source:'@wildshard/format/namedJsonContracts#PosedLibrarySchema',value:posed,
     invalid:{...posed,assets:{...posed.assets,channels:[{name:'position',source:'position',width:5}]}}},
-  {names:['world/casts.json','world/fabric.json'],
+  {names:['world/welds/casts.json','world/welds/fabric.json'],
     schema:WorldSceneWeldSchema,source:'@wildshard/format/worldSceneWeld#WorldSceneWeldSchema',value:weld,
     invalid:{...weld,sets:[{...weld.sets[0],members:['missing-placement']}]}},
 ] as const;
@@ -77,7 +77,7 @@ for(const root of roots){
   });
 }
 
-test.each(['world/casts.json','world/fabric.json'])('%s refuses incomplete or extended weld roots',name=>{
+test.each(['world/welds/casts.json','world/welds/fabric.json'])('%s refuses incomplete or extended weld roots',name=>{
   for(const value of [{id:weld.id,root:weld.root},{...weld,nodes:[{kind:'mesh'}]},{...weld,privateField:true}])
     expect(()=>validateRegisteredJson(name,value)).toThrow();
 });

@@ -27,7 +27,7 @@ function fixture(){
     build:{sourceHash:'a'.repeat(64),validator:'unplayed'},requires:source.requires,
     admission:{budgets:source.budgets,serverBudget:source.serverBudget,authorCaps:source.authorCaps,critical:[],library:[]},
     sections:[{...section,name:'world/spawn',schema:'wildshard:world/spawn@1'}],schemas,runtime:null,
-    files:[{path:named.path,hash:named.hash,kind:'json',name:'models/shape-book.json',compressed:named.bytes,decoded:named.bytes,gpu:0,triangles:0,draws:0,critical:false,dependencies:[],jsonSchema:registeredJsonSchema('models/shape-book.json')}]};
+    files:[{path:named.path,hash:named.hash,kind:'json',name:'models/fixed-draws/shape.json',compressed:named.bytes,decoded:named.bytes,gpu:0,triangles:0,draws:0,critical:false,dependencies:[],jsonSchema:registeredJsonSchema('models/fixed-draws/shape.json')}]};
   const publish=():void=>{
     const envelope=outputIndexEnvelope(index);
     writeFileSync(resolve(root,'shard.json'),JSON.stringify(schemas.length===0?envelope:{...envelope,schemas}));
@@ -37,7 +37,7 @@ function fixture(){
 test('every declared platform section and named JSON keeps its checked byte identity',()=>{
   const f=fixture();try{
     const product=productSectionEntries(f.root,'demo','source-demo');
-    expect(product.entries.map(row=>[row.name,row.kind,row.bytes])).toEqual([['world/spawn','platform',f.index.sections[0]?.bytes],['models/shape-book.json','platform-file',f.index.files[0]?.compressed]]);
+    expect(product.entries.map(row=>[row.name,row.kind,row.bytes])).toEqual([['world/spawn','platform',f.index.sections[0]?.bytes],['models/fixed-draws/shape.json','platform-file',f.index.files[0]?.compressed]]);
     expect(product.sourceHash).toBe('a'.repeat(64));expect(product.indexHash).toHaveLength(64);
     const path=f.index.files[0]?.path;if(path===undefined)throw new Error('Missing named fixture');
     writeFileSync(resolve(f.root,path),'foreign');expect(()=>productSectionEntries(f.root,'demo','source-demo')).toThrow('hash/size');

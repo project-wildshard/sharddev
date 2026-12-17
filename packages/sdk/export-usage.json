@@ -1,7 +1,6 @@
 {
- "at": "2026-12-14T03:19:35.594Z",
+ "at": "2026-12-17T21:39:19.769Z",
  "repos": [
-  "shard-brasscap",
   "shard-driftwood",
   "shard-dunes",
   "shard-glowfen",
@@ -11,7 +10,8 @@
   "shard-open-plots",
   "shard-pine-hollow",
   "shard-showcase",
-  "shard-sky-reach"
+  "shard-sky-reach",
+  "shard-brasscap"
  ],
  "users": {
   "@wildshard/build/project": [
@@ -65,7 +65,6 @@
    "shard-sky-reach"
   ],
   "@wildshard/kit": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -75,7 +74,8 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/kit/bake/nativeInteractionFacts": [
    "shard-driftwood"
@@ -481,7 +481,6 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/headless": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -489,7 +488,8 @@
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/app/scope": [
    "shard-driftwood",
@@ -511,14 +511,14 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/headless/game/shardfile/outputDescriptor": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/game/shardfile/serverPack": [
    "shard-driftwood",
@@ -546,14 +546,14 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/headless/host/headlessFolder": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/host/headlessJourney": [
    "shard-driftwood",
@@ -562,23 +562,23 @@
    "shard-pine-hollow"
   ],
   "@wildshard/sdk/headless/host/headlessRuntime": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/host/headlessSections": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/host/headlessTape": [
    "shard-driftwood",
@@ -597,7 +597,6 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/headless/physics/rapier": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -605,7 +604,8 @@
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/scripts/authored-manifest.mjs": [
    "shard-dunes",
@@ -631,11 +631,11 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/headless/scripts/debug-settings.mjs": [
-   "shard-brasscap",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/scripts/format-hook.mjs": [
    "shard-driftwood",
@@ -678,7 +678,6 @@
    "shard-nalati"
   ],
   "@wildshard/sdk/headless/scripts/sim-node-loader.mjs": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -686,28 +685,29 @@
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/scripts/tile-bake-report.mjs": [
    "shard-nine-dragon",
    "shard-open-plots"
   ],
   "@wildshard/sdk/headless/scripts/zone-entry.mjs": [
-   "shard-brasscap",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/sim/snapshot": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/headless/test/FakeGame": [
    "shard-nalati",
@@ -733,9 +733,6 @@
   "@wildshard/sdk/interactions": [
    "shard-driftwood",
    "shard-pine-hollow"
-  ],
-  "@wildshard/sdk/internal/engine/ai/BossBrain": [
-   "shard-nalati"
   ],
   "@wildshard/sdk/internal/engine/ai/eliteRoster": [
    "shard-nalati"
@@ -855,12 +852,6 @@
   "@wildshard/sdk/internal/engine/fx/groundFx": [
    "shard-nalati"
   ],
-  "@wildshard/sdk/internal/engine/game/boss/arenaGround": [
-   "shard-nalati"
-  ],
-  "@wildshard/sdk/internal/engine/game/boss/arenaPortal": [
-   "shard-nalati"
-  ],
   "@wildshard/sdk/internal/engine/game/boss/arenaRoomRows": [
    "shard-nalati"
   ],
@@ -875,6 +866,9 @@
   ],
   "@wildshard/sdk/internal/engine/game/boss/native": [
    "shard-pine-hollow"
+  ],
+  "@wildshard/sdk/internal/engine/game/boss/openArenaBrain": [
+   "shard-nalati"
   ],
   "@wildshard/sdk/internal/engine/game/boss/openArenaFight": [
    "shard-nalati"
@@ -977,9 +971,6 @@
    "shard-driftwood",
    "shard-nalati"
   ],
-  "@wildshard/sdk/internal/engine/game/plugin/bossPhase": [
-   "shard-nalati"
-  ],
   "@wildshard/sdk/internal/engine/game/plugin/channelPrograms": [
    "shard-nalati"
   ],
@@ -1011,14 +1002,14 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/internal/engine/game/plugin/simulation": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/game/plugin/ui": [
    "shard-pine-hollow"
@@ -1126,6 +1117,9 @@
    "shard-driftwood",
    "shard-pine-hollow"
   ],
+  "@wildshard/sdk/internal/engine/game/shardfile/armsSlots": [
+   "shard-nalati"
+  ],
   "@wildshard/sdk/internal/engine/game/shardfile/bakedTiles": [
    "shard-driftwood"
   ],
@@ -1136,8 +1130,7 @@
    "shard-pine-hollow"
   ],
   "@wildshard/sdk/internal/engine/game/shardfile/customSchema": [
-   "shard-nalati",
-   "shard-pine-hollow"
+   "shard-nalati"
   ],
   "@wildshard/sdk/internal/engine/game/shardfile/declaredPortalRide": [
    "shard-nine-dragon"
@@ -1175,9 +1168,9 @@
    "shard-driftwood"
   ],
   "@wildshard/sdk/internal/engine/game/shardfile/serverSkinRigs": [
-   "shard-brasscap",
    "shard-driftwood",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/game/shardfile/shardFolder": [
    "shard-driftwood",
@@ -1193,9 +1186,6 @@
   ],
   "@wildshard/sdk/internal/engine/game/shardfile/worldAssembly": [
    "shard-driftwood"
-  ],
-  "@wildshard/sdk/internal/engine/game/stealth/stealthLaw": [
-   "shard-nalati"
   ],
   "@wildshard/sdk/internal/engine/game/systems/npc/figureRows": [
    "shard-driftwood"
@@ -1311,12 +1301,12 @@
    "shard-nalati"
   ],
   "@wildshard/sdk/internal/engine/script/host": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/script/moduleV2": [
    "shard-nalati"
@@ -1333,10 +1323,10 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/internal/engine/sim/actRoutes": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-nalati",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/sim/cableTraversal": [
    "shard-driftwood"
@@ -1345,26 +1335,26 @@
    "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/sim/leadPlayer": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/sim/restore": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/sim/shardRows": [
-   "shard-brasscap",
-   "shard-nalati"
+   "shard-nalati",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/internal/engine/sim/shore": [
    "shard-driftwood"
@@ -1469,12 +1459,12 @@
    "shard-sky-reach"
   ],
   "@wildshard/sdk/materials": [
-   "shard-brasscap",
    "shard-glowfen",
    "shard-mirror-salt",
    "shard-nalati",
    "shard-open-plots",
-   "shard-showcase"
+   "shard-showcase",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/math/portableMath": [
    "shard-driftwood",
@@ -1506,17 +1496,16 @@
    "shard-pine-hollow"
   ],
   "@wildshard/sdk/numericScriptV2": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-glowfen",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/outputProduct": [
    "shard-nalati",
    "shard-pine-hollow"
   ],
   "@wildshard/sdk/package.json": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1526,7 +1515,8 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/phasedBoss": [
    "shard-nalati",
@@ -1543,27 +1533,27 @@
    "shard-pine-hollow"
   ],
   "@wildshard/sdk/platformSections": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/projectDecisions": [
    "shard-dunes"
   ],
   "@wildshard/sdk/projectGeneration": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-nalati",
    "shard-nine-dragon",
    "shard-open-plots",
    "shard-pine-hollow",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/projectOutput": [
    "shard-dunes",
@@ -1608,29 +1598,29 @@
    "shard-nine-dragon"
   ],
   "@wildshard/sdk/scene/author": [
-   "shard-brasscap",
    "shard-glowfen",
    "shard-mirror-salt",
-   "shard-showcase"
+   "shard-showcase",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/scene/canvas": [
-   "shard-brasscap",
-   "shard-mirror-salt"
+   "shard-mirror-salt",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/scene/creature": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-nalati",
-   "shard-pine-hollow"
+   "shard-pine-hollow",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/scene/lower": [
    "shard-brasscap"
   ],
   "@wildshard/sdk/scene/shard": [
-   "shard-brasscap",
    "shard-glowfen",
    "shard-mirror-salt",
-   "shard-showcase"
+   "shard-showcase",
+   "shard-brasscap"
   ],
   "@wildshard/sdk/scene/shardfile": [
    "shard-glowfen"
@@ -1688,7 +1678,6 @@
    "shard-sky-reach"
   ],
   "bin:sharddev": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1698,10 +1687,10 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "bin:wildshard": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1711,10 +1700,10 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:build": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1724,7 +1713,8 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:build-shards": [
    "shard-driftwood",
@@ -1736,7 +1726,6 @@
    "shard-sky-reach"
   ],
   "verb:check": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1746,7 +1735,8 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:dev": [
    "shard-driftwood",
@@ -1762,7 +1752,6 @@
    "shard-nine-dragon"
   ],
   "verb:new": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1772,10 +1761,10 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:prepare": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1785,13 +1774,13 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:prove": [
    "shard-showcase"
   ],
   "verb:status": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1801,10 +1790,10 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:update": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1814,10 +1803,10 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:upload": [
-   "shard-brasscap",
    "shard-driftwood",
    "shard-dunes",
    "shard-glowfen",
@@ -1827,12 +1816,13 @@
    "shard-open-plots",
    "shard-pine-hollow",
    "shard-showcase",
-   "shard-sky-reach"
+   "shard-sky-reach",
+   "shard-brasscap"
   ],
   "verb:watch": [
-   "shard-brasscap",
    "shard-glowfen",
-   "shard-mirror-salt"
+   "shard-mirror-salt",
+   "shard-brasscap"
   ]
  }
 }

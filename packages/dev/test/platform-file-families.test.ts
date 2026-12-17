@@ -19,7 +19,7 @@ const good = { version: 1, actions: [{ id: 'hello', effects: [{ kind: 'toast', t
 test('complete cast and fabric weld roots register without admitting neighbouring private names', () => {
   const defining = '@wildshard/format/worldSceneWeld#WorldSceneWeldSchema';
   const value = { id: 'quay', root: 'root', nodes: [] };
-  for (const fileName of ['world/casts.json', 'world/fabric.json']) {
+  for (const fileName of ['world/welds/casts.json', 'world/welds/fabric.json']) {
     const before = JSON.stringify(value);
     expect(platformFileFamily(fileName, defining)?.reader).toBe('src/game/shardfile/worldSceneWeld.ts');
     expect(validatePlatformFile(fileName, defining, value)).toBeDefined();

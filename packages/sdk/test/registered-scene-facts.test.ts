@@ -10,9 +10,9 @@ import {fixtureJsonCheck} from './fixtures/productFile';
 
 const sites={buildings:[{id:'cabin',index:0,root:'cabin.root',standalone:true}],roofs:[{x:0,z:0,rot:0,w:1,d:1}]};
 const draws=[{slot:'native.draw',channels:[['position','position']],file:'native.glb'}];
-const roots=[{name:'world/building-sites.json',schema:LivingPageSitesSchema,source:'@wildshard/format/forestPage#LivingPageSitesSchema',value:sites,
+const roots=[{name:'world/building-sites/cabins.json',schema:LivingPageSitesSchema,source:'@wildshard/format/forestPage#LivingPageSitesSchema',value:sites,
  invalid:{...sites,buildings:[{...sites.buildings[0],index:-1}]}},
- {name:'models/shape-book.json',schema:FixedDrawRowsSchema,source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema',value:draws,invalid:[]} ] as const;
+ {name:'models/fixed-draws/shape.json',schema:FixedDrawRowsSchema,source:'@wildshard/format/fixedDraws#FixedDrawRowsSchema',value:draws,invalid:[]} ] as const;
 for(const root of roots){
  test(`${root.name} preserves its whole native root and encoded bytes`,()=>{
   expect(registeredJsonContract(root.name).schema).toBe(root.schema);
