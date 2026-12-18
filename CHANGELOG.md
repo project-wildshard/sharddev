@@ -23,6 +23,12 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.11.0 (2026-12-17)
+
+- **Breaking:** nothing to do: no shard repo imports the removed stealthLaw export, and every live zone already left the deleted names.
+- Builds and runs shards on shard-format 0.121.0, the delete cut, and engine 0.1.154.
+- The internal stealthLaw facade (`@wildshard/sdk/internal/engine/game/stealth/stealthLaw`) is gone.
+
 ## v0.10.17 (2026-12-17)
 
 - Format 0.120.0: encounter rows can stand their fight host (`encounters`), quest page entries stand their rows (`entries`).
