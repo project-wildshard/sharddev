@@ -50,3 +50,5 @@ legacy six could declare their policy in their own repos. CI's real-shard typech
 `WS_REAL_SHARD`.
 
 Where a note had named a zone of ours, it now says "one of our shards": "first-party" is retired vocabulary here.
+
+Fix forward: Ring 2's template-determinism test copied the starter from `src/shards/<slug>`. Since the rename it copies from its folder, `starter`, into a folder named by its slug, `mossgate`. Main had gone red at 23176ae1.
