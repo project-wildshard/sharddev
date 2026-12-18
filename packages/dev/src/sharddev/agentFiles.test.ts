@@ -146,9 +146,15 @@ describe('wildshard update and the agent files (SA28)', () => {
     const project = resolve(scratch, 'driftwood-isle'), source = { identity: { slug: 'driftwood-isle' } } as Pick<Shardfile, 'identity'>;
     writeShardRepo(project, 'driftwood-isle');
     expect(projectPerformancePolicy(resolve(project, 'src'), source, project)).toBe('refuse');
-    // The gate is the built-in package name, which `new` never writes.
+    // The gate is the built-in package name, which `new` never writes, and the repo's own declared policy.
     writeFileSync(resolve(project, 'package.json'), JSON.stringify({ name: '@wildshard/shard-driftwood' }));
+    expect(projectPerformancePolicy(resolve(project, 'src'), source, project)).toBe('refuse');
+    writeFileSync(resolve(project, 'package.json'), JSON.stringify({ name: 'driftwood-isle', wildshard: { offlinePerformance: 'warn' } }));
+    expect(projectPerformancePolicy(resolve(project, 'src'), source, project)).toBe('refuse');
+    writeFileSync(resolve(project, 'package.json'), JSON.stringify({ name: '@wildshard/shard-driftwood', wildshard: { offlinePerformance: 'warn' } }));
     expect(projectPerformancePolicy(resolve(project, 'src'), source, project)).toBe('warn');
+    // Any slug: the repo declares the policy, not a list in the sdk.
+    expect(projectPerformancePolicy(resolve(project, 'src'), { identity: { slug: 'other-shard' } } as Pick<Shardfile, 'identity'>, project)).toBe('warn');
   });
 
   it('runs as `wildshard update [dir]` and refuses a folder that is not a shard repo', async () => {
