@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.13.1 (2026-12-18)
+
+- A shard repo declares the offline warn policy in its own package.json (`"wildshard": { "offlinePerformance": "warn" }`).
+- The seed `wildshard new` copies gives its two skin rows neutral ids, so their blob hashes change.
+
 ## v0.13.0 (2026-12-18)
 
 - **Breaking:** format 0.123.0 drops the timed and elite plan kinds; no shard repo writes them.
