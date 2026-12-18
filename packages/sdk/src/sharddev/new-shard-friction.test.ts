@@ -1,6 +1,6 @@
-// oxlint-disable-next-line import/no-nodejs-modules -- Read the Template's own items rows.
+// oxlint-disable-next-line import/no-nodejs-modules -- Read the manifest-layout fixture's items rows.
 import { readFileSync } from 'node:fs';
-// oxlint-disable-next-line import/no-nodejs-modules -- Resolve the Template's data folder.
+// oxlint-disable-next-line import/no-nodejs-modules -- Resolve the fixture's data folder.
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { checkEntryRoad } from './bake/terrain';
@@ -22,7 +22,7 @@ test('the entry-road refusal names the edge, the point and the height', () => {
 });
 
 test('a scene shard starts with the Template\'s iron sword in hand', () => {
-  const template = JSON.parse(readFileSync(resolve(import.meta.dirname, '../shards/pastel-plain/data/items.json'), 'utf8')) as { rows: { id: string }[] };
+  const template = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../test/fixtures/manifest-layout/src/shards/pastel-plain/data/items.json'), 'utf8')) as { rows: { id: string }[] };
   expect(template.rows.find(row => row.id === STARTER_SWORD.id)).toEqual(STARTER_SWORD);
   expect(STARTER_ITEMS.loadout.primary).toBe('weapon.sword-iron');
   expect(STARTER_ITEMS.rows).toEqual([STARTER_SWORD]);

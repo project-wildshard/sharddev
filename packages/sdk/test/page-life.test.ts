@@ -143,7 +143,7 @@ test('independent marsh tool rows hold the real reward until the final frame', a
     setEnabled: value => { equipment.enabled = value; } });
   const player = legacyDouble<Player>({ position: new Vector3(0, 1.7, 0), swimming: false });
   const ctx = legacyDouble<ShardContext>({
-    scope: fake.playerScope, manifest: legacyDouble<ShardManifest>({ slug: 'pastel-plain' }),
+    scope: fake.playerScope, manifest: legacyDouble<ShardManifest>({ slug: 'marsh' }),
     game: legacyDouble<GameServices>({ runtime: legacyDouble<ShardRuntime>({ hooks,
       play: legacyDouble<NonNullable<ShardRuntime['play']>>({ animals: legacyDouble<AnimalManager>({ animals: [] }),
         weapons: equipment, audio: legacyDouble<Audio>({ footstep: () => undefined }) }),

@@ -37,7 +37,7 @@ export const SCENE_STATE_BASE = 6001;
 export const PLAYER_ACTOR = 'actor.player', PLAYER_HANDLE = 1106943697;
 /** The generated module's pages (ABI v2's numeric frame); the budget still reserves what the ABI v0 module took. */
 const PAGES = 1, RESERVED_PAGES = 2;
-/** The `sim/modules` row declaring the generated module's ABI v2 numeric contract (as pastel-plain's behaviour does). */
+/** The `sim/modules` row declaring the generated module's ABI v2 numeric contract. */
 export function sceneStateModuleRow(hash: string): { id: string; module: string; side: 'sim' } & ScriptV2ContractRows {
   const { abi, lane, pages, ioBytes, compilerRevision, admissionRevision } = numericContract(PAGES);
   return { id: 'scene.state', module: `blobs/wasm/${hash}.wasm`, side: 'sim', abi, lane, pages, ioBytes, compilerRevision, admissionRevision };

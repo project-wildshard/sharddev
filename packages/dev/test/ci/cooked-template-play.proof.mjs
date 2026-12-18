@@ -25,9 +25,10 @@ const {snapshotSimHostBytes,serializeSimSnapshot}=await import('@wildshard/engin
 const {manifestFolders,builtShardFolders}=await import('@wildshard/build/scripts/shard-outputs.mjs');
 const {NET_BUTTONS}=await import('@wildshard/engine/input/netButtons');
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, replaced the retired Template. It is a source shard, so the
-// producer builds it on its own into out/mossgate beside build:shards' products.
+// producer builds it on its own into out/mossgate beside build:shards' products. Since Pastel Plain's deletion
+// (2026-12-17) the sdk has no manifest-layout shard, so the family is the starter alone.
 const expected=[...builtShardFolders(process.cwd(),manifestFolders(process.cwd())).map(row=>row.slug),'mossgate'].sort();
-assert.deepEqual(expected,['mossgate','pastel-plain'],'The complete SDK template family is required');
+assert.deepEqual(expected,['mossgate'],'The complete SDK template family is required');
 assert.deepEqual(readdirSync('out',{withFileTypes:true}).filter(row=>row.isDirectory()&&!row.name.startsWith('.')&&row.name!=='tars').map(row=>row.name).sort(),expected);
 const [part,parts]=(process.env.COOKED_PART??'1/1').split('/').map(Number);
 assert.ok(Number.isInteger(part)&&Number.isInteger(parts)&&part>=1&&part<=parts&&parts<=expected.length,'A nonempty bounded partition');

@@ -341,6 +341,14 @@ jobs:
       - name: Build the owned templates
         if: ${{ !cancelled() && matrix.suite == 'product' }}
         run: pnpm build:shards
+      # TEMPLATE-E2E TR-11 (J434): the starter took the retired Template's play proofs. It is a source shard
+      # that build:shards does not list, so it builds on its own and WS_STARTER_OUT hands it to the proofs below.
+      - name: Build the starter
+        working-directory: packages/sdk
+        if: ${{ !cancelled() && matrix.suite == 'product' }}
+        run: node ../dev/bin/wildshard.mjs build src/shards/starter tmp/ci-starter/starter
+      # The grid re-entry owner is the starter (test/ci21-grid-owner.json): build:shards builds no sample shard since
+      # Pastel Plain's deletion (2026-12-17).
       - name: Preserve CI21 grid eviction and restore assertions
         if: ${{ !cancelled() && matrix.suite == 'product' }}
         working-directory: packages/sdk
@@ -355,12 +363,6 @@ jobs:
           name: ci21-grid-owner-${{ github.job }}-${{ github.run_id }}
           path: packages/sdk/tmp/ci21-grid/
           if-no-files-found: ignore
-      # TEMPLATE-E2E TR-11 (J434): the starter took the retired Template's play proofs. It is a source shard
-      # that build:shards does not list, so it builds on its own and WS_STARTER_OUT hands it to the proofs below.
-      - name: Build the starter
-        working-directory: packages/sdk
-        if: ${{ !cancelled() && matrix.suite == 'product' }}
-        run: node ../dev/bin/wildshard.mjs build src/shards/starter tmp/ci-starter/starter
       - name: Walk the owned 1800-tick authored route
         working-directory: packages/sdk
         if: ${{ !cancelled() && matrix.suite == 'product' }}

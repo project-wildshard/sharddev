@@ -725,7 +725,7 @@
     {
       "file": "test/pastel-generation.test.ts",
       "action": "delete",
-      "reason": "Predecessor source/asset equality and private loader fixture; installed complete Pastel cold/moved build, byte equality and play now run in Ring 2."
+      "reason": "Predecessor source/asset equality and private loader fixture; installed complete Pastel cold/moved build, byte equality and play ran in Ring 2 until Pastel Plain was deleted (2026-12-17); Ring 2 runs the starter."
     },
     {
       "file": "test/people-places-file-family.test.ts",

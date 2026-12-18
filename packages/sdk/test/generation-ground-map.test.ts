@@ -2,30 +2,9 @@
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { build } from 'vite';
-import { rasterGroundMap } from '../src/sharddev/bake/groundMap';
-import { hashImmutableBytes } from '../src/sdk/immutable';
-import { pastelTerrain } from '../src/shards/pastel-plain/generators/terrain';
-import { pastelProps } from '../src/shards/pastel-plain/generators/props';
-import { bakeProps, type BakedProps } from '../src/sharddev/bake/props';
 import { assertConfigBoundary } from '../src/sharddev/configBoundary';
-import pastelSettings from '../src/shards/pastel-plain/data/map.json' with { type: 'json' };
 
-// Captured with the unchanged legacy MapRaster + stylizeMap, not rasterGroundMap.
-// Each digest covers all 4,000,000 RGBA bytes; no pixel sampling or second reference repaint.
-async function compare(terrain: ReturnType<typeof pastelTerrain>, props: BakedProps, settings: { style: { kind: string } & Record<string, unknown> }, original: string): Promise<void> {
-  const actual = await rasterGroundMap(terrain, props, settings.style);
-  expect(actual.triangles).toBe(143742);
-  expect(actual.pixels.byteLength).toBe(4_000_000);
-  expect(hashImmutableBytes(actual.pixels)).toBe(original);
-}
-
-// SHARD-SOURCE AP36c: the Template paints its map from its scene build now; ci21 template-generation pins those pixels
-test('the source-only Pastel ground map preserves every original RGBA pixel and triangle', async () => {
-  const fixture = pastelProps(20);
-  try { await compare(pastelTerrain(), bakeProps(fixture.source), pastelSettings, '337e2ebb91e28ebd9b3c6edff18009ee844c7496a88005af0cbdb718ef9fc798'); }
-  finally { fixture.dispose(); }
-});
-
+// The Pastel Plain pixel case went with that shard (deleted 2026-12-17); the starter paints its map from its scene.
 test('the pure ground map baker fits the unchanged author config import boundary', async () => {
   const result = await build({ configFile: false, logLevel: 'silent', build: { write: false, minify: false,
     lib: { entry: resolve('src/sharddev/bake/groundMap.ts'), formats: ['es'], fileName: 'map' }, rolldownOptions: { external: [/^node:/u], output: { codeSplitting: false } } } });

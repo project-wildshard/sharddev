@@ -7,6 +7,8 @@ import {shardSource} from '../scripts/gen-shards.mjs';
 
 /** SDK-SPLIT SP8c: the sample shards and their manifest fixtures stay in the sdk. */
 const SDK = resolve(import.meta.dirname, '../../sdk');
+/** The manifest.json layout eight shard repos still use, as the sdk's test fixture (the deleted Pastel Plain's manifest). */
+const MANIFEST_LAYOUT = resolve(SDK, 'test/fixtures/manifest-layout');
 
 function checkGenerated(fileName:string,source:string,annotation:string):void {
  expect(source).toContain(annotation);
@@ -23,15 +25,15 @@ function checkGenerated(fileName:string,source:string,annotation:string):void {
  expect(runtime(source)).toBe(runtime(inferred));
 }
 
-// ONE-FORMAT OF6b: Template keeps its card in data/card.json alone; the engine's producer reads a manifest.json, so a
-// sample shard that still has one (pastel-plain) stands for the producer.
+// ONE-FORMAT OF6b: Template keeps its card in data/card.json alone; the engine's producer reads a manifest.json, so the
+// manifest-layout fixture stands for the producer.
 test('the discovery producer emits isolated manifest declarations',()=>{
- checkGenerated(resolve(SDK,'src/shards/pastel-plain/discovery.generated.ts'),authoredManifestSource(SDK,'pastel-plain'),
+ checkGenerated(resolve(MANIFEST_LAYOUT,'src/shards/pastel-plain/discovery.generated.ts'),authoredManifestSource(MANIFEST_LAYOUT,'pastel-plain'),
   ': ReturnType<typeof defineAuthoredShard>');
 });
 
 test('the composition producer emits isolated placed shard declarations',()=>{
- const source=shardSource(SDK);
- checkGenerated(resolve(SDK,'src/client/app/shards.generated.ts'),source,': typeof placed');
+ const source=shardSource(MANIFEST_LAYOUT);
+ checkGenerated(resolve(MANIFEST_LAYOUT,'src/client/app/shards.generated.ts'),source,': typeof placed');
  expect(source).not.toContain('LEGACY_');
 });

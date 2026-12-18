@@ -24,7 +24,6 @@
     "seed",
     "src",
     "!src/**/*.test.*",
-    "!src/shards/pastel-plain",
     "scripts",
     "!scripts/**/*.test.*",
     "!scripts/docs",

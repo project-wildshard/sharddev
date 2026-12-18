@@ -3,8 +3,8 @@
   "original": "engine:test/grid-reentry.test.ts",
   "products": [
     {
-      "slug": "pastel-plain",
-      "directory": "out/pastel-plain"
+      "slug": "mossgate",
+      "directory": "tmp/ci-starter/starter"
     }
   ],
   "generic": true

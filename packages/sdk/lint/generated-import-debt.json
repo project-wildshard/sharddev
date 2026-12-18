@@ -16,8 +16,7 @@
     "src/shards/open-plots/discovery.open-plot-sky-harbor.generated.ts",
     "src/shards/open-plots/discovery.open-plot-sky-race.generated.ts",
     "src/shards/open-plots/discovery.open-plot-starfall-observatory.generated.ts",
-    "src/shards/open-plots/discovery.open-plot-thin-ice.generated.ts",
-    "src/shards/pastel-plain/discovery.generated.ts"
+    "src/shards/open-plots/discovery.open-plot-thin-ice.generated.ts"
   ],
   "files": {}
 }

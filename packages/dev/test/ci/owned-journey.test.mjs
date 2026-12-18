@@ -2,7 +2,7 @@
 // Explicit CI proof only; no teleports, forced quest flags or fake host.
 import '@wildshard/engine/scripts/sim-node-loader.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -19,13 +19,15 @@ const { loadRapier } = await import('@wildshard/engine/physics/rapier');
 const { manifestFolders, builtShardFolders } = await import('@wildshard/build/scripts/shard-outputs.mjs');
 const engineRequire = createRequire(import.meta.resolve('@wildshard/engine/package.json'));
 const routes = JSON.parse(readFileSync(new URL('./walk-routes.json', import.meta.url), 'utf8'));
+// Since Pastel Plain's deletion (2026-12-17) the sdk builds no manifest-layout shard, so `out` may hold none.
 const products = builtShardFolders(process.cwd(), manifestFolders(process.cwd())).map(row => row.slug).sort();
-assert.ok(products.length);
-assert.deepEqual(readdirSync('out', {withFileTypes:true}).filter(row => row.isDirectory() && !row.name.startsWith('.') && row.name !== 'tars').map(row=>row.name).sort(), products);
+const outFolders = existsSync('out') ? readdirSync('out', {withFileTypes:true}).filter(row => row.isDirectory() && !row.name.startsWith('.') && row.name !== 'tars').map(row=>row.name).sort() : [];
+assert.deepEqual(outFolders, products);
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, is a source shard built on its own (`wildshard build
 // src/shards/starter <dir>`), so it sits outside `out`; WS_STARTER_OUT adds it to the walk.
 const walked = [...products.map(slug => ({ slug, directory: resolve('out', slug) })),
   ...process.env.WS_STARTER_OUT ? [{ slug: 'mossgate', directory: resolve(process.env.WS_STARTER_OUT) }] : []];
+assert.ok(walked.length, 'A walk needs a product: build:shards\' or the starter (WS_STARTER_OUT)');
 
 function routeFor(slug, spawn) {
   if (routes[slug] === 'spawn-square') return {name:'spawn-square',points:[{x:spawn.x,z:spawn.z},{x:spawn.x+5,z:spawn.z},{x:spawn.x+5,z:spawn.z+5},{x:spawn.x,z:spawn.z+5}]};

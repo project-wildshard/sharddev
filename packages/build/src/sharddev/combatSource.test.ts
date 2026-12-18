@@ -16,6 +16,8 @@ import { settleHandwrittenCreatureLayers } from '@wildshard/sdk/internal/handwri
 import { closeFixtures, fixtureRoot } from '@wildshard/sdk/internal/test/ownedScratch';
 
 afterAll(closeFixtures);
+/** A manifest.json-layout shard's data (the deleted Pastel Plain's), kept as the sdk's test fixture. */
+const MANIFEST_LAYOUT = '../sdk/test/fixtures/manifest-layout/src/shards/pastel-plain';
 function fixture() {
   const source = emptyShardfile({ slug: 'combat-source', name: 'Combat source', author: 'Test', saveRevision: 1, seed: 17 });
   const creatures = [['own.shell', 'crab'], ['own.shell2', 'crab'], ['own.timber', 'sailor'], ['own.sand', 'boar']].map(([id, kind]) => {
@@ -25,7 +27,7 @@ function fixture() {
   });
   source.rows = parseRows({ ...source.rows, species: creatures.map(row => row.species), strikes: creatures.flatMap(row => row.strikes),
     looks: creatures.map(row => ({ id: row.species.body?.look, species: row.species.id, recipe: 'engine.sphere', material: null, parameters: {}, animation: { recipe: 'engine.scale-wave', parameters: {} } })) });
-  const items = parseItems(JSON.parse(readFileSync(resolve('../sdk/src/shards/pastel-plain/data/items.json'), 'utf8')));
+  const items = parseItems(JSON.parse(readFileSync(resolve(MANIFEST_LAYOUT, 'data/items.json'), 'utf8')));
   const iron = items.rows.find(row => row.id === 'weapon.sword-iron'); if (iron?.kind !== 'weapon') throw new Error('Missing original iron row');
   source.items = parseItems({ ...source.items, rows: [{ ...iron, profile: IRON_MELEE_PROFILE }], loadout: { ...source.items.loadout, primary: iron.id } });
   return parseShardfile(source);
@@ -68,7 +70,7 @@ test('normal SDK and handwritten source builds emit the same complete admitted c
 
 test('ordinary cap compilation keeps conditional request tags and authored overrides', () => {
   const source = fixture();
-  const metadata = JSON.parse(readFileSync(resolve('../sdk/src/shards/pastel-plain/manifest.json'), 'utf8'));
+  const metadata = JSON.parse(readFileSync(resolve(MANIFEST_LAYOUT, 'manifest.json'), 'utf8'));
   source.manifest = { ...metadata, fight: { capExempt: ['crab', 'state.rage', 'effect.hot'] } };
   const first = source.rows.species[0], second = source.rows.species[1];
   if (first === undefined || second === undefined) throw new Error('Missing explicit controls');

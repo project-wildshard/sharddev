@@ -171,6 +171,6 @@ describe('wildshard-sdk/no-hand-graph (SHARD-SOURCE AP39)', () => {
   it('passes other JSON, files outside shard source and the files `allow` names', () => {
     expect(handGraphImport('/repo/src/shards/meadow/generators/product.ts', '../data/look.json')).toBeNull();
     expect(handGraphImport('/repo/tools/x.ts', './rock.graph.json')).toBeNull();
-    expect(handGraphImport('/repo/src/shards/pastel-plain/generators/product.ts', '../data/rock.graph.json', ['src/shards/pastel-plain/generators/product.ts'])).toBeNull();
+    expect(handGraphImport('/repo/src/shards/meadow/generators/product.ts', '../data/rock.graph.json', ['src/shards/meadow/generators/product.ts'])).toBeNull();
   });
 });

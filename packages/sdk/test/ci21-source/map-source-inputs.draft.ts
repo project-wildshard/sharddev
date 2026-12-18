@@ -1,12 +1,12 @@
 // C10: SDK slice of the complete cross-owner original. The manifest binds
 // all eight owner dispositions and Nine extra roots to exact hosted proofs.
 // oxlint-disable-next-line import/no-nodejs-modules -- Compare authored inputs across owned installation layouts.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- Keep fixture trees under repository scratch.
 import { dirname, resolve } from 'node:path';
 import ts from '@typescript/typescript6';
 import { expect, test } from 'vitest';
-import { mapInputHashes, mapTilesHash, mapInputRoots } from '@wildshard/engine/scripts/map-hash.mjs';
+import { mapInputHashes, mapTilesHash } from '@wildshard/engine/scripts/map-hash.mjs';
 
 test('map keys ignore installed launchers while retaining source and lockfile bytes', () => {
   mkdirSync('tmp', { recursive: true });
@@ -43,33 +43,9 @@ function programInputs(entry: string): Set<string> {
   return files;
 }
 
-/** Every file a shard's generators reach through imports, across layers, packages' exports included. */
-function generatorClosure(shard: string): Set<string> {
-  const options: ts.CompilerOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: true, resolveJsonModule: true, allowImportingTsExtensions: true };
-  const generators = resolve(shard, 'generators');
-  const seen = new Set(readdirSync(generators).filter(name => /\.m?[jt]s$/u.test(name) && !name.endsWith('.test.ts')).map(name => resolve(generators, name)));
-  for (const file of seen) for (const dependency of ts.preProcessFile(readFileSync(file, 'utf8')).importedFiles) {
-    const found = ts.resolveModuleName(dependency.fileName, file, options, ts.sys).resolvedModule?.resolvedFileName;
-    if (found === undefined || !/\.[cm]?[jt]s$/u.test(found)) continue;
-    const actual = realpathSync(found);
-    if (!actual.startsWith(`${resolve('src')}/`)) continue;
-    seen.add(actual);
-  }
-  return seen;
-}
-
-// A map hashes the SDK files it reads, so an export or a file it doesn't read can't rewrite a template's bytes. The retired
-// Template's row went with it (TEMPLATE-E2E TR-11): Mossgate draws its map from its scene with no map inputs; Ink Cel
-// Valley, the one map with its own program, is deleted.
-test.each(['pastel-plain'])('%s map names exactly the SDK files its generators reach', (slug) => {
-  const shard = resolve('src/shards', slug), sdk = [`${resolve('src/sharddev')}/`, `${resolve('src/commons')}/`];
-  const owned = (file: string): boolean => sdk.some(prefix => `${file}/`.startsWith(prefix));
-  // A declared input that no longer exists is never hashed (map-hash skips it), so it reads nothing (SDK-SPLIT SP8a
-  // moved projectEntryProof.ts to dev).
-  const declared = mapInputRoots(shard).filter(owned).filter(file => existsSync(file)).sort();
-  expect(declared).toEqual([...generatorClosure(shard)].filter(owned).sort());
-}, 60_000);
-
+// A map hashes the SDK files it reads, so an export or a file it doesn't read can't rewrite a template's bytes. That case
+// ("%s map names exactly the SDK files its generators reach") is retired: Mossgate draws its map from its scene with no
+// map inputs, and Pastel Plain, the last sdk shard whose map named its inputs, was deleted (2026-12-17).
 test('the ground-map raster declares its defining inputs', () => {
   const rasterInputs = programInputs(resolve('src/sharddev/bake/groundMap.ts'));
   for (const source of ['mapScenes', 'mapRaster']) {

@@ -24,7 +24,7 @@ function bytes(directory, prefix = '') {
 }
 // TEMPLATE-E2E TR-11 (J434): Mossgate, the starter, replaced the retired Template here.
 // The starter's folder is `starter`; its slug stays `mossgate`, the live zone it publishes.
-for (const [folder, slug] of [['starter', 'mossgate'], ['pastel-plain', 'pastel-plain']]) test(`${slug}: two cold bakes and moved source publish identical bytes`, { timeout: 120_000 }, () => {
+for (const [folder, slug] of [['starter', 'mossgate']]) test(`${slug}: two cold bakes and moved source publish identical bytes`, { timeout: 120_000 }, () => {
   const source = join(app, 'src/shards', slug), moved = join(app, 'relocated', slug);
   // A7: the files a shard mounts are its own static/, so they travel with the source.
   cpSync(resolve('src/shards', folder), source, { recursive: true });

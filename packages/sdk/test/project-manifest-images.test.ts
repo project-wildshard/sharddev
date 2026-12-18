@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { parseManifestMetadata } from '@wildshard/format/minimap';
-import metadata from '../src/shards/pastel-plain/manifest.json' with { type: 'json' };
+import metadata from './fixtures/manifest-layout/src/shards/pastel-plain/manifest.json' with { type: 'json' };
 import { manifestImages, packManifestImages } from '../src/sharddev/projectManifest';
 
 const image = 'data:image/png;base64,AA==';

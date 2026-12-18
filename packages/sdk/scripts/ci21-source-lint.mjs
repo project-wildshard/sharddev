@@ -14,7 +14,14 @@ assert.deepEqual(readdirSync('test/ci21-source').filter(file=>file.endsWith('.so
 for(const row of manifest.files){
  assert.match(row.sourceBlob,/^[a-f0-9]{40}$/u);
  assert.deepEqual(titles(row.targetPath),row.targetTests,'Every admitted executable declaration, no skip/todo/alias');
+ // A case whose subject left the sdk (its shard deleted) is retired by name, with its reason.
+ const retired=(row.retiredOriginalTests??[]).map(entry=>{
+  assert.ok(row.originalTests.includes(entry.title)&&!row.targetTests.includes(entry.title),`Retired case must be an original one no longer run: ${entry.title}`);
+  assert.ok(entry.reason?.length>40,`Missing retirement reason: ${entry.title}`);
+  return entry.title;
+ });
  for(const title of row.originalTests){
+  if(retired.includes(title))continue;
   if((row.delegatedOriginalTests??[]).includes(title)){
    if(row.partial){
     assert.equal(row.engineRemovalAllowed,false,'A partial original cannot grant removal credit');

@@ -10,7 +10,7 @@ import { simClosure, simRoot } from '@wildshard/engine/lint/sim-closure.mjs';
 const root = resolve('.');
 // TEMPLATE-E2E TR-11 (J434): the retired Template's case, on Mossgate, the template that replaced it. Mossgate is scene
 // source with no card, discovery file, README or map settings, so check-shards' folder rules (a legacy shard folder's) and
-// the map settings stay on Pastel Plain's map alone.
+// the map settings stay on Pastel Plain's map alone, kept as the manifest-layout fixture since that shard's deletion.
 test('Template author modules and temporary discovery have zero P0 and sim violations', () => {
   const entries: string[] = [];
   const visit = (folder: string): void => {
@@ -24,7 +24,7 @@ test('Template author modules and temporary discovery have zero P0 and sim viola
   expect(entries.length).toBeGreaterThan(5);
   for (const file of entries) expect(shardfileBoundaryViolations(root, file, readFileSync(file, 'utf8'))).toEqual([]);
   expect(simClosure(root, entries.filter(simRoot))).toEqual([]);
-  const pastel = resolve(root, 'src/shards/pastel-plain');
+  const pastel = resolve(root, 'test/fixtures/manifest-layout/src/shards/pastel-plain');
   expect(mapSettingsPath(pastel)).toBe(resolve(pastel, 'data/map.json'));
   expect(mapStampPath(pastel)).toBe(resolve(pastel, 'data/productMap.json'));
   expect(mapSettings(pastel).style?.kind).toBe('ground');

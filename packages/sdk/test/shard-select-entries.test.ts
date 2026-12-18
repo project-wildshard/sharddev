@@ -8,7 +8,7 @@ import { installShards, shards } from '../src/client/game/shard/list';
 import { buildTitleDeck, titleCards, type TitleCard } from '../src/client/game/titleDeck';
 import { SHARDS } from '../src/shards.generated';
 import plots from '../src/shards/open-plots/outputs.json' with { type: 'json' };
-import pastelManifest from '../src/shards/pastel-plain/manifest.json' with { type: 'json' };
+import pastelManifest from './fixtures/manifest-layout/src/shards/pastel-plain/manifest.json' with { type: 'json' };
 import productBootSources from '../src/shards/open-plots/data/nightMarketBootSources.json' with { type: 'json' };
 import { chunkFiles } from '../src/client/engine/boot/manifest';
 import { bootSourceFiles } from '../src/client/engine/boot/filePolicy';
