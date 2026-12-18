@@ -1,0 +1,1 @@
+{ "reason": "Format 0.123.0 deletes the timed.encounters, elite.construct and elite.entry client plan kinds. Nalati, their last writer, moved them onto its night patrol's stand page before the cut, and no served head or shard repo writes them, so no repo has anything to migrate." }

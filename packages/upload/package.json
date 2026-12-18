@@ -11,7 +11,7 @@
     "!src/**/*.test.*"
   ],
   "dependencies": {
-    "@wildshard/format": "npm:@wildshard/shard-format@0.122.3",
+    "@wildshard/format": "npm:@wildshard/shard-format@0.123.0",
     "valibot": "1.5.0"
   },
   "exports": {
