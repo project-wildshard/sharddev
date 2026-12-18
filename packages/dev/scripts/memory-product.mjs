@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { clientPage } from '@wildshard/sdk/internal/clientPage';
 import { preparationPreview } from '@wildshard/sdk/scripts/preparation-preview.mjs';
 import { fetchPreparationClient, preparationClient } from '../src/sharddev/devClient.ts';
@@ -22,7 +22,7 @@ function installedEngine() {
     return { engine, pin, probe: (callerEngine ? caller : sdk).resolve(PROBE) };
   } catch (error) {
     // Engine 0.1.154 dropped the export key (engine cf75dfad1) but still ships the file; read it from the package.
-    const shipped = resolve(dirname(engine), 'src/scripts/boot-memory-peak.mjs');
+    const shipped = fileURLToPath(engineScriptUrl(engine, 'boot-memory-peak.mjs'));
     if (existsSync(shipped)) return { engine, pin, probe: shipped };
     throw new Error(`wildshard memory: engine ${pin} does not export the boot memory probe`, { cause: error });
   }
