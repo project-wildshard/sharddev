@@ -38,3 +38,11 @@ Debt and config: Pastel's rows left the closed-shard and no-hand-graph
 lint options, generated-import and tile-bake debt, the sdk's `files`
 list and .gitignore. The GUIDE sentence that named its door script as the
 numeric-script example went: no other sdk shard writes one.
+
+## Fix forward: the products job (main red at 3697f0ee)
+
+The products job's package and template-play proofs read `out/`, which
+only Pastel Plain filled, and package-products asserted the checkout
+declares a product. Both now take the starter from `WS_STARTER_OUT`
+(the job builds it already) and treat a missing `out/` as no declared
+product. Ran both locally against a fresh starter build: green.
