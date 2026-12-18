@@ -23,6 +23,11 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.13.0 (2026-12-18)
+
+- **Breaking:** format 0.123.0 drops the timed and elite plan kinds; no shard repo writes them.
+- Builds and runs shards on shard-format 0.123.0 and engine 0.1.157.
+
 ## v0.12.0 (2026-12-18)
 
 - **Breaking:** run `wildshard migrate`: it names any generator that ran format steps by id.
