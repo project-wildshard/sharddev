@@ -115,6 +115,7 @@ jobs:
       # what a change touches (D1, 3 minutes), so CI is where the whole suite runs. Author tests run in products.
       - run: node scripts/check-lift-review.mjs
         working-directory: packages/sdk
+      - run: node src/scripts/zone-words-guard.mjs
       - run: pnpm typecheck
       - name: Admit all restored CI21 source cases and compiler assertions
         run: |
