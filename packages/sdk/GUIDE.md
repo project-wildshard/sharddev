@@ -2026,6 +2026,18 @@ shard repo imported them. After upgrading, run `wildshard check .`; a
 `script-abi-retired` refusal names the row or Wasm file to rebuild on
 `abi: '2.0'`.
 
+#### migrate-0-12-0
+
+The sdk builds on shard-format 0.122, whose migration chain is empty:
+no kept upload needed a step, so every step went (HOST-AUDIT). A shard
+file reads and means the same. A generator that ran the chain's steps by
+id finds nothing in `FORMAT_MIGRATIONS` any more; `wildshard migrate`
+names each such file. A keyed sky's `world/days` rows, which the two HA6
+steps used to write, come from `keyedSkyDayRows(keyedSky)` in
+`@wildshard/format/keyedSkyDays`: the same rows, the leftovers row first.
+28 export subpaths that no shard repo imports went too (`bake/basisGlb`,
+`version`, `admission`, `commonsCosts`, `scene/refusal` and more).
+
 
 ## 8. Primitives
 

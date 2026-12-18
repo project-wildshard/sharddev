@@ -46,3 +46,15 @@ only Pastel Plain filled, and package-products asserted the checkout
 declares a product. Both now take the starter from `WS_STARTER_OUT`
 (the job builds it already) and treat a missing `out/` as no declared
 product. Ran both locally against a fresh starter build: green.
+
+## sdk 0.12.0 codemod: format steps by id
+
+Format 0.122 ships an empty migration chain (lane nuke-tail). Pine
+Hollow's sky generator runs the two HA6 steps by id, so the
+`0.12.0.none.json` claim that no repo needs a migration stopped being
+true. `codemods/0.12.0.mjs` names any file under `src/` that imports
+`formatMigrations` and uses `FORMAT_MIGRATIONS`, and GUIDE's
+`migrate-0-12-0` points it at `keyedSkyDayRows`. It does not rewrite the
+generator: that is the repo's own code. `places.test.ts` kept comparing
+the start post with the `ha29-spawn-posts` repair, which is gone; it now
+holds the post that repair wrote for the same spawn.
