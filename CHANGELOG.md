@@ -23,6 +23,13 @@ so: check's report reads the engine's format copy, and a stale one
 prints old lines on every new zone. `formatLines.test.ts` (dev) fails
 until the two copies match.
 
+## v0.12.0 (2026-12-18)
+
+- **Breaking:** run `wildshard migrate`: it names any generator that ran format steps by id.
+- Builds and runs shards on shard-format 0.122.3, whose chain keeps one repair, and engine 0.1.155.
+- 28 export subpaths no shard repo imports are gone, with Ink Cel Valley's and Pastel Plain's sources.
+- The codemods for sdk 0.2.5 to 0.8.0 are gone; every shard repo is past them.
+
 ## v0.11.0 (2026-12-17)
 
 - **Breaking:** nothing to do: no shard repo imports the removed stealthLaw export, and every live zone already left the deleted names.
