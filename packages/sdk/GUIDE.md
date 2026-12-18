@@ -2028,10 +2028,11 @@ shard repo imported them. After upgrading, run `wildshard check .`; a
 
 #### migrate-0-12-0
 
-The sdk builds on shard-format 0.122, whose migration chain is empty:
-no kept upload needed a step, so every step went (HOST-AUDIT). A shard
-file reads and means the same. A generator that ran the chain's steps by
-id finds nothing in `FORMAT_MIGRATIONS` any more; `wildshard migrate`
+The sdk builds on shard-format 0.122.3. Its migration chain lost every
+step no kept upload needed (HOST-AUDIT); one in-place repair stays for an
+old encounter `respawn`. A shard file reads and means the same. A
+generator that ran the chain's steps by id finds none of them in
+`FORMAT_MIGRATIONS` any more; `wildshard migrate`
 names each such file. A keyed sky's `world/days` rows, which the two HA6
 steps used to write, come from `keyedSkyDayRows(keyedSky)` in
 `@wildshard/format/keyedSkyDays`: the same rows, the leftovers row first.

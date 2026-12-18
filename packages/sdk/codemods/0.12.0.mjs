@@ -1,6 +1,6 @@
-// HOST-AUDIT nuke-tail: shard-format 0.122 ships an empty migration chain. A shard repo that ran the chain's steps
-// by id (Pine Hollow's sky generator ran the two HA6 keyed-sky steps) has nothing to find; it reads its keyed sky's
-// day rows through `keyedSkyDayRows` instead. The edit is a generator's own code, so this codemod names it.
+// HOST-AUDIT nuke-tail: shard-format 0.122 dropped the migration chain's steps (0.122.3 keeps one in-place repair).
+// A shard repo that ran the keyed-sky steps by id from its sky generator has nothing to find; it reads its keyed
+// sky's day rows through `keyedSkyDayRows` instead. The edit is a generator's own code, so this codemod names it.
 /* oxlint-disable node/no-sync, import/no-nodejs-modules -- A release codemod reads a shard repo once. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'

@@ -58,3 +58,16 @@ true. `codemods/0.12.0.mjs` names any file under `src/` that imports
 generator: that is the repo's own code. `places.test.ts` kept comparing
 the start post with the `ha29-spawn-posts` repair, which is gone; it now
 holds the post that repair wrote for the same spawn.
+
+## The sdk moves to format 0.122.3 and engine 0.1.155
+
+The chain ended at format 0.122.3, not 0.122.1. Production still served
+proof-stranger r3, whose encounters name their own `respawn`, so HA29's
+spawn-posts step came back as an in-place repair, and the engine train
+(v0.1.155) carries it. Every package now pins those two.
+
+`docs/api/FORMAT.md` is regenerated from 0.122.3's JSDoc, which names no
+zone, so its entry leaves the zone-words baseline (the guard is
+shrink-only). The 0.12.0 codemod's header no longer names the shard
+whose sky generator ran the keyed-sky steps, and GUIDE's 0.12.0 note
+says the chain keeps one repair.
