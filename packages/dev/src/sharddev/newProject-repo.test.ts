@@ -8,7 +8,7 @@ import { newProject } from '@wildshard/build/project';
 import { findShardSource, shardFolderName, shardOutputRoot } from '@wildshard/upload/sharddev/shardSource';
 import { checkProject } from './checkProject';
 import { validateOutputProduct } from '../../../sdk/src/sharddev/outputProduct';
-import { writeShardRepo } from '../../../sdk/src/sharddev/newProject';
+import { registryVersions, releasePin, writeShardRepo } from '../../../sdk/src/sharddev/newProject';
 import { REFUSAL_RULES } from '@wildshard/upload/sharddev/refusals';
 
 // SA16 (J314, J317): `wildshard new <dir> [--template scene]` writes a whole single-shard repo, its shard source at
@@ -20,6 +20,9 @@ describe('wildshard new writes a shard repo (SA16)', () => {
   const sdk = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')) as { version: string; dependencies: Record<string, string>; peerDependencies: Record<string, string> };
   // DT3a: the oxlint pin is the sdk library's own, which its lint base is written for.
   const SDK_OXLINT = (JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../sdk/package.json'), 'utf8')) as { dependencies: Record<string, string> }).dependencies['oxlint'];
+  // The sdk and cli pin is the release npm has both at (TC-NE5, newProject-pins.test.ts). Between a release's sdk and cli
+  // publishes that is the one before, not sdk.version: main red run 50372306639 merged v0.13.1 in that gap.
+  const release = (): string => releasePin(sdk.version, registryVersions('@wildshard/sdk'), registryVersions('@wildshard/cli'));
   beforeAll(() => { mkdirSync('tmp', { recursive: true }); scratch = mkdtempSync(resolve('tmp', 'new-repo-')); });
   afterAll(() => { rmSync(scratch, { recursive: true, force: true }); });
 
@@ -33,7 +36,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     const manifest = JSON.parse(readFileSync(resolve(repo, 'package.json'), 'utf8')) as { name: string; packageManager: string; dependencies: Record<string, string>; devDependencies?: unknown };
     expect(manifest.name).toBe('my-shard');
     expect(manifest.packageManager).toBe('pnpm@10.34.9');
-    expect(manifest.dependencies).toEqual({ '@wildshard/cli': sdk.version, '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': sdk.version, three: sdk.peerDependencies['three'], '@types/three': sdk.dependencies['@types/three'], oxlint: SDK_OXLINT });
+    expect(manifest.dependencies).toEqual({ '@wildshard/cli': release(), '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': release(), three: sdk.peerDependencies['three'], '@types/three': sdk.dependencies['@types/three'], oxlint: SDK_OXLINT });
     expect(manifest.devDependencies).toBeUndefined();
     expect(Object.keys(manifest.dependencies)).not.toContain('@wildshard/sharddev');
     // Exact pins: no range operator on any of them.
@@ -120,7 +123,7 @@ describe('wildshard new writes a shard repo (SA16)', () => {
     expect(manifest.name).toBe('clay-hall');
     // J314: no sdk at runtime and no three.js; the CLI and shard-format only, pinned exactly as the sdk pins format.
     expect(manifest.dependencies).toBeUndefined();
-    expect(manifest.devDependencies).toEqual({ '@wildshard/cli': sdk.version, '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': sdk.version });
+    expect(manifest.devDependencies).toEqual({ '@wildshard/cli': release(), '@wildshard/format': sdk.dependencies['@wildshard/format'], '@wildshard/sdk': release() });
     expect(readFileSync(resolve(repo, 'README.md'), 'utf8')).toContain('hand-written');
     // Renamed everywhere a person holds JSON: no blender-template slug, path or name is left outside the baked blobs.
     expect(existsSync(resolve(repo, 'src/mounts/shardfiles/clay-hall/discovery.json'))).toBe(true);

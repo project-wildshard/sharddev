@@ -96,7 +96,8 @@ export const HANDWRITTEN_DEPENDENCIES = ['@wildshard/cli', '@wildshard/format'] 
 /** The versions npm lists for a package, or undefined when the registry can't be read (offline). */
 export type PublishedVersions = (name: string) => readonly string[] | undefined;
 const listed = new Map<string, readonly string[] | undefined>();
-function registryVersions(name: string): readonly string[] | undefined {
+/** npm's versions of a package, read once per process: a test that asks after `wildshard new` sees what the pin saw. */
+export function registryVersions(name: string): readonly string[] | undefined {
   if (!listed.has(name)) {
     let versions: readonly string[] | undefined;
     try {
